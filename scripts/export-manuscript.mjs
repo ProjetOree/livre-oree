@@ -1,25 +1,39 @@
 /**
- * Préparation Étage 2 (Pandoc 3.15 → Typst 0.15.1 & EPUB3).
+ * Préparation Étage 2 (Pandoc 3.15 → Typst 0.15.1 & EPUB3) — Multi-volumes v0.23.
  *
- * Réutilise DIRECTEMENT le modèle économique pur `src/models/remuneration.ts`
+ * Réutilise DIRECTEMENT le modèle économique pur `src/models/simulations.ts`
  * (zéro duplication de formules) et les fichiers `src/data/*`.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import yaml from "js-yaml";
 import {
-  SCENARIOS_PRINT,
+  ATELIER_COUT_5530_V023,
+  ATELIER_DEFAUT_V023,
+  SCENARIOS_OISEAU_V023,
   formatEuro,
-  simulerRevenuArtisan,
-} from "../src/models/remuneration.ts";
+  simulerAtelier,
+  simulerOiseau,
+} from "../src/models/simulations.ts";
 
 const LIVRE_DIR = resolve("src/content/livre");
 const DATA_DIR = resolve("src/data");
 const OUT_DIR = resolve("exports");
 const PKG = JSON.parse(readFileSync(resolve("package.json"), "utf-8"));
 const LIVRE_META = JSON.parse(readFileSync(join(DATA_DIR, "livre.json"), "utf-8"));
+const VOLUMES = JSON.parse(readFileSync(join(DATA_DIR, "volumes.json"), "utf-8"));
 const EDITION_SLUG = LIVRE_META.edition.replace(/[^a-zA-Z0-9]/g, "");
 const OUT_MD = join(OUT_DIR, `manuscrit-oree-${EDITION_SLUG}.md`);
+
+function listerMdx(dir) {
+  const out = [];
+  for (const e of readdirSync(dir)) {
+    const full = join(dir, e);
+    if (statSync(full).isDirectory()) out.push(...listerMdx(full));
+    else if (e.endsWith(".mdx")) out.push(full);
+  }
+  return out;
+}
 
 function chargerGlossaireMd() {
   const parsed = yaml.load(readFileSync(join(DATA_DIR, "glossaire.yaml"), "utf-8"));
@@ -28,41 +42,31 @@ function chargerGlossaireMd() {
     .join("\n\n");
 }
 
-function tableauSimulateurMd() {
-  const rows = SCENARIOS_PRINT.map((sc) => {
-    const base = simulerRevenuArtisan({
-      ...sc.parametres,
-      avecEcho: false,
-      avecEclaireur: false,
-    });
-    const dbl = simulerRevenuArtisan({
-      ...sc.parametres,
-      avecEcho: true,
-      avecEclaireur: true,
-    });
-    const pct = Math.round(sc.parametres.tauxCommission * 100);
-    return `| ${sc.label} | ${formatEuro(base.unitaire.commissionTtc)} (${pct} %) | **${formatEuro(base.unitaire.revenuCreateur)}** | ${formatEuro(base.unitaire.margePlateforme)} / ${formatEuro(dbl.unitaire.margePlateforme)} |`;
+function tableauOiseauMd() {
+  const rows = SCENARIOS_OISEAU_V023.map((sc) => {
+    const r = simulerOiseau(sc.parametres);
+    return `| ${sc.label} | ${formatEuro(r.partEcho)} | ${formatEuro(r.disponibleCreateur)} | **${formatEuro(r.disponibleOree)}** |`;
   });
   return [
     "",
-    "| Scénario type (Flux 1) | Commission TTC | Revenu créateur | Marge Orée (seule / double interm.) |",
+    "| Hypothèse (300 €, comm. 20 %) | Part d’Écho | Disponible créateur | Disponible Orée |",
     "| :--- | :--- | :--- | :--- |",
     ...rows,
     "",
   ].join("\n");
 }
 
-function blockquoteMd(titre, corps) {
-  const propre = corps
-    .replace(/<\/?p>/g, "\n")
-    .replace(/<\/?strong>/g, "**")
-    .replace(/<\/?em>/g, "*")
-    .replace(/<\/?code>/g, "`")
-    .trim()
-    .split(/\r?\n/)
-    .map((l) => (l.trim() ? `> ${l.trim()}` : ">"))
-    .join("\n");
-  return `\n> **${titre}**\n>\n${propre}\n`;
+function tableauAtelierMd() {
+  const r45 = simulerAtelier(ATELIER_DEFAUT_V023);
+  const r5530 = simulerAtelier(ATELIER_COUT_5530_V023);
+  return [
+    "",
+    "| Hypothèse (1 250 € HT, 16 h) | Total des coûts | Disponible / déficit | Prix d’équilibre HT |",
+    "| :--- | :--- | :--- | :--- |",
+    `| 16 h à 45,00 €/h | ${formatEuro(r45.totalCouts)} | **${formatEuro(r45.disponible)}** | ${formatEuro(r45.prixEquilibreHt)} |`,
+    `| 16 h à 55,30 €/h | ${formatEuro(r5530.totalCouts)} | **${formatEuro(r5530.disponible)}** | ${formatEuro(r5530.prixEquilibreHt)} |`,
+    "",
+  ].join("\n");
 }
 
 function nettoyerMdx(source) {
@@ -71,29 +75,14 @@ function nettoyerMdx(source) {
   const meta = yaml.load(match[1]) || {};
   let body = match[2];
 
-  // Retire les imports / exports MDX et les commentaires JSX
   body = body.replace(/^(import|export)\s.+$/gm, "");
   body = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-
-  // Substitue les widgets par leurs rendus Markdown statiques (sources Domaine uniques)
-  body = body.replace(/<SimulateurArtisan[\s\S]*?\/>/g, tableauSimulateurMd());
-  body = body.replace(/<ComparateurPlateformes[\s\S]*?\/>/g, () => {
-    const comp = JSON.parse(readFileSync(join(DATA_DIR, "comparateur.json"), "utf-8"));
-    return [
-      "",
-      "| Modèle | Frais fixes | Commission | Statut auteur | Gouvernance |",
-      "| :--- | :--- | :--- | :--- | :--- |",
-      ...comp.lignes.map(
-        (l) =>
-          `| ${l.modele} | ${l.fraisFixes} | ${l.commissionMoyenne} | ${l.statutAuteur} | ${l.gouvernance} |`,
-      ),
-      "",
-    ].join("\n");
-  });
+  body = body.replace(/<SimulateurOiseau[\s\S]*?\/>/g, tableauOiseauMd());
+  body = body.replace(/<SimulateurAtelier[\s\S]*?\/>/g, tableauAtelierMd());
   body = body.replace(/<CarteCanopee[\s\S]*?\/>/g, () => {
     const eco = JSON.parse(readFileSync(join(DATA_DIR, "ecosysteme.json"), "utf-8"));
     return eco.noeuds
-      .map((n) => `- **${n.label}** *(${n.college})* : ${n.description}`)
+      .map((n) => `- **${n.label}** *(${n.roleCourt})* : ${n.description}`)
       .join("\n");
   });
   body = body.replace(/<ArbreRole[\s\S]*?\/>/g, () => {
@@ -102,48 +91,32 @@ function nettoyerMdx(source) {
       .map((r) => `- **${r.role}** : ${r.resume}`)
       .join("\n");
   });
-
-  // Notes marginales → vraies notes de bas de page Pandoc (Typst & EPUB3)
-  body = body.replace(/<Sidenote[^>]*>([\s\S]*?)<\/Sidenote>/g, (_, note) => {
-    const propre = note
-      .replace(/<\/?em>/g, "*")
-      .replace(/<\/?strong>/g, "**")
-      .replace(/<\/?code>/g, "`")
-      .replace(/\s+/g, " ")
-      .trim();
-    return `^[${propre}]`;
-  });
   body = body.replace(/<Terme[^>]*>([\s\S]*?)<\/Terme>/g, "$1");
   body = body.replace(/<Renvoi[^>]*titre="([^"]+)"[^>]*\/>/g, "$1");
-  body = body.replace(
-    /<Approfondir[^>]*titre="([^"]+)"[^>]*>([\s\S]*?)<\/Approfondir>/g,
-    (_, titre, corps) => blockquoteMd(titre, corps),
-  );
-  body = body.replace(
-    /<EncartProfil[^>]*titre="([^"]+)"[^>]*>([\s\S]*?)<\/EncartProfil>/g,
-    (_, titre, corps) => blockquoteMd(titre, corps),
-  );
-  body = body.replace(/<\/?p>/g, "");
-  body = body.replace(/<\/?strong>/g, "**");
-  body = body.replace(/<\/?em>/g, "*");
-  body = body.replace(/<\/?code>/g, "`");
+  body = body.replace(/<Sidenote[^>]*>([\s\S]*?)<\/Sidenote>/g, (_, note) => {
+    return `^[${note.replace(/\s+/g, " ").trim()}]`;
+  });
 
   return { meta, body: body.replace(/\n{3,}/g, "\n\n").trim() };
 }
 
 function main() {
   if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
-  const files = readdirSync(LIVRE_DIR).filter((f) => f.endsWith(".mdx")).sort();
-  const sections = [];
+  const chapitres = listerMdx(LIVRE_DIR)
+    .map((file) => nettoyerMdx(readFileSync(file, "utf-8")))
+    .sort((a, b) => (a.meta.ordreGlobal ?? 0) - (b.meta.ordreGlobal ?? 0));
 
-  for (const f of files) {
-    const { meta, body } = nettoyerMdx(readFileSync(join(LIVRE_DIR, f), "utf-8"));
-    sections.push(`# ${meta.numero}. ${meta.titre}\n\n*${meta.sousTitre}*\n\n${body}`);
+  const sections = [];
+  for (const vol of VOLUMES) {
+    sections.push(`# ${vol.badge} — ${vol.titre}\n\n*${vol.sousTitre}*`);
+    for (const ch of chapitres.filter((c) => c.meta.volume === vol.id)) {
+      sections.push(`## ${ch.meta.numero}. ${ch.meta.titre}\n\n*${ch.meta.sousTitre}*\n\n${ch.body}`);
+    }
   }
 
   const frontmatter = [
     "---",
-    'title: "Le livre fondateur d’Orée"',
+    'title: "Orée — Vivre de ce que l’on aime faire"',
     'lang: "fr-FR"',
     `edition: "${LIVRE_META.editionSemver}"`,
     `date: "${LIVRE_META.dateEdition}"`,
@@ -160,7 +133,7 @@ function main() {
   ].join("\n\n");
 
   writeFileSync(OUT_MD, out, "utf-8");
-  console.log(`✓ Manuscrit unifié généré : ${OUT_MD} (modèle TS pur partagé, notes Pandoc ^[])`);
+  console.log(`✓ Manuscrit unifié généré : ${OUT_MD} (${chapitres.length} chapitres, 4 volumes, modèle TS pur partagé)`);
 }
 
 main();

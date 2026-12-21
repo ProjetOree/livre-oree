@@ -1,7 +1,7 @@
 {
-  "edition": "v0.21",
-  "editionSemver": "0.21.0",
-  "dateEdition": "21 décembre 2026",
-  "statutEditorial": "Extraits prototypes — Point Zéro",
-  "hypothesesEconomiques": "v0.21-ref"
+  "edition": "v0.23",
+  "editionSemver": "0.23.0",
+  "dateEdition": "2026-12-21",
+  "statutEditorial": "Proposition ouverte à discussion",
+  "hypothesesEconomiques": "Simulations fictives v0.23 (commission 20–30 %, aucun taux proposé comme règle)"
 }

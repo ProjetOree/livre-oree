@@ -1,0 +1,42 @@
+[
+  {
+    "id": "manifeste",
+    "numero": 1,
+    "titre": "Manifeste",
+    "sousTitre": "Vivre de ce que l’on aime faire",
+    "badge": "Volume 1",
+    "resume": "L’intention fondatrice en un texte court et narratif : permettre à chacun de vivre de ce qu’il aime faire, montrer son travail gratuitement et partager le pouvoir sans promesse prématurée.",
+    "couleur": "#9e472a",
+    "premierChapitre": "manifeste/01-manifeste"
+  },
+  {
+    "id": "livre-fondateur",
+    "numero": 2,
+    "titre": "Le livre fondateur",
+    "sousTitre": "Vivre de ce que l’on aime faire",
+    "badge": "Volume 2",
+    "resume": "Les situations où deux libertés légitimes se rencontrent : dix engagements proposés, récits de Marc, Camille, Léa, Inès, Noé et Salomé, propriété des outils communs, risque et transmission.",
+    "couleur": "#182b22",
+    "premierChapitre": "livre-fondateur/01-intention-et-engagements"
+  },
+  {
+    "id": "fonctionnement",
+    "numero": 3,
+    "titre": "Livre du fonctionnement",
+    "sousTitre": "Comment essayer, décider et rendre compte ensemble",
+    "badge": "Volume 3",
+    "resume": "Des règles à éprouver ensemble : présentation des pièces, part d’Écho, relevé de vente, délégations, recours, fiches d’accord prêtes à copier, registre des contributions et trois essais sans engagement.",
+    "couleur": "#4a6a4f",
+    "premierChapitre": "fonctionnement/01-entrer-roles-et-accords"
+  },
+  {
+    "id": "cahier-de-recherche",
+    "numero": 4,
+    "titre": "Cahier de recherche",
+    "sousTitre": "Chiffrer le travail, partager le risque et éprouver nos choix",
+    "badge": "Volume 4",
+    "resume": "Simulations chiffrées fictives (oiseau à 300 €, atelier de 12 personnes, avance à 2 %, atelier accessible, temps choisi) et repères juridiques français à vérifier avant tout montage.",
+    "couleur": "#6b4a2f",
+    "premierChapitre": "cahier-de-recherche/01-revenus-oiseau-et-commissions"
+  }
+]

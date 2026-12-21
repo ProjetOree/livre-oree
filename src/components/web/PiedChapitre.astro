@@ -5,6 +5,7 @@ interface NavChapitre {
   slug: string;
   numero: number;
   titre: string;
+  volumeTitre?: string;
 }
 
 interface Props {
@@ -31,7 +32,9 @@ const mailtoUrl = `mailto:${SITE_CONFIG.feedbackEmail}?subject=${issueTitle}&bod
     {
       precedent ? (
         <a href={withBase(`/chapitres/${precedent.slug}`)} class="chapter-nav-card">
-          <span class="chapter-nav-label">← Chapitre précédent</span>
+          <span class="chapter-nav-label">
+            ← {precedent.volumeTitre ? `${precedent.volumeTitre}` : "Chapitre précédent"}
+          </span>
           <strong>
             {precedent.numero}. {precedent.titre}
           </strong>
@@ -46,7 +49,9 @@ const mailtoUrl = `mailto:${SITE_CONFIG.feedbackEmail}?subject=${issueTitle}&bod
           href={withBase(`/chapitres/${suivant.slug}`)}
           class="chapter-nav-card chapter-nav-card--next"
         >
-          <span class="chapter-nav-label">Chapitre suivant →</span>
+          <span class="chapter-nav-label">
+            {suivant.volumeTitre ? `${suivant.volumeTitre}` : "Chapitre suivant"} →
+          </span>
           <strong>
             {suivant.numero}. {suivant.titre}
           </strong>

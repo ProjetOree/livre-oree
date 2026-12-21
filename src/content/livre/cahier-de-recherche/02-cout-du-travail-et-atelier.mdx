@@ -1,0 +1,63 @@
+---
+volume: "cahier-de-recherche"
+ordreGlobal: 14
+numero: 2
+titre: "Coût d’un poste de référence et atelier de 12 personnes"
+sousTitre: "Passer de 45 €/h à 55,30 €/h, mesurer le creux de trésorerie et calculer le prix d’équilibre HT."
+resume: "Hypothèse 2 000 € nets / 32 h / 6 semaines, arrondi historique à 55,30 €/h et simulateur d’atelier de douze personnes avec acompte."
+tempsLectureMin: 2
+profils: ["scic","technique"]
+motsCles: ["55,30 €/h","45 €/h","poste de référence","atelier","trésorerie"]
+edition: "v0.23"
+dateMiseAJour: "21 décembre 2026"
+statut: "discussion"
+---
+
+import SimulateurAtelier from "../../../components/web/SimulateurAtelier.svelte";
+
+## Quel coût pour un poste de référence ?
+
+La v0.19 étudiait un objectif de 2 000 € nets mensuels avant impôt, 32 heures par semaine et six semaines de congés. Le poste demanderait un financement durable. La personne indépendante garde la liberté de fixer son tarif.
+
+### Comparer les missions
+
+Partir d’une valeur comparable des heures. Décrire la mission sans nommer la personne et donner d’abord le même poids aux quatre critères.
+
+| Critère envisagé | Ce que l’on examine |
+|---|---|
+| Compétences | Technicité, apprentissage et autonomie |
+| Responsabilités | Décisions, sécurité et conséquences d’une erreur |
+| Efforts | Charge physique, mentale et relationnelle |
+| Conditions de travail | Horaires, contraintes et pénibilité |
+
+Rendre les critères et les justifications accessibles, même si le calcul est automatisé. Prévoir un réexamen si l’écoute ou la maintenance passent inaperçues. Tester le rapport envisagé de 1 à 2 à durée égale.
+
+### Une estimation à reprendre
+
+Le chiffrage de départ retenait 40 988 € de coût employeur annuel et 54 985 € avec équipement et frais communs, temps non facturé inclus. Pour environ 994 heures valorisables, il indiquait 55,30 €/h. Avec exactement 994 heures, on obtient 55,32 €/h. Les simulations gardent l’arrondi historique de 55,30 €/h.
+
+## Douze personnes autour d’une table
+
+Chacun grave et relie un carnet. Un lieu apporte la clientèle, accueille le groupe et organise les réservations. Aucun partenaire n’est acquis.
+
+| Une séance pour douze personnes | Budget |
+|---|---|
+| Prix du groupe hors taxes | 1 250,00 € |
+| Lieu et commercialisation, 15 % | −187,50 € |
+| Matières, trajet et petits frais | −230,00 € |
+| Deux artisans, 6 h chacun à 45 €/h | −540,00 € |
+| Coordination et support, 2 h à 45 €/h | −90,00 € |
+| Conception transmissible, 2 h à 45 €/h | −90,00 € |
+| Disponible pour les autres coûts et aléas | 112,50 € |
+
+Si personne ne réserve, les 90 € de conception commandée restent à payer. Identifier aussi le financement du temps commercial des demandes sans suite.
+
+### Le creux de trésorerie
+
+Seuls 90 € précèdent l’acompte de 625 €. Si tous les coûts sont payés avant le solde, l’avance maximale atteint 1 137,50 € moins 625 €, soit 512,50 €, hors décalages de TVA.
+
+### Un autre coût horaire
+
+À 55,30 € pour chacune des seize heures, il manque 52,30 €. En conservant les 15 % du lieu, il faudrait environ 1 311,53 € HT. Comparer les gains de temps et de revenu avec les séances habituelles. Qui peut reprendre l’organisation avec ce budget ?
+
+<SimulateurAtelier client:visible coutHoraireInitial={55.3} />

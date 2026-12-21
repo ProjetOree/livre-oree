@@ -514,6 +514,16 @@ pre {
   margin-bottom: var(--space-3);
 }
 
+.chapter-toc-label a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.chapter-toc-label a:hover {
+  color: var(--fg-heading);
+  text-decoration: underline;
+}
+
 .chapter-toc ol {
   list-style: none;
   padding: 0;
@@ -579,6 +589,15 @@ pre {
   border-collapse: collapse;
   font-size: 0.92rem;
   margin-block: var(--space-5);
+}
+
+@media (max-width: 48rem) {
+  .prose > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .prose th,
@@ -1434,6 +1453,7 @@ dialog[open] {
   border-radius: var(--radius-lg);
   background: var(--bg-card);
   hyphens: none;
+  scroll-margin-top: 5.5rem;
 }
 
 .widget-kicker {

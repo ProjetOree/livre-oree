@@ -1,91 +1,98 @@
 termes:
-  - id: eclaireurs
-    terme: Éclaireurs
-    categorie: Rôle
-    resume: Passeurs de talents rémunérés pour découvrir les artistes et artisans refoulés et leur ouvrir la porte d'Orée.
-    definition: Les Éclaireurs agissent côté offre. Leur mission se limite strictement à une mise en relation non exclusive, rémunérée par une commission plafonnée dans le temps et/ou en montant, prélevée sur la marge de la plateforme — jamais sur le revenu du créateur.
-    ref: "Blueprint §3 — Les intermédiaires"
-
-  - id: echos
-    terme: Échos
-    categorie: Rôle
-    resume: Curateurs disposant d'une audience qui construisent leur vitrine de coups de cœur et génèrent des ventes.
-    definition: Les Échos agissent côté demande. Ils partagent des créations qu'ils admirent sous contrat d'influence conforme à la loi du 9 juin 2023 et au DSA (mentions explicites de collaboration commerciale). Leur commission est prélevée sur la marge nette de TVA d'Orée.
-    ref: "Blueprint §3 — Les intermédiaires"
-
-  - id: batisseurs
-    terme: Bâtisseurs
-    categorie: Rôle
-    resume: "Celles et ceux qui construisent et opèrent Orée sur trois couloirs — Tech & Données, Légal & Fiscal, Opérations & Logistique."
-    definition: Freelances ou prestataires cadrés par livrables au démarrage (faute de trésorerie initiale), les Bâtisseurs ont vocation à devenir les premiers salariés-associés de la SCIC La Canopée afin d'assurer un cadre social juste et pérenne.
-    ref: "Blueprint §7 — Cadre opérationnel"
-
-  - id: clairieres
-    terme: Clairières
-    categorie: Lieu
-    resume: Hubs physiques locaux qui ancrent la communauté d'Orée dans le réel.
-    definition: On démarre avec une première Clairière locale en Phase 2, puis le modèle a vocation à essaimer. Elles accueillent ateliers, rencontres entre créateurs et publics, et événements locaux.
-    ref: "Vision & Charte de style"
+  - id: point-zero
+    terme: "Point Zéro"
+    categorie: "État du projet"
+    resume: "Orée est un projet en construction : aucune règle, structure ni promesse de revenu n’est encore arrêtée."
+    definition: "Le « nous » des quatre volumes exprime une intention proposée aux futurs membres. Les personnages, montants, taux et durées sont fictifs tant qu’aucun accord collectif n’a été conclu."
+    ref: "Manifeste & Livre fondateur"
 
   - id: canopee
-    terme: La Canopée
-    categorie: Gouvernance
-    resume: L'horizon coopératif d'Orée sous forme de SCIC (Société Coopérative d'Intérêt Collectif).
-    definition: La Canopée protège l'écosystème sur le long terme grâce au multisociétariat et au principe « 1 personne = 1 voix », répartis en collèges équilibrés (aucun collège ne peut dépasser 50 % des droits de vote).
-    ref: "Blueprint §7 — Transition coopérative"
+    terme: "La Canopée"
+    categorie: "Gouvernance"
+    resume: "Nom envisagé pour la future coopérative portant les moyens communs d’Orée."
+    definition: "Structure coopérative possible (hypothèse SCIC à terme) qui mutualiserait outils, budget d’accompagnement, ateliers partagés ou offres portées en commun. Aucune structure n’est encore immatriculée."
+    ref: "Livre fondateur · Fonctionnement"
+
+  - id: clairieres
+    terme: "Clairières"
+    categorie: "Lieux locaux"
+    resume: "Lieux physiques partagés envisagés pour se rencontrer, fabriquer ou montrer des pièces."
+    definition: "Des lieux locaux envisagés pour accueillir des rencontres, des ateliers ou des machines partagées. Aucune Clairière n’est supposée ouverte dès le départ."
+    ref: "Livre fondateur · Fonctionnement"
+
+  - id: eclaireurs
+    terme: "Éclaireur"
+    categorie: "Rôle"
+    resume: "Personne qui remarque un talent, ouvre une porte et peut, si le créateur le souhaite, l’accompagner."
+    definition: "La découverte seule ne crée aucun droit permanent sur les ventes. Tout accompagnement donne lieu à un accord précisant le travail, sa durée et sa rémunération."
+    ref: "Livre fondateur · Fonctionnement"
+
+  - id: echos
+    terme: "Écho"
+    categorie: "Rôle"
+    resume: "Personne qui fait connaître une création ou le collectif et apporte une commande."
+    definition: "La part d’Écho éventuelle reconnaît l’apport d’une commande à la fois, sans modifier le prix payé par l’acheteur ni l’attacher indéfiniment à une personne."
+    ref: "Fonctionnement · Cahier de recherche"
+
+  - id: batisseurs
+    terme: "Bâtisseurs"
+    categorie: "Rôle"
+    resume: "Personnes qui conçoivent et font fonctionner les outils, paiements, support, droit et logistique."
+    definition: "Elles assurent les fonctions communes et la continuité entre projets. Leur travail est budgété et rémunéré au même titre que la création, y compris la maintenance et la prévention des pannes."
+    ref: "Livre fondateur · Fonctionnement"
+
+  - id: semeur
+    terme: "Semeur"
+    categorie: "Rôle"
+    resume: "Personne qui imagine une activité, la met à l’épreuve et prépare sa transmission."
+    definition: "Le nom reste à discuter, mais la contribution — concevoir, tester, documenter et passer la main — mérite d’être reconnue et financée pour permettre de changer d’envie."
+    ref: "Livre fondateur · Fonctionnement"
+
+  - id: part-echo
+    terme: "Part d’Écho"
+    categorie: "Économie"
+    resume: "Part éventuelle de la commission attribuée commande par commande lorsqu’un lien ou un code est actif."
+    definition: "Dans le premier essai envisagé, le lien est limité à 30 jours et à la première commande attribuée. L’acheteur voit le nom du bénéficiaire avant paiement. Une recommandation distincte d’une mission commandée."
+    ref: "Fonctionnement · Cahier de recherche"
+
+  - id: fiche-accord
+    terme: "Fiche d’accord"
+    categorie: "Outil"
+    resume: "Document modifiable rempli avant les premiers frais pour cadrer tâches, risques, droits et sortie."
+    definition: "En deux volets (« Le projet » et « Les risques et la sortie »), elle prépare les contrats sans les remplacer. Chaque participant conserve un exemplaire daté."
+    ref: "Livre du fonctionnement"
+
+  - id: registre-contributions
+    terme: "Registre des contributions"
+    categorie: "Outil"
+    resume: "Suivi séparé des temps, matériels prêtés et sommes avancées ou investies."
+    definition: "Il rapproche accord initial, exécution, justificatif et paiement réel sans additionner des éléments de nature différente (ex. valeur de remplacement d’une presse et salaire). Il ne crée pas à lui seul de dette future."
+    ref: "Livre du fonctionnement"
+
+  - id: temps-choisi
+    terme: "Temps choisi"
+    categorie: "Indicateur"
+    resume: "Mesure conjointe du revenu et du temps de travail choisis durablement par les membres."
+    definition: "Indicateur central proposé : quelle part des membres parvient à vivre durablement des activités qu’ils aiment, avec le revenu et le temps de travail qu’ils ont choisis — en écoutant aussi les personnes parties."
+    ref: "Manifeste · Fonctionnement · Cahier"
 
   - id: scic
-    terme: SCIC
-    categorie: Juridique
-    resume: Société Coopérative d'Intérêt Collectif — statut de l'économie sociale et solidaire permettant le multisociétariat.
-    definition: Contrairement à une SCOP où seuls les salariés sont associés à part entière, la SCIC permet de réunir dans une même gouvernance démocratique les salariés-associés (Bâtisseurs), les producteurs (artistes et artisans), les partenaires (Éclaireurs, Échos) et les bénéficiaires.
-    ref: "Blueprint §7 — Pourquoi SCIC plutôt que SCOP"
+    terme: "SCIC"
+    categorie: "Cadre juridique"
+    resume: "Société coopérative d’intérêt collectif (hypothèse de structure pour La Canopée)."
+    definition: "Forme coopérative française permettant d’associer différents contributeurs avec une voix par personne associée. Les règles d’intérêt aux parts et de réserves obligatoires relèvent de la loi du 10 septembre 1947."
+    ref: "Cahier de recherche"
 
-  - id: point-zero
-    terme: Point Zéro
-    categorie: État
-    resume: Phase actuelle où l'architecture, le livre et les règles du jeu se construisent publiquement avant la première vente.
-    definition: "Orée n'est pas encore une marketplace ouverte. Le Point Zéro impose une transparence radicale : aucune fausse traction, aucun faux témoignage, et des hypothèses clairement distinguées des faits vérifiés."
-    ref: "Charte graphique & Construire Orée"
+  - id: cae
+    terme: "CAE"
+    categorie: "Cadre juridique"
+    resume: "Coopérative d’activité et d’emploi — piste comparée pour qui ne souhaite pas créer seul une entreprise."
+    definition: "Cadre permettant d’exercer et de facturer en entrepreneur salarié (CAPE ou CESA). L’accès de base à Orée resterait ouvert sans adhésion à une CAE."
+    ref: "Cahier de recherche"
 
-  - id: voie-tremplin
-    terme: Voie Tremplin
-    categorie: Parcours
-    resume: Parcours d'inscription sans frais ni blocage inutile, avec accompagnement progressif vers la conformité.
-    definition: "Les créateurs s'inscrivent librement, préparent leur vitrine, et ne déclenchent les vérifications (SIRET, dispense de précompte, KYC Stripe DSP2) qu'au moment de pouvoir encaisser. Un parcours miroir s'applique aux Échos et Éclaireurs avant tout versement de commission."
-    ref: "Charte de style & Blueprint §5"
-
-  - id: flux-1
-    terme: Flux 1 — Création originale
-    categorie: Architecture
-    resume: Vente directe d'une œuvre ou d'un objet original par son créateur, qui reste merchant of record.
-    definition: Opéré via Stripe Connect en destination charges avec on_behalf_of. La recette arrive directement sur le compte du créateur, Orée ne prélevant que sa commission d'intermédiation (application_fee_amount). Ce montage préserve le statut artiste-auteur.
-    ref: "Blueprint §1 — Architecture à double flux"
-
-  - id: flux-2
-    terme: Flux 2 — Produit édité
-    categorie: Architecture
-    resume: Vente par la plateforme Orée d'un produit reproduit ou édité, avec versement d'une royalty à l'artiste.
-    definition: Les recettes transitent par la caisse d'Orée (TVA 20 % sur la vente client). Le créateur perçoit un droit de reproduction (TVA 10 % ou franchise). Les deux flux ne se mélangent jamais au sein d'un même PaymentIntent.
-    ref: "Blueprint §1 — Architecture à double flux"
-
-  - id: artiste-auteur
-    terme: Artiste-auteur
-    categorie: Statut
-    resume: Régime social et fiscal spécifique pour les créateurs d'œuvres de l'esprit (peinture, illustration, photo, sculpture).
-    definition: Déclaration à l'Urssaf Limousin / IRCEC, création interdite en micro-entreprise pour la part artistique. TVA à 5,5 % sur les œuvres originales (ou franchise sous seuil de 50 000 € / tolérance 55 000 €). Déclenche la contribution diffuseur de 1,1 % due par Orée.
-    ref: "Blueprint §5 — Triage à deux statuts"
-
-  - id: artisan-art
-    terme: Artisan d'art
-    categorie: Statut
-    resume: Régime commercial/artisanal (micro-entreprise ou EI en BIC, CMA) pour les objets façonnés.
-    definition: Concerne la céramique, l'ébénisterie, la bijouterie ou la maroquinerie artisanale. TVA à 20 % ou franchise en base micro. Ne déclenche pas la contribution diffuseur artiste-auteur de 1,1 %.
-    ref: "Blueprint §5 — Triage à deux statuts"
-
-  - id: diffuseur
-    terme: Contribution diffuseur (1,1 %)
-    categorie: Fiscal
-    resume: Cotisation sociale due par Orée à l'Urssaf Limousin sur le brut versé aux artistes-auteurs.
-    definition: Calculée sur la rémunération brute artistique et déclarée sous 8 jours. Intégrée directement au modèle économique de la commission Orée, elle n'est jamais refacturée en supplément au créateur.
-    ref: "Blueprint §3 & §6"
+  - id: cape-cesa
+    terme: "CAPE / CESA"
+    categorie: "Cadre juridique"
+    resume: "Contrat d’appui au projet d’entreprise (CAPE) et contrat d’entrepreneur salarié associé (CESA) en CAE."
+    definition: "Repères juridiques mentionnés dans le Cahier de recherche (Code du travail, L. 7332-3 et R. 7331-6) à revérifier avant tout montage concret."
+    ref: "Cahier de recherche"

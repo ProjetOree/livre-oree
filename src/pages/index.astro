@@ -3,19 +3,20 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SealMark from "../components/brand/SealMark.astro";
 import { withBase } from "../config/site";
+import { chargerVolumes } from "../lib/data-loader";
 import { chargerVersions } from "../lib/versions";
 
 const { livre, moteur } = chargerVersions();
-
+const volumes = chargerVolumes();
 const chapitres = (await getCollection("livre")).sort(
-  (a, b) => a.data.numero - b.data.numero,
+  (a, b) => a.data.ordreGlobal - b.data.ordreGlobal,
 );
 const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 0);
 ---
 
 <BaseLayout
-  title="Livre fondateur d’Orée — Prototype interactif"
-  description="Architecture de publication interactive d’Orée : manifeste, modèle économique manipulable, carte de l’écosystème La Canopée et export PDF/EPUB."
+  title="Orée — Vivre de ce que l’on aime faire (Édition v0.23)"
+  description="Les quatre volumes d’Orée : Manifeste, Livre fondateur, Livre du fonctionnement et Cahier de recherche. Proposition ouverte à discussion, lisible sur mobile, sans JavaScript et en export PDF/EPUB."
 >
   <section class="hero">
     <div class="hero-inner">
@@ -26,19 +27,19 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
         </p>
       </div>
 
-      <h1>Le livre fondateur d’Orée</h1>
+      <h1>Vivre de ce que l’on aime faire</h1>
       <p class="hero-lead">
-        Un livre numérique interactif, léger et réversible — pensé pour rendre manipulables le
-        modèle économique, les rôles et la gouvernance coopérative d’Orée sans jamais sacrifier
-        la lecture mobile, l’accessibilité ni l’impression papier.
+        Les quatre volumes d’Orée réunis en un livre interactif : une intention simple, des
+        histoires concrètes, des règles à éprouver ensemble et des simulations chiffrées
+        manipulables — sans promesse prématurée ni traceur.
       </p>
 
       <div class="hero-actions">
-        <a href={withBase(`/chapitres/${chapitres[0].id}`)} class="btn">
-          Commencer la lecture →
+        <a href={withBase("/chapitres/manifeste/01-manifeste")} class="btn">
+          Lire le Manifeste →
         </a>
-        <a href={withBase("/chapitres/01-modele-economique#simulateur")} class="btn btn-secondary">
-          Ouvrir le simulateur
+        <a href={withBase("/chapitres/cahier-de-recherche/01-revenus-oiseau-et-commissions#simulateur-oiseau")} class="btn btn-secondary">
+          Simuler l’oiseau (300&nbsp;€)
         </a>
         <a href={withBase("/imprimer")} class="btn btn-secondary">
           Version imprimable / PDF
@@ -55,81 +56,85 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
           <dd>v{moteur} (Astro&nbsp;7 + Svelte&nbsp;5)</dd>
         </div>
         <div>
-          <dt>Chapitres prototypes</dt>
-          <dd>{chapitres.length} (~{totalMinutes}&nbsp;min)</dd>
+          <dt>Envergure</dt>
+          <dd>4 volumes · {chapitres.length} chapitres (~{totalMinutes}&nbsp;min)</dd>
         </div>
         <div>
-          <dt>Hébergement cible</dt>
-          <dd>0&nbsp;€ à ~0,93&nbsp;€/mois</dd>
+          <dt>Statut</dt>
+          <dd>Proposition ouverte (Point Zéro)</dd>
         </div>
       </dl>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="toc-title">
+  <section class="section" id="volumes" aria-labelledby="volumes-title">
     <div class="section-inner">
-      <p class="eyebrow">Sommaire</p>
-      <h2 id="toc-title" style="margin-top:0;">Parcourir les chapitres</h2>
+      <p class="eyebrow">Quatre volumes complémentaires</p>
+      <h2 id="volumes-title" style="margin-top:0;">Parcourir l’édition {livre.edition}</h2>
 
-      <ol class="chapter-grid">
+      <ol class="volume-grid">
         {
-          chapitres.map((chap) => (
-            <li class="chapter-card">
-              <div class="chapter-card-num">Chapitre {chap.data.numero}</div>
-              <h3>
-                <a href={withBase(`/chapitres/${chap.id}`)}>{chap.data.titre}</a>
-              </h3>
-              <p>{chap.data.resume}</p>
-              <div class="chapter-card-meta">
-                <span>~{chap.data.tempsLectureMin}&nbsp;min</span>
-                <span>{chap.data.profils.join(" · ")}</span>
-              </div>
-            </li>
-          ))
+          volumes.map((v) => {
+            const duVolume = chapitres.filter((c) => c.data.volume === v.id);
+            const mins = duVolume.reduce((acc, c) => acc + c.data.tempsLectureMin, 0);
+            return (
+              <li class="chapter-card" style={`border-top: 4px solid ${v.couleur};`}>
+                <div class="chapter-card-num" style={`color:${v.couleur};`}>
+                  {v.badge} · {duVolume.length} chapitre{duVolume.length > 1 ? "s" : ""} · ~{mins}&nbsp;min
+                </div>
+                <h3>
+                  <a href={withBase(`/volumes/${v.id}`)}>{v.titre}</a>
+                </h3>
+                <p class="volume-sub">{v.sousTitre}</p>
+                <p>{v.resume}</p>
+                <div class="chapter-card-meta">
+                  <a href={withBase(`/chapitres/${v.premierChapitre}`)}>Commencer →</a>
+                  <a href={withBase(`/volumes/${v.id}`)}>Voir le sommaire</a>
+                </div>
+              </li>
+            );
+          })
         }
       </ol>
     </div>
   </section>
 
-  <section class="section section--tinted" aria-labelledby="archi-title">
+  <section class="section section--tinted" aria-labelledby="shortcuts-title">
     <div class="section-inner">
-      <p class="eyebrow">Transparence d’architecture</p>
-      <h2 id="archi-title" style="margin-top:0;">Trois couches strictement cloisonnées</h2>
+      <p class="eyebrow">Outils pratiques &amp; simulations</p>
+      <h2 id="shortcuts-title" style="margin-top:0;">Aller directement à l’essentiel</h2>
       <div class="layers-grid">
         <div class="layer-card">
-          <div class="widget-kicker">Couche 1 · Domaine</div>
-          <h3>Modèles TS purs &amp; données YAML/JSON</h3>
+          <div class="widget-kicker">Simulation 1 · Commission 20–30&nbsp;%</div>
+          <h3><a href={withBase("/chapitres/livre-fondateur/04-economie-et-temps-de-marc#simulateur-oiseau")}>Un autre oiseau vendu 300&nbsp;€</a></h3>
           <p>
-            <code>src/models/</code> (<code>remuneration.ts</code>, <code>annotations.ts</code>)
-            et <code>src/data/*</code> ne dépendent ni d’Astro ni de Svelte. Testés par Vitest,
-            ils alimentent le web, le SSR sans JS et l’export PDF/Typst.
+            Tester les trois hypothèses de part d’Écho (aucune, 15&nbsp;€, plafond 50&nbsp;% HT ou TTC)
+            et comparer le disponible total et horaire de Marc (4&nbsp;h vs 7&nbsp;h).
           </p>
         </div>
         <div class="layer-card">
-          <div class="widget-kicker">Couche 2 · Éditorial</div>
-          <h3>Prose MDX + typographie française</h3>
+          <div class="widget-kicker">Simulation 2 · Coût horaire &amp; trésorerie</div>
+          <h3><a href={withBase("/chapitres/cahier-de-recherche/02-cout-du-travail-et-atelier#simulateur-atelier")}>Atelier de douze personnes</a></h3>
           <p>
-            Les chapitres vivent dans <code>src/content/livre/*.mdx</code> avec balises
-            déclaratives stables et typographie automatique via{" "}
-            <code>remark-polytypo</code>{" "}
-            (processeur <code>unified()</code> réactivé sous Astro&nbsp;7).
+            Passer de 45&nbsp;€/h à 55,30&nbsp;€/h, mesurer l’avance maximale avec un acompte de
+            625&nbsp;€ et calculer le prix d’équilibre HT.
           </p>
         </div>
         <div class="layer-card">
-          <div class="widget-kicker">Couche 3 · Rendu</div>
-          <h3>Îlots paresseux &amp; double export</h3>
+          <div class="widget-kicker">Outils à copier</div>
+          <h3><a href={withBase("/chapitres/fonctionnement/05-fiches-et-essais")}>Fiches d’accord &amp; registre</a></h3>
           <p>
-            0&nbsp;Ko de framework sur les chapitres narratifs&#8239;; îlots Svelte&nbsp;5 hydratés
-            via{" "}<code>client:visible</code>&#8239;; recherche Pagefind chargée à la
-            demande&#8239;; export PDF Playwright et script manuscrit pour Pandoc/Typst/EPUB3.
+            Les deux volets de la fiche d’accord, le registre des contributions, cinq exemples de
+            suivi et les trois essais fictifs sans engagement.
           </p>
         </div>
       </div>
 
       <p class="privacy-note">
-        <strong>Isolation privée&nbsp;:</strong> conformément à l’audit d’architecture, aucune
-        note de conservation privée ne réside dans ce dépôt. Un script garde-fou CI vérifie à
-        chaque build l’absence de tout marqueur interne dans <code>dist/</code>.
+        <strong>Avertissement&nbsp;:</strong> les situations racontées dans ces pages sont fictives.
+        Orée est un projet en construction&#8239;; le «&nbsp;nous&nbsp;» exprime une intention
+        proposée aux futurs membres. Le document de travail interne <code>Correspondance.md</code>
+        reste strictement hors du dépôt public et de <code>dist/</code>.
       </p>
     </div>
   </section>
@@ -143,173 +148,36 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
     border-bottom: 1px solid var(--border-subtle);
     padding: clamp(2.5rem, 6vw, 4.75rem) var(--gutter);
   }
-
-  .hero-inner,
-  .section-inner {
-    max-width: 74rem;
-    margin-inline: auto;
-  }
-
-  .hero-mark {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-
-  .hero h1 {
-    max-width: 18ch;
-  }
-
-  .hero-lead {
-    max-width: 58ch;
-    font-size: 1.2em;
-    line-height: 1.58;
-    color: var(--fg-muted);
-    margin-bottom: var(--space-6);
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-bottom: var(--space-8);
-  }
-
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    gap: var(--space-4);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--border-strong);
-    margin: 0;
-  }
-
-  .hero-stats dt {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--fg-muted);
-  }
-
-  .hero-stats dd {
-    margin: 0.25rem 0 0;
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--fg-heading);
-    font-size: 1.08rem;
-  }
-
-  .section {
-    padding: clamp(2.5rem, 5vw, 4rem) var(--gutter);
-  }
-
-  .section--tinted {
-    background: var(--bg-surface-alt);
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .chapter-grid {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-    gap: var(--space-5);
-  }
-
+  .hero-inner, .section-inner { max-width: 74rem; margin-inline: auto; }
+  .hero-mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-6); }
+  .hero h1 { max-width: 18ch; }
+  .hero-lead { max-width: 58ch; font-size: 1.2em; line-height: 1.58; color: var(--fg-muted); margin-bottom: var(--space-6); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-8); }
+  .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-4); padding-top: var(--space-6); border-top: 1px solid var(--border-strong); margin: 0; }
+  .hero-stats dt { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); }
+  .hero-stats dd { margin: 0.25rem 0 0; font-family: var(--font-display); font-weight: 600; color: var(--fg-heading); font-size: 1.08rem; }
+  .section { padding: clamp(2.5rem, 5vw, 4rem) var(--gutter); }
+  .section--tinted { background: var(--bg-surface-alt); border-top: 1px solid var(--border-subtle); }
+  .volume-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--space-5); }
   .chapter-card {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-6);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-soft);
+    display: flex; flex-direction: column; padding: var(--space-6);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+    background: var(--bg-card); box-shadow: var(--shadow-soft);
     transition: border-color 160ms ease, transform 160ms ease;
   }
-
-  .chapter-card:hover {
-    border-color: var(--accent-action);
-    transform: translateY(-2px);
-  }
-
-  .chapter-card-num {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent-action);
-    font-weight: 700;
-    margin-bottom: var(--space-2);
-  }
-
-  .chapter-card h3 {
-    margin: 0 0 var(--space-3);
-    font-family: var(--font-display);
-    font-size: 1.32rem;
-  }
-
-  .chapter-card h3 a {
-    color: var(--fg-heading);
-    text-decoration: none;
-  }
-
-  .chapter-card h3 a:hover {
-    color: var(--accent-action);
-    text-decoration: underline;
-  }
-
-  .chapter-card p {
-    font-size: 0.94rem;
-    color: var(--fg-muted);
-    flex: 1;
-    margin-bottom: var(--space-4);
-  }
-
-  .chapter-card-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--fg-muted);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .layers-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: var(--space-5);
-    margin-bottom: var(--space-6);
-  }
-
-  .layer-card {
-    padding: var(--space-5);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-  }
-
-  .layer-card h3 {
-    margin: 0.25rem 0 0.5rem;
-  }
-
-  .layer-card p {
-    font-size: 0.92rem;
-    color: var(--fg-muted);
-    margin: 0;
-  }
-
-  .privacy-note {
-    margin: 0;
-    padding: var(--space-4) var(--space-5);
-    border-left: 4px solid var(--color-canopy);
-    background: var(--bg-surface);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    font-size: 0.92rem;
-  }
+  .chapter-card:hover { border-color: var(--accent-action); transform: translateY(-2px); }
+  .chapter-card-num { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-bottom: var(--space-2); }
+  .chapter-card h3 { margin: 0 0 var(--space-1); font-family: var(--font-display); font-size: 1.38rem; }
+  .chapter-card h3 a { color: var(--fg-heading); text-decoration: none; }
+  .chapter-card h3 a:hover { color: var(--accent-action); text-decoration: underline; }
+  .volume-sub { font-style: italic; font-size: 0.9rem; color: var(--fg-heading); margin-bottom: var(--space-3); }
+  .chapter-card > p:last-of-type { font-size: 0.94rem; color: var(--fg-muted); flex: 1; margin-bottom: var(--space-4); }
+  .chapter-card-meta { display: flex; justify-content: space-between; gap: var(--space-2); font-size: 0.86rem; font-weight: 600; padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); }
+  .layers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--space-5); margin-bottom: var(--space-6); }
+  .layer-card { padding: var(--space-5); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-card); }
+  .layer-card h3 { margin: 0.25rem 0 0.5rem; }
+  .layer-card h3 a { color: var(--fg-heading); text-decoration: none; }
+  .layer-card h3 a:hover { color: var(--accent-action); text-decoration: underline; }
+  .layer-card p { font-size: 0.92rem; color: var(--fg-muted); margin: 0; }
+  .privacy-note { margin: 0; padding: var(--space-4) var(--space-5); border-left: 4px solid var(--color-canopy); background: var(--bg-surface); border-radius: 0 var(--radius-md) var(--radius-md) 0; font-size: 0.92rem; }
 </style>

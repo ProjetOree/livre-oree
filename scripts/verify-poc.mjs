@@ -64,9 +64,9 @@ function demarrerServeur() {
 function auditerHtmlEtLiens() {
   console.log("=== 1. AUDIT TYPOGRAPHIE FR, CSP, IDS & LIENS INTERNES ===");
   for (const p of [
-    "dist/livre/chapitres/00-manifeste/index.html",
-    "dist/livre/chapitres/01-modele-economique/index.html",
-    "dist/livre/chapitres/02-ecosysteme-canopee/index.html",
+    "dist/livre/chapitres/manifeste/01-manifeste/index.html",
+    "dist/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/index.html",
+    "dist/livre/chapitres/cahier-de-recherche/02-cout-du-travail-et-atelier/index.html",
   ]) {
     const html = readFileSync(p, "utf8");
     const nbsp = (html.match(/\u00a0/g) || []).length;
@@ -129,9 +129,15 @@ async function auditerNavigateur() {
   try {
     const routes = [
       "/livre/",
-      "/livre/chapitres/00-manifeste/",
-      "/livre/chapitres/01-modele-economique/",
-      "/livre/chapitres/02-ecosysteme-canopee/",
+      "/livre/volumes/manifeste/",
+      "/livre/volumes/livre-fondateur/",
+      "/livre/volumes/fonctionnement/",
+      "/livre/volumes/cahier-de-recherche/",
+      "/livre/chapitres/manifeste/01-manifeste/",
+      "/livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/",
+      "/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/",
+      "/livre/chapitres/fonctionnement/05-fiches-et-essais/",
+      "/livre/chapitres/cahier-de-recherche/02-cout-du-travail-et-atelier/",
       "/livre/glossaire/",
       "/livre/mes-notes/",
       "/livre/editions/",
@@ -164,35 +170,29 @@ async function auditerNavigateur() {
       if (overflow) process.exitCode = 1;
     }
 
-    // Sidenote popover mobile
-    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
-    await page.locator(".sidenote-btn").first().click();
-    await page.waitForTimeout(120);
-    const snOpen = await page.locator("[popover]:popover-open").count();
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(80);
-    const snClosed = await page.locator("[popover]:popover-open").count();
-    console.log(`  Sidenote mobile popover: ouvert=${snOpen} | après Échap=${snClosed}`);
-
-    // Simulateur invariance créateur
-    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/01-modele-economique/`, { waitUntil: "networkidle" });
-    await page.locator("#simulateur").scrollIntoViewIfNeeded();
+    // Simulateur Oiseau (300 €) — changement de preset vers "Plafond 50 % TTC"
+    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/`, { waitUntil: "networkidle" });
+    await page.locator("#simulateur-oiseau").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
-    const avant = await page.locator(".kpi--creator .kpi-value").textContent();
-    await page.locator('input[type="checkbox"]').first().uncheck();
+    const oiseauAvant = (await page.locator("#simulateur-oiseau .kpi").nth(3).locator(".kpi-value").textContent())?.trim();
+    await page.locator("#simulateur-oiseau .preset-btn", { hasText: "Plafond 50 % TTC" }).click();
     await page.waitForTimeout(150);
-    const apres = await page.locator(".kpi--creator .kpi-value").textContent();
-    console.log(`  Simulateur invariance créateur: avant="${avant?.trim()}" | après="${apres?.trim()}" | identique=${avant === apres}`);
+    const oiseauApres = (await page.locator("#simulateur-oiseau .kpi").nth(3).locator(".kpi-value").textContent())?.trim();
+    console.log(`  Simulateur Oiseau v0.23: Léa="${oiseauAvant}" | Plafond 50% TTC="${oiseauApres}"`);
+    if (!oiseauAvant?.includes("12,50") || !oiseauApres?.includes("2,50")) process.exitCode = 1;
 
     // Popover glossaire + Échap
-    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
-    await page.locator(".terme-btn").first().click();
-    await page.waitForTimeout(150);
-    const openCount = await page.locator(".terme-popover:popover-open").count();
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(100);
-    const afterEsc = await page.locator(".terme-popover:popover-open").count();
-    console.log(`  Popover glossaire: ouvert=${openCount} | après Échap=${afterEsc}`);
+    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/manifeste/01-manifeste/`, { waitUntil: "networkidle" });
+    const hasTerme = await page.locator(".terme-btn").count();
+    if (hasTerme > 0) {
+      await page.locator(".terme-btn").first().click();
+      await page.waitForTimeout(150);
+      const openCount = await page.locator(".terme-popover:popover-open").count();
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(100);
+      const afterEsc = await page.locator(".terme-popover:popover-open").count();
+      console.log(`  Popover glossaire: ouvert=${openCount} | après Échap=${afterEsc}`);
+    }
 
     // Pagefind FR (avec et sans accent) + raccourci clavier `/`
     await page.keyboard.press("Escape");
@@ -200,30 +200,28 @@ async function auditerNavigateur() {
     await page.keyboard.press("/");
     await page.waitForSelector("#search-dialog[open]", { timeout: 3000 });
     await page.waitForSelector(".pagefind-ui__search-input", { timeout: 5000 });
-    await page.fill(".pagefind-ui__search-input", "eclaireurs");
+    await page.fill(".pagefind-ui__search-input", "canopee");
     await page.waitForSelector(".pagefind-ui__result", { timeout: 5000 });
     await page.waitForTimeout(300);
     const resSansAccent = await page.locator(".pagefind-ui__result").count();
-    await page.fill(".pagefind-ui__search-input", "Éclaireurs");
+    await page.fill(".pagefind-ui__search-input", "Canopée");
     await page.waitForTimeout(400);
     const resAvecAccent = await page.locator(".pagefind-ui__result").count();
-    console.log(`  Pagefind FR (via /): "eclaireurs"=${resSansAccent} résultat(s) | "Éclaireurs"=${resAvecAccent} résultat(s)`);
+    console.log(`  Pagefind FR (via /): "canopee"=${resSansAccent} résultat(s) | "Canopée"=${resAvecAccent} résultat(s)`);
 
-    // Desktop 1440px overflow check + paragraphe sidenote intact + test E2E surlignage/annotation
+    // Desktop 1440px overflow + test E2E surlignage sur un paragraphe contenant <Terme>
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const deskPage = await deskCtx.newPage();
     deskPage.on("pageerror", (e) => errors.push(`desk: ${e.message}`));
-    await deskPage.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
+    await deskPage.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/`, { waitUntil: "networkidle" });
     const deskOverflow = await deskPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    const sidenoteInSameP = await deskPage.evaluate(() => {
-      const sn = document.querySelector(".sidenote-wrapper");
-      return sn?.closest("p")?.textContent?.includes("Point Zéro") ?? false;
-    });
-    console.log(`  Desktop 1440px: overflow=${deskOverflow} | sidenote dans le même <p>=${sidenoteInSameP}`);
+    console.log(`  Desktop 1440px: overflow=${deskOverflow}`);
 
-    // Sélection réelle d'un paragraphe contenant une Sidenote : le numéro d'appel ne doit pas polluer la citation
     await deskPage.evaluate(() => {
-      const p = document.querySelector(".sidenote-wrapper")?.closest("p");
+      const btn = Array.from(document.querySelectorAll("[data-chapter-article] .terme-btn")).find((el) =>
+        el.closest("p"),
+      );
+      const p = btn ? btn.closest("p") : document.querySelector("[data-chapter-article] p:not(.eyebrow):not(.lead)");
       const range = document.createRange();
       range.selectNodeContents(p);
       const sel = window.getSelection();
@@ -235,10 +233,14 @@ async function auditerNavigateur() {
     await deskPage.locator(".share-bar button", { hasText: "+ Annoter" }).click();
     await deskPage.waitForSelector(".ann-dialog[open]", { timeout: 3000 });
     const citationExtrait = (await deskPage.locator("[data-ann-quote]").textContent()) || "";
-    const sidenoteClean =
-      !citationExtrait.includes("1Note 1") &&
-      citationExtrait.includes("Point Zéro") &&
-      !citationExtrait.includes("Point ZéroPoint Zéro");
+    const termeText =
+      (await deskPage.evaluate(() => {
+        const btn = Array.from(document.querySelectorAll("[data-chapter-article] .terme-btn")).find((el) =>
+          el.closest("p"),
+        );
+        return btn ? btn.textContent.trim() : "";
+      })) || "";
+    const termeClean = !termeText || !citationExtrait.includes(`${termeText}${termeText}`);
     await deskPage.fill("[data-ann-note]", "Note de test E2E sur ce passage clé.");
     await deskPage.click("[data-ann-save]");
     await deskPage.waitForSelector("mark.oree-hl", { timeout: 3000 });
@@ -261,9 +263,9 @@ async function auditerNavigateur() {
     await deskPage.fill("[data-nb-filter-query]", "zzzz-aucun-resultat");
     const notesEmpty = await deskPage.locator(".nb-item").count();
     console.log(
-      `  Annotations E2E: marks=${persistedMarks} | badge=${fabBadge?.trim()} | sidenotePropre=${sidenoteClean} | portéeTiroir=${hasScopeInfo} | /mes-notes=${notesItems} (filtré=${notesFiltered}/${notesEmpty})`,
+      `  Annotations E2E: marks=${persistedMarks} | badge=${fabBadge?.trim()} | termePropre=${termeClean} | portéeTiroir=${hasScopeInfo} | /mes-notes=${notesItems} (filtré=${notesFiltered}/${notesEmpty})`,
     );
-    if (persistedMarks < 1 || notesItems < 1 || !sidenoteClean || !hasScopeInfo || notesFiltered !== 1 || notesEmpty !== 0) {
+    if (persistedMarks < 1 || notesItems < 1 || !termeClean || !hasScopeInfo || notesFiltered !== 1 || notesEmpty !== 0) {
       process.exitCode = 1;
     }
     await deskCtx.close();
@@ -280,9 +282,10 @@ async function auditerNavigateur() {
     // Mode sans JavaScript
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
     const noJsPage = await noJsCtx.newPage();
-    await noJsPage.goto(`http://127.0.0.1:${port}/livre/chapitres/01-modele-economique/`, { waitUntil: "domcontentloaded" });
-    const fallbackRows = await noJsPage.locator("#simulateur table tbody tr").count();
-    console.log(`  Mode sans JS: ${fallbackRows} scénarios SSR affichés`);
+    await noJsPage.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/`, { waitUntil: "domcontentloaded" });
+    const fallbackRows = await noJsPage.locator("#simulateur-oiseau table tbody tr").count();
+    console.log(`  Mode sans JS: ${fallbackRows} scénarios SSR Oiseau affichés`);
+    if (fallbackRows !== 4) process.exitCode = 1;
     await noJsCtx.close();
 
     console.log(`  Erreurs console: ${errors.length} | Violations CSP: ${cspViolations.length}`);

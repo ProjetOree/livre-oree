@@ -1,0 +1,61 @@
+---
+import { getCollection, render } from "astro:content";
+import BookLayout from "../../layouts/BookLayout.astro";
+import { chargerVolumes, trouverVolume } from "../../lib/data-loader";
+
+export async function getStaticPaths() {
+  const chapitres = (await getCollection("livre")).sort(
+    (a, b) => a.data.ordreGlobal - b.data.ordreGlobal,
+  );
+  const volumes = chargerVolumes();
+
+  return chapitres.map((entry, idx) => {
+    const volumeMeta = trouverVolume(entry.data.volume)!;
+    const chapitresVolume = chapitres
+      .filter((c) => c.data.volume === entry.data.volume)
+      .map((c) => ({ slug: c.id, numero: c.data.numero, titre: c.data.titre }));
+
+    const prev = idx > 0 ? chapitres[idx - 1] : undefined;
+    const next = idx < chapitres.length - 1 ? chapitres[idx + 1] : undefined;
+
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        volumeMeta,
+        tousVolumes: volumes,
+        chapitresVolume,
+        precedent: prev
+          ? { slug: prev.id, numero: prev.data.numero, titre: prev.data.titre, volumeTitre: trouverVolume(prev.data.volume)?.titre }
+          : undefined,
+        suivant: next
+          ? { slug: next.id, numero: next.data.numero, titre: next.data.titre, volumeTitre: trouverVolume(next.data.volume)?.titre }
+          : undefined,
+      },
+    };
+  });
+}
+
+const { entry, volumeMeta, tousVolumes, chapitresVolume, precedent, suivant } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<BookLayout
+  title={entry.data.titre}
+  description={entry.data.resume}
+  numero={entry.data.numero}
+  sousTitre={entry.data.sousTitre}
+  tempsLectureMin={entry.data.tempsLectureMin}
+  edition={entry.data.edition}
+  dateMiseAJour={entry.data.dateMiseAJour}
+  statut={entry.data.statut}
+  slug={entry.id}
+  headings={headings}
+  volumeMeta={volumeMeta}
+  tousVolumes={tousVolumes}
+  chapitresVolume={chapitresVolume}
+  precedent={precedent}
+  suivant={suivant}
+>
+  <Content />
+</BookLayout>

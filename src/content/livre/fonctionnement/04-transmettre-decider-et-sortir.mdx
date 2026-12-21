@@ -1,0 +1,117 @@
+---
+volume: "fonctionnement"
+ordreGlobal: 11
+numero: 4
+titre: "Transmettre, déléguer, contester et sortir"
+sousTitre: "Budgéter trois étapes, simuler un atelier de douze personnes, confier un mandat limité et préparer une sortie propre."
+resume: "Conception/mise en service/transmission, simulateur d’atelier de 12 personnes, fiche de délégation à copier, recours et liste de sortie."
+tempsLectureMin: 5
+profils: ["artisan","scic","technique"]
+motsCles: ["atelier","délégation","mandat","recours","sortie"]
+edition: "v0.23"
+dateMiseAJour: "21 décembre 2026"
+statut: "discussion"
+---
+
+import Terme from "../../../components/web/Terme.astro";
+import SimulateurAtelier from "../../../components/web/SimulateurAtelier.svelte";
+
+## Créer puis transmettre une activité
+
+Imaginons que Noé crée un calendrier de l’Avent avec douze ateliers. Il trouve le format, calcule le prix, fabrique un premier exemplaire et prépare la série. L’année suivante, Salomé souhaite reprendre l’organisation. Noé a envie de faire autre chose.
+
+### Budgéter trois étapes
+
+La conception couvre la recherche, les essais et les pistes abandonnées dans le budget autorisé.
+
+La mise en service comprend le premier cycle, les corrections et les outils nécessaires pour le refaire.
+
+La transmission comprend le dossier, la formation et le temps de reprise de Salomé. La personne qui apprend travaille elle aussi.
+
+Pour valider la transmission, demander à Salomé de refaire seule le devis et de préparer une commande à partir du dossier. Noter les étapes qui nécessitent encore Noé.
+
+Nous voulons pouvoir reconnaître un apport initial au-delà de la transmission. Une prime de reprise prévue dès le départ ou un complément limité dans le temps et plafonné sont deux pistes. Il faut en définir la base, le financeur, l’échéance et le cadre avant de s’engager.
+
+### Si un outil libère du temps
+
+Comparer deux périodes de qualité et de volume semblables en incluant vérifications, maintenance et corrections. Chercher les tâches déplacées chez un collègue.
+
+Douze heures libérées et déjà financées pourraient servir à essayer un coffret. Demander l’accord des personnes, réserver séparément les fournitures et le travail des artisans. Le temps récupéré ne crée pas de trésorerie. Examiner aussi une réduction de la charge de travail.
+
+## Un atelier de douze personnes
+
+Douze personnes gravent puis relient un carnet. Un lieu qui reçoit déjà des demandes de groupes apporte le client, accueille l’atelier et organise la réservation. Cette situation est une simulation. Aucun partenaire ni client n’est acquis.
+
+Deux heures de conception coûtent 90 € dans cette hypothèse. Si la séance ne se vend pas, le budget qui les a commandées les couvre. Le temps commercial du lieu doit également avoir un financement, y compris pour les demandes sans suite.
+
+|Une séance pour douze personnes|Budget|
+|---|---|
+|Prix du groupe hors taxes|1 250,00 €|
+|Lieu et commercialisation, 15 %|−187,50 €|
+|Matières, trajet et petits frais|−230,00 €|
+|Deux artisans, 6 h chacun à 45 €/h|−540,00 €|
+|Coordination et support, 2 h à 45 €/h|−90,00 €|
+|Conception transmissible, 2 h à 45 €/h|−90,00 €|
+|Disponible pour les autres coûts et aléas|112,50 €|
+
+Un acompte de 625 € ramène l’avance maximale à 512,50 € si tous les coûts sont payés avant le solde et que seuls 90 € précèdent l’acompte. Ce calcul simplifié ignore les décalages de TVA.
+
+Avant de renouveler la séance, vérifier les temps réels, la disponibilité du lieu et le coût de la reprise par une autre équipe. Les taux de travail représentent des coûts hypothétiques.
+
+<SimulateurAtelier client:visible />
+
+## Confier un pouvoir limité
+
+Les associés pourraient décider de l’usage du budget commun, avec une voix par personne. Participer à une activité ne confère pas automatiquement la qualité d’associé. Le mode de désignation, les votes et les pouvoirs de signature restent à définir.
+
+### Fiche de délégation à copier
+
+|À consigner|Réponse|
+|---|---|
+|Instance qui délègue, titulaire, remplaçant|…|
+|Objet et décisions exclues|…|
+|Période, montant maximal et solde vérifié|…|
+|Accès nécessaires et modalités de retrait|…|
+|Temps de coordination et rémunération|…|
+|Compte rendu, contrôle et date de révision|…|
+|Personnes pouvant reprendre ou retirer le mandat|…|
+
+### Décider sans se favoriser
+
+Si une personne demande un financement pour sa propre équipe, elle présente le projet et laisse d’autres personnes instruire la décision. En cas de désaccord, chacun peut demander les motifs, proposer une correction et solliciter un tiers sans intérêt dans le litige.
+
+Le fondateur suit les mêmes règles. Si personne ne dispose du mandat nécessaire, suspendre la nouvelle dépense, identifier les paiements déjà dus et signaler la difficulté.
+
+## Contester une décision et protéger les personnes
+
+### Un refus de financement
+
+Communiquer à la personne les motifs, les critères et les moyens disponibles. Recueillir sa version et les pièces utiles. Permettre à des personnes étrangères à la décision de la confirmer ou de la modifier, même si le demandeur n’est pas associé. Dater la réponse et expliquer la correction.
+
+### Des heures gratuites imposées
+
+Désigner un contact distinct de la personne mise en cause. Protéger la personne qui signale les faits et limiter la circulation des informations. Préserver son accès sans lui imposer une confrontation.
+
+Confier à plusieurs personnes sans intérêt direct l’examen des éléments. Écouter les parties, vérifier les engagements et distinguer erreur, pression et récidive. Motiver une réponse proportionnée et organiser son réexamen.
+
+Si le fondateur est seul, cette indépendance reste à construire. Avant un essai réel, identifier un recours disponible, les délais de réponse et les mesures de protection possibles.
+
+## Partir avec de quoi continuer
+
+Léa et Inès décident ensemble de créer leur entreprise. <Terme id="canopee">La Canopée</Terme> a financé leur premier tirage. Elles gardent le nom de leur atelier et leurs modèles de carnets. Leurs clients restent libres de continuer à commander auprès d’elles.
+
+Dès le lancement, l’équipe et La Canopée prévoient les droits nécessaires à cette autonomie. Elles distinguent le nom de l’atelier de la marque Orée et organisent la suite des commandes en cours. Les données clients à transmettre et les conditions du transfert sont examinées séparément.
+
+### Liste de sortie
+
+- Attribuer chaque commande en cours, retour, acompte et versement à une personne responsable. Prévenir les clients concernés.
+
+- Rapprocher les stocks, les avances et les éventuels retours sur financement avec la version signée de l’accord.
+
+- Séparer les fichiers personnels, les œuvres communes et les outils du collectif. Vérifier les licences et les autorisations de réutilisation.
+
+- Fournir une copie lisible des données utiles et autorisées. Écarter les coordonnées et échanges de tiers inutiles.
+
+- Tester la reprise hors du compte, corriger les manques puis fermer les accès devenus inutiles. Conserver un interlocuteur pour les litiges.
+
+Le départ peut être une réussite. Une personne peut aussi quitter une seule mission et garder ses autres activités.

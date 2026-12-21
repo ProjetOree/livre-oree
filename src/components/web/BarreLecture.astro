@@ -72,11 +72,11 @@ const estActif = (target: string) =>
 
     <nav class="topbar-nav" aria-label="Navigation principale du livre">
       <a
-        href={withBase("/chapitres/00-manifeste")}
+        href={withBase("/#volumes")}
         class="nav-link"
-        aria-current={estActif("/chapitres") ? "page" : undefined}
+        aria-current={estActif("/volumes") || estActif("/chapitres") ? "page" : undefined}
       >
-        Chapitres
+        Volumes
       </a>
       <a
         href={withBase("/glossaire")}

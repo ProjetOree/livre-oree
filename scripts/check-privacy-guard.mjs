@@ -16,6 +16,10 @@ const MARQUEURS_INTERDITS = [
   "note-conservation-privee",
   "NOTE_DE_CONSERVATION_PRIVEE",
   "draft: true",
+  "Document privé de travail",
+  "Où retrouver les idées de la v0.19",
+  "quatre volumes privés",
+  "· Document privé",
 ];
 
 function listerFichiers(dir) {
@@ -42,7 +46,11 @@ const alertes = [];
 
 for (const fichier of fichiers) {
   const nom = fichier.toLowerCase();
-  if (nom.includes("conservation-privee") || nom.includes("interne-prive")) {
+  if (
+    nom.includes("conservation-privee") ||
+    nom.includes("interne-prive") ||
+    nom.includes("correspondance")
+  ) {
     alertes.push(`Nom de fichier interdit détecté : ${fichier}`);
   }
   if (!EXTENSIONS_TEXTE.has(extname(fichier))) continue;

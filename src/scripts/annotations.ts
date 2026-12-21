@@ -99,7 +99,7 @@ function telechargerFichier(nom: string, contenu: string, mime: string): void {
 function metaMoteur() {
   const ds = document.body.dataset;
   return {
-    edition: ds.edition || "v0.21",
+    edition: ds.edition || "v0.23",
     moteur: ds.moteur || "",
     repoUrl: ds.repoUrl || "https://github.com/ProjetOree/livre-oree",
     feedbackEmail: ds.feedbackEmail || "bonjour@oree.example",

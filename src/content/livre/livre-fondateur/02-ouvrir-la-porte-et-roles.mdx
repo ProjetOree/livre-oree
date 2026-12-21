@@ -1,0 +1,78 @@
+---
+volume: "livre-fondateur"
+ordreGlobal: 3
+numero: 2
+titre: "Ouvrir la porte et reconnaître plusieurs rôles"
+sousTitre: "Entrer sans dette d’heures, dire sincèrement ce que l’on a fait et ne jamais réduire une personne à une étiquette."
+resume: "Gratuité sans contrepartie de temps, loyauté envers la personne qui regarde ou achète, et présentation des gestes envisagés (Éclaireur, Écho, Bâtisseurs, Semeur)."
+tempsLectureMin: 4
+profils: ["artisan","communaute","scic"]
+motsCles: ["rôles","éclaireur","écho","bâtisseurs","semeur","gratuité"]
+edition: "v0.23"
+dateMiseAJour: "21 décembre 2026"
+statut: "discussion"
+---
+
+import CarteCanopee from "../../../components/web/CarteCanopee.svelte";
+import ArbreRole from "../../../components/web/ArbreRole.svelte";
+import { chargerEcosysteme, chargerArbreRoles } from "../../../lib/data-loader";
+
+## Entrer sans avoir à rendre des heures
+
+Certaines personnes savent déjà vivre de leur métier. D’autres ont passé des années à travailler une matière sans jamais montrer ce qu’elles font. Il doit y avoir une place pour les deux.
+
+Une personne qui montre son premier bol n’a peut-être jamais calculé le prix d’une cuisson. Elle peut hésiter à vendre, avoir besoin de temps, être curieuse de ce que font les autres. Nous voulons qu’elle puisse commencer ainsi, sans diplôme à présenter, sans public déjà acquis et sans abonnement.
+
+### Le prix caché d’une invitation
+
+« Ici, chacun donne deux heures. » La phrase paraît équitable. Elle ferme pourtant la porte à celle qui partage déjà sa semaine entre un emploi, un proche et la terre qu’elle travaille le soir. Si elle doit assurer une permanence pour pouvoir montrer son bol, ces deux heures sont le prix de l’entrée.
+
+Nous voulons que l’on puisse donner de son temps, accueillir quelqu’un ou transmettre une technique parce qu’on en a envie. Refuser laisse intact le droit de présenter son travail. Avoir reçu de l’aide ne crée pas une dette de disponibilité.
+
+### Ce que nous pouvons proposer
+
+Chacun peut présenter son travail en autonomie. Un accompagnement individuel est possible lorsqu’une personne est disponible et que sa rémunération est prévue. Nous précisons ensemble ce qui sera fait, qui le finance et à quelles conditions.
+
+Si nous ne pouvons pas répondre à une demande, nous le disons clairement, sans promettre une place plus tard. La personne garde le même accès au parcours gratuit.
+
+Si une permanence devient indispensable chaque semaine, son financement mérite la même attention que celui du four. La bonne volonté d’une personne est une chance fragile sur laquelle faire reposer l’accueil de toutes les autres.
+
+## Ce que l’on doit à la personne qui regarde
+
+Un bol porte la mention « fait à l’atelier ». La terre a été tournée ailleurs. La personne qui le présente a dessiné le motif, préparé ses émaux et fait la dernière cuisson. C’est peut-être ce dessin qui nous touche. Nous aimerions savoir à qui nous le devons.
+
+### La sincérité du récit
+
+Dire qui a fait quoi permet de comprendre le geste sans imposer une hiérarchie entre le tourneur et la personne qui peint. Une collaboration racontée avec précision rend visibles deux métiers.
+
+Nous pouvons vérifier l’origine d’une pièce, les droits sur les images, la sécurité d’un objet ou la capacité à tenir un délai. Une demande de correction doit être expliquée. Une boutique peut faire une sélection personnelle sans que ce choix ferme l’accès au collectif.
+
+Nous ne voulons pas qu’un jury décide si une pièce est assez belle pour mériter une place. Une boutique peut préférer les bols bleus. Elle n’a pas à décider de la place du potier parmi nous.
+
+### Quand quelqu’un achète
+
+Un bol se casse pendant le trajet. Pour l’acheteuse, savoir que trois personnes ont coopéré ne suffit pas. À qui écrire ? Qui connaît la commande et qui peut proposer une solution ?
+
+Avant la vente, il faut qu’elle puisse identifier son vendeur, comprendre ce qui lui sera livré et trouver un interlocuteur qui suivra sa demande. Si cet interlocuteur change, c’est à nous de transmettre le dossier. Lui faire raconter trois fois la même histoire lui ferait payer notre difficulté à nous organiser.
+
+## Plusieurs rôles, une personne
+
+Léa grave le bois. Elle aime aussi montrer le travail d’autres artistes. Cet hiver, elle aimerait concevoir une collection avec une relieuse et laisser quelqu’un d’autre gérer les expéditions.
+
+Elle peut aussi acheter une pièce à quelqu’un qu’elle vient de rencontrer. Aucun de ces gestes n’a à lui donner une identité définitive. Nous avons essayé quelques noms pour décrire ce que l’on fait les uns pour les autres.
+
+| Nom envisagé | Un geste qu’il permet de reconnaître |
+|---|---|
+| Créatrice ou créateur | Léa grave le bois, seule ou avec une équipe. |
+| Éclaireur | Une personne remarque ses gravures, l’invite et, si elle le souhaite, l’accompagne. |
+| Écho | Une lectrice découvre les gravures grâce à quelqu’un qui les présente et passe commande. |
+| Bâtisseurs | Des personnes assurent les paiements, l’expédition, l’entretien des outils et les réponses aux demandes. |
+| Semeur | Une personne imagine une activité, la met à l’épreuve et prépare sa transmission. |
+
+Pour chaque mission, on décrit le geste accompli et ce qu’il coûte. Une étiquette ne suffit jamais à fixer un revenu.
+
+Un conseil donné en passant, trois rendez-vous préparés et une vente apportée n’engagent pas les mêmes moyens. Présenter Léa à la relieuse ne donne aucun droit permanent sur leur activité. Si elles souhaitent ensuite un accompagnement, elles peuvent en discuter le contenu, le prix et la durée avec la personne de leur choix.
+
+<CarteCanopee client:visible donnees={chargerEcosysteme()} />
+
+<ArbreRole client:visible donnees={chargerArbreRoles()} />

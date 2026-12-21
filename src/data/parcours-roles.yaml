@@ -1,61 +1,56 @@
-titre: "Quel rôle pour moi dans Orée ?"
-sousTitre: "Un petit arbre de décision pour situer ta place — sans inscription ni engagement."
+titre: "Plusieurs rôles, une même personne"
+sousTitre: "Une étiquette décrit un geste, jamais une identité définitive ni un revenu automatique."
 depart: q1
 etapes:
   q1:
-    question: "Qu'est-ce qui te ressemble le plus aujourd'hui ?"
+    question: "Quel geste te ressemble le plus aujourd’hui ?"
     choix:
-      - label: "Je fabrique des œuvres ou des objets faits main"
-        vers: r-artisan
-      - label: "Je repère souvent des talents cachés autour de moi"
+      - label: "Je crée des pièces, des séries ou des ateliers"
+        vers: r-createur
+      - label: "Je remarque des talents et j’aime aider à présenter une œuvre"
         vers: r-eclaireur
-      - label: "J'aime raconter des coups de cœur à une audience"
+      - label: "J’aime raconter des coups de cœur et faire connaître une pièce"
         vers: r-echo
-      - label: "Je sais construire des systèmes (tech, juridique, ops)"
-        vers: q2
-      - label: "Je cherche surtout à acheter des pièces authentiques"
-        vers: r-client
-  q2:
-    question: "Quel type de contribution souhaites-tu explorer ?"
-    choix:
-      - label: "Concevoir la plateforme, le droit ou la logistique"
+      - label: "Je construis des outils, j’organise, je répare ou j’assure la coordination"
         vers: r-batisseur
-      - label: "Ancrer Orée dans un lieu physique local"
-        vers: r-clairiere
+      - label: "J’imagine une activité, je l’essaie et j’aime la transmettre ensuite"
+        vers: r-semeur
+      - label: "Je cherche une pièce authentique ou un atelier"
+        vers: r-acheteur
 resultats:
-  r-artisan:
-    role: "Artiste ou Artisan (Cœur — Offre)"
+  r-createur:
+    role: "Créatrice ou créateur"
     couleur: "#9e472a"
-    resume: "Tu veux créer sans devenir commercial à plein temps. Orée vient te chercher via la Voie Tremplin, sans aucun frais avant ta première vente."
-    action: "Lire le chapitre 2 (Modèle économique) et simuler ton revenu net."
-    lien: "/livre/chapitres/01-modele-economique#simulateur"
-  r-client:
-    role: "Acheteur (Cœur — Demande)"
-    couleur: "#c88a56"
-    resume: "Tu veux savoir qui a façonné la pièce et payer un prix juste. Paiement direct sans création de compte obligatoire et certificat d’authenticité inclus."
-    action: "Explorer l’écosystème La Canopée et les garanties acheteur (chapitre 3)."
-    lien: "/livre/chapitres/02-ecosysteme-canopee#canopee"
+    resume: "Tu réalises une œuvre, une série ou une expérience, seule ou en équipe. Présenter ton travail reste gratuit et sans contrepartie d’heures."
+    action: "Lire comment cadrer une mission ou un projet à plusieurs dans le Livre fondateur."
+    lien: "/livre/chapitres/livre-fondateur/03-cooperer-decider-et-partir"
   r-eclaireur:
-    role: "Éclaireur (Accélérateur — Offre)"
+    role: "Éclaireur"
     couleur: "#4a6a4f"
-    resume: "Tu repères des créateurs talentueux qui n’osent pas vendre. Ta mise en relation est rémunérée sur la marge d’Orée, jamais sur l’artiste, et plafonnée dans le temps."
-    action: "Découvrir le cadre légal des Éclaireurs dans le chapitre 3."
-    lien: "/livre/chapitres/02-ecosysteme-canopee#roles"
+    resume: "Tu repères un talent et ouvres une porte. La découverte seule ne crée aucun droit permanent : tout accompagnement commandé est budgété et payé même sans vente."
+    action: "Relire « Si Marc garde son oiseau » et les règles d’accompagnement."
+    lien: "/livre/chapitres/livre-fondateur/01-intention-et-engagements"
   r-echo:
-    role: "Écho (Accélérateur — Demande)"
+    role: "Écho"
     couleur: "#6b2d3e"
-    resume: "Tu as un regard et une communauté. Tu crées une vitrine de coups de cœur transparente (loi Influenceurs / DSA) et touches une commission sur la marge nette."
-    action: "Découvrir le rôle des Échos dans le chapitre 3."
-    lien: "/livre/chapitres/02-ecosysteme-canopee#roles"
+    resume: "Tu racontes une création et apportes une commande. La part d’Écho est attribuée commande par commande, affichée à l’acheteur avant paiement."
+    action: "Voir la règle proposée sur la part d’Écho dans le Livre du fonctionnement."
+    lien: "/livre/chapitres/fonctionnement/02-ventes-commissions-et-echo"
   r-batisseur:
-    role: "Bâtisseur (Infrastructure)"
+    role: "Bâtisseur"
     couleur: "#6b4a2f"
-    resume: "Tech & Données, Légal & Fiscal ou Opérations & Logistique : des missions cadrées au démarrage, puis un horizon de salariat-associé au sein de la SCIC."
-    action: "Voir comment s’organisent les collèges dans le chapitre 3."
-    lien: "/livre/chapitres/02-ecosysteme-canopee#canopee"
-  r-clairiere:
-    role: "Clairière (Ancrage local — Phase 2+)"
-    couleur: "#4a6a4f"
-    resume: "Les Clairières sont des hubs physiques locaux où créateurs et publics se rencontrent. Une première verra le jour dès les signaux verts atteints."
-    action: "Consulter les repères de l’écosystème (chapitre 3)."
-    lien: "/livre/chapitres/02-ecosysteme-canopee"
+    resume: "Tu fais fonctionner les outils, les paiements, la coordination, le droit ou le support. Chaque mandat précise ses limites, son budget et sa date de révision."
+    action: "Consulter la fiche de délégation et le suivi des moyens communs."
+    lien: "/livre/chapitres/fonctionnement/04-transmettre-decider-et-sortir"
+  r-semeur:
+    role: "Semeur (nom à discuter)"
+    couleur: "#813a21"
+    resume: "Tu conçois une activité (comme le calendrier de Noé), tu l’éprouves et tu prépares sa transmission pour qu’un autre puisse la reprendre librement."
+    action: "Découvrir le calendrier de Noé et Salomé dans le Livre fondateur."
+    lien: "/livre/chapitres/livre-fondateur/06-transmettre-proteger-et-durer"
+  r-acheteur:
+    role: "Acheteur"
+    couleur: "#c88a56"
+    resume: "Tu sais qui a façonné la pièce, qui est le vendeur réel, quel est le délai et qui contacter si quelque chose arrive abîmé."
+    action: "Lire « Ce que l’on doit à la personne qui regarde »."
+    lien: "/livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles"

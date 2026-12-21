@@ -1,19 +1,20 @@
 ---
 /**
- * Route d'assemblage multi-documents pour l'export PDF unique (/imprimer + Playwright Chromium).
+ * Route d'assemblage multi-volumes pour l'export PDF unique (/livre/imprimer/ + Playwright Chromium).
  * Exclue de Pagefind (data-pagefind-ignore) et des moteurs de recherche (noindex).
  */
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SealMark from "../components/brand/SealMark.astro";
 import { SITE_CONFIG } from "../config/site";
-import { chargerGlossaire } from "../lib/data-loader";
+import { chargerGlossaire, chargerVolumes } from "../lib/data-loader";
 import { chargerVersions } from "../lib/versions";
 
 const { livre, moteur } = chargerVersions();
+const volumes = chargerVolumes();
 
 const chapitres = (await getCollection("livre")).sort(
-  (a, b) => a.data.numero - b.data.numero,
+  (a, b) => a.data.ordreGlobal - b.data.ordreGlobal,
 );
 const rendus = await Promise.all(
   chapitres.map(async (entry) => {
@@ -25,19 +26,19 @@ const termes = chargerGlossaire();
 ---
 
 <BaseLayout
-  title="Version imprimable — Livre fondateur d’Orée"
-  description="Assemblage intégral du livre fondateur d’Orée pour lecture hors-ligne et export PDF."
+  title="Version imprimable — Les quatre volumes d’Orée (v0.23)"
+  description="Assemblage intégral des quatre volumes d’Orée (Manifeste, Livre fondateur, Fonctionnement, Cahier de recherche) et du glossaire pour lecture hors-ligne et export PDF."
   noindex={true}
   pagefindIgnore={true}
   compactHeader={true}
 >
   <div class="print-banner no-print">
     <div>
-      <strong>Mode édition imprimable / export PDF</strong>
+      <strong>Mode édition imprimable / export PDF (4 volumes)</strong>
       <p style="margin:0.25rem 0 0; font-size:0.9rem; color:var(--fg-muted);">
-        Cette page réunit tous les chapitres et le glossaire. Les contrôles dynamiques sont
-        masqués à l’impression, les blocs «&nbsp;Approfondir&nbsp;» sont dépliés et les
-        tableaux SSR des simulateurs restent intégralement visibles.
+        Cette page réunit les quatre volumes d’Orée ({chapitres.length} chapitres) et le glossaire.
+        Les contrôles dynamiques sont masqués à l’impression et les tableaux de référence des
+        simulations restent intégralement visibles.
       </p>
     </div>
     <button type="button" class="btn" id="btn-print-now">Imprimer / Enregistrer en PDF</button>
@@ -50,10 +51,10 @@ const termes = chargerGlossaire();
         <p class="eyebrow" style="margin-top:1.5rem;">
           Orée · Édition {livre.edition} · {livre.statutEditorial}
         </p>
-        <h1 style="font-size:2.9rem;">Le livre fondateur d’Orée</h1>
+        <h1 style="font-size:2.9rem;">Vivre de ce que l’on aime faire</h1>
         <p class="lead">
-          Manifeste, modèle économique manipulable, écosystème et horizon coopératif
-          (La Canopée — SCIC).
+          Les quatre volumes d’Orée : Manifeste, Le livre fondateur, Livre du fonctionnement et
+          Cahier de recherche.
         </p>
       </div>
       <div style="border-top:1px solid var(--border-strong); padding-top:1rem; font-size:0.9rem;">
@@ -68,41 +69,67 @@ const termes = chargerGlossaire();
           <strong>Source vivante&nbsp;:</strong> {SITE_CONFIG.siteUrl}
         </p>
         <p style="margin:0.2rem 0 0; color:var(--fg-muted);">
-          Point Zéro — architecture et règles publiques. Aucune note interne privée incluse.
+          Les situations racontées sont fictives. Aucun taux n’est proposé comme règle.
         </p>
       </div>
     </section>
 
     <section class="print-toc">
       <h2>Table des matières</h2>
-      <ol style="line-height:2;">
-        {
-          chapitres.map((c) => (
-            <li>
-              <a href={`#chapitre-${c.data.numero}`}>
-                Chapitre {c.data.numero} — {c.data.titre}
-              </a>
-            </li>
-          ))
-        }
-        <li><a href="#annexe-glossaire">Annexe — Glossaire complet d’Orée</a></li>
-      </ol>
+      {
+        volumes.map((v) => {
+          const duVol = chapitres.filter((c) => c.data.volume === v.id);
+          return (
+            <div style="margin-bottom:1.25rem;">
+              <h3 style="margin:0 0 0.4rem;">
+                {v.badge} — {v.titre}
+              </h3>
+              <ol style="line-height:1.7; margin:0;">
+                {duVol.map((c) => (
+                  <li>
+                    <a href={`#chap-${c.data.ordreGlobal}`}>
+                      {c.data.numero}. {c.data.titre}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        })
+      }
+      <p style="margin-top:1rem;">
+        <strong><a href="#annexe-glossaire">Annexe — Glossaire d’Orée ({termes.length} termes)</a></strong>
+      </p>
     </section>
 
     {
-      rendus.map(({ entry, Content }) => (
-        <article class="print-chapter" id={`chapitre-${entry.data.numero}`}>
-          <p class="eyebrow">
-            Chapitre {entry.data.numero} · Édition {entry.data.edition}
-          </p>
-          <h1>{entry.data.titre}</h1>
-          <p class="lead">{entry.data.sousTitre}</p>
-          <Content />
-          <p class="print-chapter-url">
-            URL canonique&nbsp;: {SITE_CONFIG.siteUrl}/chapitres/{entry.id}/
-          </p>
-        </article>
-      ))
+      volumes.map((v) => {
+        const duVol = rendus.filter((r) => r.entry.data.volume === v.id);
+        return (
+          <section class="print-chapter" id={`volume-${v.id}`}>
+            <div style={`border-left:5px solid ${v.couleur}; padding-left:1.25rem; margin-bottom:2rem;`}>
+              <p class="eyebrow" style="border-left:0; padding-left:0; margin-bottom:0.4rem;">
+                {v.badge} · Édition {livre.edition}
+              </p>
+              <h1 style="margin:0 0 0.4rem;">{v.titre}</h1>
+              <p class="lead" style="margin:0;">{v.sousTitre}</p>
+            </div>
+            {duVol.map(({ entry, Content }) => (
+              <article class="print-chapter" id={`chap-${entry.data.ordreGlobal}`}>
+                <p class="eyebrow">
+                  {v.badge} · Chapitre {entry.data.numero} · {entry.data.edition}
+                </p>
+                <h1>{entry.data.titre}</h1>
+                <p class="lead">{entry.data.sousTitre}</p>
+                <Content />
+                <p class="print-chapter-url">
+                  URL canonique&nbsp;: {SITE_CONFIG.siteUrl}/chapitres/{entry.id}/
+                </p>
+              </article>
+            ))}
+          </section>
+        );
+      })
     }
 
     <section class="print-chapter" id="annexe-glossaire">
@@ -133,28 +160,10 @@ const termes = chargerGlossaire();
 
 <style>
   .print-banner {
-    max-width: 56rem;
-    margin: var(--space-6) auto 0;
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
+    max-width: 56rem; margin: var(--space-6) auto 0; padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);
   }
-
-  .print-container {
-    max-width: 56rem;
-    margin-inline: auto;
-    padding: var(--space-8) var(--gutter) var(--space-16);
-  }
-
-  .print-chapter {
-    margin-top: var(--space-12);
-    padding-top: var(--space-8);
-    border-top: 2px solid var(--border-strong);
-  }
+  .print-container { max-width: 56rem; margin-inline: auto; padding: var(--space-8) var(--gutter) var(--space-16); }
+  .print-chapter { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 2px solid var(--border-strong); }
 </style>

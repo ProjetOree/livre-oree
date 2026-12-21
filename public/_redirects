@@ -1,3 +1,11 @@
 # Redirige la racine de livre-oree.pages.dev vers /livre/ (base path Astro)
 / /livre/ 302
 /livre /livre/ 301
+
+# Anciennes URLs du prototype v0.21 redirigées vers les volumes v0.23
+/livre/chapitres/00-manifeste /livre/chapitres/manifeste/01-manifeste/ 301
+/livre/chapitres/00-manifeste/ /livre/chapitres/manifeste/01-manifeste/ 301
+/livre/chapitres/01-modele-economique /livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/ 301
+/livre/chapitres/01-modele-economique/ /livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/ 301
+/livre/chapitres/02-ecosysteme-canopee /livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/ 301
+/livre/chapitres/02-ecosysteme-canopee/ /livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/ 301

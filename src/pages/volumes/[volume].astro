@@ -1,0 +1,108 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { chargerVolumes } from "../../lib/data-loader";
+import { withBase } from "../../config/site";
+
+export async function getStaticPaths() {
+  const volumes = chargerVolumes();
+  const chapitres = (await getCollection("livre")).sort(
+    (a, b) => a.data.ordreGlobal - b.data.ordreGlobal,
+  );
+  return volumes.map((volume) => ({
+    params: { volume: volume.id },
+    props: {
+      volume,
+      tousVolumes: volumes,
+      chapitres: chapitres.filter((c) => c.data.volume === volume.id),
+    },
+  }));
+}
+
+const { volume, tousVolumes, chapitres } = Astro.props;
+const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 0);
+---
+
+<BaseLayout
+  title={`${volume.badge} — ${volume.titre} — Orée`}
+  description={volume.resume}
+>
+  <section class="vol-hero" style={`--vol-accent:${volume.couleur};`}>
+    <div class="vol-inner">
+      <p class="eyebrow">{volume.badge} · Édition v0.23 · Proposition ouverte à discussion</p>
+      <h1>{volume.titre}</h1>
+      <p class="lead">{volume.sousTitre}</p>
+      <p class="vol-resume">{volume.resume}</p>
+      <div class="vol-actions">
+        <a href={withBase(`/chapitres/${chapitres[0].id}`)} class="btn">
+          Lire ce volume →
+        </a>
+        <a href={withBase("/#volumes")} class="btn btn-secondary">
+          ← Les 4 volumes
+        </a>
+      </div>
+      <p class="vol-meta">
+        {chapitres.length} chapitre{chapitres.length > 1 ? "s" : ""} · ~{totalMinutes}&nbsp;min de lecture
+      </p>
+    </div>
+  </section>
+
+  <section class="vol-inner vol-list-wrap">
+    <ol class="vol-chapter-grid">
+      {
+        chapitres.map((c) => (
+          <li class="vol-chapter-card">
+            <span class="widget-kicker">Chapitre {c.data.numero}</span>
+            <h2>
+              <a href={withBase(`/chapitres/${c.id}`)}>{c.data.titre}</a>
+            </h2>
+            <p>{c.data.resume}</p>
+            <span class="vol-card-meta">~{c.data.tempsLectureMin}&nbsp;min · {c.data.profils.join(" · ")}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <nav class="vol-switcher" aria-label="Autres volumes">
+      <p class="widget-kicker">Passer à un autre volume</p>
+      <div class="vol-switcher-links">
+        {
+          tousVolumes
+            .filter((v) => v.id !== volume.id)
+            .map((v) => (
+              <a href={withBase(`/volumes/${v.id}`)} class="btn btn-secondary btn-small">
+                {v.badge} : {v.titre}
+              </a>
+            ))
+        }
+      </div>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .vol-hero {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--vol-accent, var(--color-canopy));
+    padding: clamp(2.2rem, 5vw, 3.8rem) var(--gutter);
+  }
+  .vol-inner { max-width: 68rem; margin-inline: auto; }
+  .vol-resume { max-width: 60ch; color: var(--fg-text); margin-bottom: var(--space-5); }
+  .vol-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .vol-meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--fg-muted); margin: 0; }
+  .vol-list-wrap { padding: clamp(2rem, 4vw, 3.25rem) var(--gutter) var(--space-16); }
+  .vol-chapter-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-5); }
+  .vol-chapter-card {
+    display: flex; flex-direction: column; padding: var(--space-5);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+    background: var(--bg-card); box-shadow: var(--shadow-soft);
+  }
+  .vol-chapter-card h2 { margin: 0.25rem 0 0.65rem; font-size: 1.28rem; }
+  .vol-chapter-card h2 a { color: var(--fg-heading); text-decoration: none; }
+  .vol-chapter-card h2 a:hover { color: var(--accent-action); text-decoration: underline; }
+  .vol-chapter-card p { font-size: 0.94rem; color: var(--fg-muted); flex: 1; margin-bottom: var(--space-4); }
+  .vol-card-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--fg-muted); padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); }
+  .vol-switcher { margin-top: var(--space-10); padding-top: var(--space-6); border-top: 1px solid var(--border-subtle); }
+  .vol-switcher-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+</style>

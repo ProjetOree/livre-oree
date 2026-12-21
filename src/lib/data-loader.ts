@@ -11,6 +11,17 @@ export interface TermeGlossaire {
   ref: string;
 }
 
+export interface VolumeMeta {
+  id: "manifeste" | "livre-fondateur" | "fonctionnement" | "cahier-de-recherche";
+  numero: number;
+  titre: string;
+  sousTitre: string;
+  badge: string;
+  resume: string;
+  couleur: string;
+  premierChapitre: string;
+}
+
 export interface NoeudEcosysteme {
   id: string;
   label: string;
@@ -38,23 +49,6 @@ export interface DonneesEcosysteme {
   noteStatut: string;
   noeuds: NoeudEcosysteme[];
   flux: FluxEcosysteme[];
-}
-
-export interface LigneComparateur {
-  modele: string;
-  categorie: string;
-  fraisFixes: string;
-  commissionMoyenne: string;
-  commissionTri: number;
-  statutAuteur: string;
-  prospection: string;
-  gouvernance: string;
-}
-
-export interface DonneesComparateur {
-  titre: string;
-  noteMethodologique: string;
-  lignes: LigneComparateur[];
 }
 
 export interface ChoixArbre {
@@ -86,6 +80,18 @@ export interface DonneesArbreRoles {
 const DATA_DIR = join(process.cwd(), "src", "data");
 
 let cachedGlossaire: TermeGlossaire[] | null = null;
+let cachedVolumes: VolumeMeta[] | null = null;
+
+export function chargerVolumes(): VolumeMeta[] {
+  if (cachedVolumes) return cachedVolumes;
+  const raw = readFileSync(join(DATA_DIR, "volumes.json"), "utf-8");
+  cachedVolumes = JSON.parse(raw) as VolumeMeta[];
+  return cachedVolumes;
+}
+
+export function trouverVolume(id: string): VolumeMeta | undefined {
+  return chargerVolumes().find((v) => v.id === id);
+}
 
 export function chargerGlossaire(): TermeGlossaire[] {
   if (cachedGlossaire) return cachedGlossaire;
@@ -102,11 +108,6 @@ export function trouverTerme(id: string): TermeGlossaire | undefined {
 export function chargerEcosysteme(): DonneesEcosysteme {
   const raw = readFileSync(join(DATA_DIR, "ecosysteme.json"), "utf-8");
   return JSON.parse(raw) as DonneesEcosysteme;
-}
-
-export function chargerComparateur(): DonneesComparateur {
-  const raw = readFileSync(join(DATA_DIR, "comparateur.json"), "utf-8");
-  return JSON.parse(raw) as DonneesComparateur;
 }
 
 export function chargerArbreRoles(): DonneesArbreRoles {

@@ -1,31 +1,53 @@
 {
   "editions": [
     {
+      "version": "v0.23",
+      "date": "2026-12-21",
+      "statut": "Proposition ouverte à discussion",
+      "resume": "Intégration intégrale des quatre volumes v0.23 d’Orée : Manifeste, Livre fondateur, Livre du fonctionnement et Cahier de recherche. Remplacement complet des anciens extraits et formules de la v0.21. Le document interne Correspondance.md reste strictement hors du dépôt public.",
+      "changements": [
+        "Volume 1 — Manifeste : « Vivre de ce que l’on aime faire » (chapitre narratif pur, 0 Ko de runtime Svelte).",
+        "Volume 2 — Le livre fondateur : 6 chapitres couvrant les dix engagements proposés, les histoires de Marc, Camille, Léa, Inès, Thomas, Noé et Salomé, la propriété des outils communs, le risque et la transmission.",
+        "Volume 3 — Livre du fonctionnement : 5 chapitres incluant la part d’Écho, le relevé de vente, la fiche de délégation, la fiche d’accord (deux volets), le registre des contributions et trois essais sans engagement.",
+        "Volume 4 — Cahier de recherche : 4 chapitres avec les simulations complètes (oiseau 300 € à 20–30 %, atelier 12 personnes à 45 €/h et 55,30 €/h, avance à 2 %, atelier accessible, temps choisi) et les repères juridiques français.",
+        "Modèle Domaine src/models/simulations.ts remplaçant intégralement l’ancienne grille v0.21 (28 % / Blueprint §3).",
+        "Glossaire canonique (14 termes), carte de l’écosystème (avec Semeurs et Clairières) et arbre des rôles réalignés sur v0.23."
+      ]
+    },
+    {
       "version": "v0.21",
       "date": "2026-12-21",
-      "statut": "Extraits prototypes — Point Zéro",
-      "resume": "Première mise en forme interactive d’extraits fondateurs issus du Manifeste et du Blueprint Technique & Fiscal (v0.21), en attente de l’intégration complète des textes (~20 000 mots).",
+      "statut": "Archivée (extraits prototypes)",
+      "resume": "Première mise en forme interactive de 3 extraits prototypes issus du Manifeste et du Blueprint Technique & Fiscal (v0.21), remplacés par les 4 volumes complets v0.23.",
       "changements": [
-        "Chapitre 1 — Manifeste : pourquoi vendre son art ne devrait plus faire peur.",
-        "Chapitre 2 — Modèle économique & double flux (simulateur aligné sur le Blueprint §3 et comparateur des circuits).",
-        "Chapitre 3 — Écosystème & La Canopée (carte interactive des rôles/collèges SCIC et arbre de décision).",
-        "Glossaire canonique initial (13 définitions partagées entre infobulles, page dédiée et annexe PDF)."
+        "3 chapitres prototypes initiaux et simulateur Flux 1 (grille 28 %).",
+        "Glossaire initial (13 définitions)."
       ]
     }
   ],
   "moteur": [
     {
+      "version": "0.5.0",
+      "date": "2026-12-21",
+      "statut": "En production",
+      "resume": "Évolution multi-volumes du moteur de lecture pour accueillir les 4 volumes v0.23 d’Orée, nouveaux simulateurs interactifs purs et navigation inter-volumes.",
+      "changements": [
+        "Schéma éditorial étendu aux 4 volumes (manifeste, livre-fondateur, fonctionnement, cahier-de-recherche) avec pages d’index /livre/volumes/[volume]/ et routes imbriquées /livre/chapitres/[...slug]/.",
+        "Nouveaux îlots Svelte 5 (client:visible, fallback tableau SSR pour no-JS et PDF) : SimulateurOiseau (commission 20–30 %, plafonds Écho et temps de Marc) et SimulateurAtelier (12 personnes, 45 €/h vs 55,30 €/h et avance maximale).",
+        "Table des matières /livre/imprimer/ et export manuscrit exports/manuscrit-oree-v023.md regroupés par volume.",
+        "Garde-fou CI renforcé pour interdire également toute fuite de Correspondance.md ou de marqueurs internes de travail."
+      ]
+    },
+    {
       "version": "0.4.0",
       "date": "2026-12-21",
       "statut": "En production",
-      "resume": "Relecture et polissage intégral du moteur de lecture : ré-ancrage d’annotations immunisé contre les appels de notes, encodage W3C Text Fragment strict, raccourcis clavier, synchronisation inter-onglets, CSS print et garde-fou CI renforcé.",
+      "resume": "Relecture et polissage intégral du moteur de lecture : ré-ancrage d’annotations immunisé contre les appels de notes et les termes <Terme>, encodage W3C Text Fragment strict, raccourcis clavier, synchronisation inter-onglets, CSS print et garde-fou CI renforcé.",
       "changements": [
         "Encodage conforme W3C Text Fragment (- encodé en %2D) dans src/models/annotations.ts pour ne pas casser les mots composés français (ex. artiste-auteur).",
-        "Extraction de citation propre ignorant les appels de notes marginales (.sidenote-mark, .sidenote-btn) et aperçus de renvois (.renvoi-info), protection contre l’ouverture accidentelle lors d’une sélection sur un surlignage existant, navigation clavier fléchée sur le choix de couleur et retour d’erreur explicite si la copie presse-papiers échoue.",
-        "Synchronisation inter-onglets via l’événement storage (préférences de thème, taille, profil, compteur et carnet de notes) et portée explicite dans le tiroir rapide de chapitre.",
-        "Raccourcis clavier / et Ctrl/Cmd+K pour ouvrir la recherche Pagefind sans empiler de modales, info-bulle dynamique sur le bouton Aa et contour :focus-visible restauré sur l’arbre de décision.",
-        "En-tête HTTP X-Robots-Tag: noindex, nofollow ajouté sur /livre/mes-notes/, garde-fou CI étendu à /livre/mes-notes/ et aux fichiers racine _headers/_redirects, assertions ajoutées à build-pdf.mjs et suppression du composant inutilisé SimulateurPrintFallback.astro.",
-        "Polissage print.css (déduplication .prose, print-color-adjust exact sur barres/KPI/cartes de notes, sauts propres sans bordure supérieure sur .print-chapter) et lisibilité accrue des sous-titres SVG de la carte La Canopée."
+        "Extraction de citation propre alignée sur CSS.supports(\"selector(:popover-open)\") pour ne jamais doubler .terme-fallback ni inclure les appels de notes marginales.",
+        "Synchronisation inter-onglets via l’événement storage et raccourcis clavier / et Ctrl/Cmd+K pour Pagefind.",
+        "En-tête HTTP X-Robots-Tag: noindex, nofollow ajouté sur /livre/mes-notes/ et polissage complet print.css."
       ]
     },
     {
@@ -34,11 +56,8 @@
       "statut": "En production",
       "resume": "Raffinement d’interface multi-plateformes (desktop, tablette, iOS/Android avec safe-areas et bottom sheets) et système complet de surlignage, annotations locales, sauvegarde JSON/Markdown et partage.",
       "changements": [
-        "Modèle pur src/models/annotations.ts testé par Vitest (validation, Text Fragment W3C, exports Markdown/JSON, fusion sans doublon, URLs e-mail & Issue GitHub).",
-        "Surlignage en 4 couleurs (Ambre, Sauge, Terre cuite, Bordeaux) persisté dans localStorage, ré-ancré automatiquement au rechargement — zéro runtime Svelte ajouté sur les chapitres narratifs.",
-        "Barre de sélection flottante compatible tactile (ancrée au-dessus de la barre système mobile), pastille « Mes notes (N) » et tiroir rapide sur chaque chapitre.",
-        "Nouvelle page dédiée /livre/mes-notes/ : filtres par mot-clé et couleur, édition, suppression, impression, sauvegarde/import JSON et partage en un clic (Markdown, e-mail, Issue GitHub).",
-        "Interface peaufinée multi-plateformes : viewport-fit=cover, safe-areas, tiroirs en bottom sheet sur mobile, indicateur d’onglet actif et lumière papier subtile sur la couverture."
+        "Modèle pur src/models/annotations.ts testé par Vitest.",
+        "Surlignage en 4 couleurs persisté dans localStorage, tiroir rapide et page dédiée /livre/mes-notes/."
       ]
     },
     {
@@ -47,23 +66,17 @@
       "statut": "En production",
       "resume": "Montage sous construire-oree.litique.net/livre/, séparation explicite entre édition du livre et version du moteur de lecture, et audit visuel/accessibilité complet.",
       "changements": [
-        "Routage sous /livre/ (base Astro, outDir dist/livre, routes /livre/chapitres/[slug]/, Worker proxy versionné dans worker/livre-oree-proxy.js).",
-        "Notes marginales HTML5 valides (appel en exposant sur desktop, popover mobile, zéro rupture de paragraphe).",
-        "En-tête mobile compacté sur 2 rangées et sommaire repliable en accordéon sur mobile.",
-        "Simulateur KPI 2×2 avec contraste mode sombre, carte La Canopée sans superposition de flux ni débordement.",
-        "Arbre de décision avec gestion du focus clavier (WCAG 2.2), recherche Pagefind recentrée sur <article> et balises canonical/OpenGraph.",
-        "Export manuscrit branché directement sur src/models/remuneration.ts avec notes Pandoc ^[]."
+        "Routage sous /livre/ via Worker proxy livre-oree-proxy.",
+        "Notes marginales HTML5 valides, en-tête mobile compacté et sommaire accordéon."
       ]
     },
     {
       "version": "0.1.0",
       "date": "2026-12-21",
       "statut": "Socle initial",
-      "resume": "Création du dépôt autonome livre-oree suivant l’architecture Astro 7 natif + MDX + îlots Svelte 5, avec modèles TypeScript purs testés, typographie française, Pagefind et double pipeline d’export.",
+      "resume": "Création du dépôt autonome livre-oree (Astro 7 natif + MDX + îlots Svelte 5 + Pagefind + double pipeline d’export).",
       "changements": [
-        "Séparation stricte en trois couches : Domaine (src/models, src/data), Éditorial (src/content/livre), Rendu (src/components/web, src/components/print).",
-        "Modèle économique pur src/models/remuneration.ts couvert par tests unitaires Vitest.",
-        "Composants P1 (0 Ko JS) : notes marginales, glossaire Popover API, blocs Approfondir, renvois internes, partage Text Fragment.",
+        "Séparation stricte en trois couches : Domaine, Éditorial et Rendu.",
         "Pipeline PDF agile (/imprimer + Playwright Chromium) et garde-fou CI de confidentialité."
       ]
     }

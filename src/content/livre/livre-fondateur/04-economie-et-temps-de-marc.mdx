@@ -1,0 +1,124 @@
+---
+volume: "livre-fondateur"
+ordreGlobal: 5
+numero: 4
+titre: "Trois façons de faire vivre Orée et le temps de Marc"
+sousTitre: "Identifier ce qui a rendu la vente possible, lire un oiseau vendu 300 € et distinguer revenu total, taux horaire et trésorerie."
+resume: "Vente facilitée, service partagé et offre collective ; simulation interactive de l’oiseau vendu 300 € et comparaison avec trois heures rendues à Marc."
+tempsLectureMin: 6
+profils: ["artisan","communaute","scic"]
+motsCles: ["oiseau","300 euros","commission","temps","écho","trésorerie"]
+edition: "v0.23"
+dateMiseAJour: "21 décembre 2026"
+statut: "discussion"
+---
+
+import Terme from "../../../components/web/Terme.astro";
+import SimulateurOiseau from "../../../components/web/SimulateurOiseau.svelte";
+
+## Trois façons de faire vivre Orée
+
+Le même collectif peut faciliter une vente, fournir un service et créer une offre en son nom. Pour comprendre qui doit être payé, commençons par identifier ce que le client achète et à qui.
+
+### Un atelier vend sa pièce
+
+La cliente achète un vase au potier. Orée aide à le présenter, à recevoir le paiement et à suivre l’expédition. Une part convenue de cette vente pourrait financer ces services et les personnes qui ont permis la rencontre.
+
+### Plusieurs ateliers partagent un service
+
+Plusieurs ateliers se partagent une séance photo, un outil ou un accompagnement administratif. Le service fait l’objet d’un prix annoncé et accepté. Une prise en charge par le collectif suppose un budget identifié. Le refus d’un service facultatif laisse l’accès de base intact.
+
+### Le collectif propose sa propre création
+
+Nous avons donné un nom à une coopérative possible, <Terme id="canopee">La Canopée</Terme>. Elle pourrait proposer un coffret réunissant les pièces de plusieurs artisans. Si elle vend le coffret, il lui faut prévoir l’achat des pièces, l’emballage, le temps consacré aux clients et le risque des invendus. Sa responsabilité envers les artisans dépend de ce qu’elle leur a commandé.
+
+Des lieux partagés, les <Terme id="clairieres">Clairières</Terme>, pourraient accueillir des rencontres, des ateliers ou des machines. Aucun de ces noms ne suppose qu’une structure existe déjà.
+
+Lorsqu’un membre en paie un autre, l’argent change de mains. Pour connaître les ressources nouvelles du collectif, on regarde ce que les clients extérieurs ont réellement apporté.
+
+Ces trois voies peuvent coexister. Aucune ne suppose qu’une plateforme complète soit disponible dès le premier jour.
+
+## Qu’est-ce qui a rendu la vente possible ?
+
+Paul a trouvé une tasse de Julie sur Orée. Quelques mois après, il l’appelle pour commander un service de table. Entre les deux, Julie a acheté un vase chez une autre artisane. À quel moment les moyens communs ont-ils servi ?
+
+| Situation | Principe proposé |
+|---|---|
+| Julie commande des photos à Thomas. | Le financement de la mission est convenu avant le travail. |
+| Le coffret de plusieurs ateliers se vend avec Orée. | On évite de prélever des frais de vente à chaque partage interne. |
+| Julie achète le vase pour chez elle via Orée. | Elle bénéficie du même service qu’un autre acheteur. |
+| Paul commande son service en autonomie. | Leur première rencontre ne crée aucun prélèvement sur la nouvelle commande. |
+| Julie demande de gérer cette commande directe. | Ils peuvent convenir d’un service de gestion distinct et de son prix. |
+
+### La même commande payée ailleurs
+
+Si Paul règle finalement sa première tasse à l’atelier, le travail déjà fait pour cette vente demeure. Il faut pouvoir retrouver l’engagement initial et éviter de faire payer deux fois le même service. Le point délicat sera de définir avec justesse quand une demande devient une commande. Une conversation ne suffit pas.
+
+## Qui a fait connaître la pièce ?
+
+Léa raconte comment une potière a recommencé douze fois le même vase. Une lectrice vient à l’atelier après avoir lu ce récit. Elle achète le vase. La personne qui avait présenté les deux artistes, celle qui a écrit le texte et celle qui a emballé la pièce ont chacune fait quelque chose de différent.
+
+### Une recommandation et une mission
+
+La part d’Écho envisagée permettrait de reconnaître l’apport d’une commande. Un texte commandé à Léa, lui, prend du temps même si personne ne vient. Si le collectif veut ce texte, il doit lui assurer le financement convenu avant qu’elle écrive. Un complément éventuel lié à une vente peut se discuter séparément.
+
+### Ce que la cliente doit comprendre
+
+Si son choix détermine qui reçoit une part, elle doit pouvoir le savoir avant de payer. Une recommandation ne devrait pas l’attacher indéfiniment à une personne. Elle peut aussi avoir trouvé le vase toute seule.
+
+Léa pourrait faire connaître ses propres gravures. Si son accord lui reconnaît à la fois le travail de création et celui de présentation, distinguons les deux sur son relevé. Nous pourrons alors examiner ce que coûte réellement chaque métier, y compris lorsqu’une seule personne les exerce.
+
+## Un autre oiseau vendu 300 €
+
+Imaginons cette fois une autre sculpture et une autre histoire. Marc commande les photos à Thomas, Léa apporte la vente. Voici une simulation hors frais de port, où Marc ne facture pas de TVA et où la commission inclut 10 € de TVA. Aucun taux n’est proposé comme règle.
+
+|Pour la même vente | Marc | Orée|
+|---|---|---|
+|Prix de l’oiseau | 300 € | |
+|Commission TTC | −60 € | 60 €|
+|TVA sur la commission |  | −10 €|
+|Photos et matières | −100 € | |
+|Part d’Écho de Léa |  | −15 €|
+|Paiement et traitement |  | −7,50 €|
+|Coordination, 30 min à 30 €/h |  | −15 €|
+|Disponible avant autres coûts | 140 € | 12,50 €|
+
+### Lire les deux colonnes
+
+Les 60 € qui sortent chez Marc entrent chez Orée. Ils ne sont gagnés qu’une fois. Sur cette somme, 50 € restent après la TVA simulée. La recommandation, le traitement du paiement et la coordination en absorbent 37,50 €.
+
+Les 12,50 € restants doivent encore participer aux frais communs. Les 140 € de Marc ne sont pas un salaire net. Il faut encore regarder ses heures et ses autres charges. Les hypothèses de cette vente sont reprises dans le Cahier de recherche.
+
+<SimulateurOiseau client:visible />
+
+## Trois heures rendues à Marc
+
+Sur les 100 € de frais directs de l’oiseau vendu, le bois et les fournitures ont coûté 40 €. La séance de Thomas a coûté 60 €. Marc a passé quatre heures à sculpter. Il pense qu’il en aurait passé trois de plus à prendre les photos.
+
+| À prix de vente identique | Photos de Marc | Photos de Thomas |
+|---|---|---|
+| Disponible avant les autres charges | 200 € | 140 € |
+| Temps de Marc | 7 heures | 4 heures |
+| Disponible par heure de Marc | 28,57 € | 35 € |
+
+Marc gagne davantage par heure et il lui reste moins d’argent au total. Ces deux constats sont vrais. Il suffit de n’en raconter qu’un pour lui donner un mauvais conseil.
+
+S’il veut retrouver les 60 € qu’il a confiés à Thomas, il faut qu’il puisse dégager cette somme pendant les trois heures récupérées. Cela suppose un autre travail disponible, payé et compatible avec son emploi du temps.
+
+Il peut préférer passer l’après-midi avec un proche. Dans ce cas, le temps libre a du prix même si aucune nouvelle commande ne le prouve. Et pour Thomas, ces heures de photographie font peut-être partie du métier qu’il essaie de construire.
+
+## Quand rien ne se vend
+
+Revenons à l’oiseau du début. Pour éprouver l’engagement envers Camille, imaginons que le collectif réserve 60 € pour deux heures. C’est un coût fictif. Il ne fixe ni son tarif ni ce qu’elle recevra après ses charges.
+
+Si Marc avait, de son côté, commandé les photos à Thomas pour 60 € et dépensé 40 € de bois, il aurait engagé 100 € de sa poche. Le collectif aurait engagé 60 € pour la mission de Camille. Garder l’oiseau ne change ni l’une ni l’autre commande.
+
+### Trois questions devant le même établi
+
+| Question | Ce que l’on regarde |
+|---|---|
+| Qu’a-t-on déjà payé ? | Les sorties d’argent, leur date et la personne qui les a assumées. |
+| Combien de travail a demandé la pièce ? | Toutes les heures, même celles de Marc qui n’ont pas encore trouvé de financement. Chaque heure compte une fois. |
+| De quelle avance a-t-on besoin ? | Le plus grand écart à couvrir entre les paiements et les encaissements au fil du temps. |
+
+Attribuer une valeur aux quatre heures de Marc permet de réfléchir au prochain prix. L’inscrire dans un tableau ne crée pas un débiteur. À l’inverse, la mission de Camille reste due, même si quelqu’un a oublié de la reporter dans les comptes.

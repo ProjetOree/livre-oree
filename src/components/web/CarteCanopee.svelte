@@ -110,15 +110,15 @@
 
   <figure class="map-figure">
     <svg
-      viewBox="0 0 720 430"
+      viewBox="0 0 780 460"
       role="img"
       aria-labelledby="map-svg-title map-svg-desc"
       class="ecosystem-svg"
     >
       <title id="map-svg-title">{donnees.titre}</title>
       <desc id="map-svg-desc">
-        Schéma relationnel reliant les artistes et artisans, les acheteurs, les Éclaireurs,
-        les Échos, les Bâtisseurs et les Clairières autour de la coopérative La Canopée.
+        Schéma relationnel reliant les créateurs, les acheteurs, les Éclaireurs, les Échos,
+        les Bâtisseurs, les Semeurs et les Clairières autour de la coopérative envisagée La Canopée.
       </desc>
 
       <!-- Liens de flux (courbés automatiquement lorsqu'une paire porte deux flux) -->

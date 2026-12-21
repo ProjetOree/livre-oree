@@ -1,0 +1,132 @@
+---
+volume: "cahier-de-recherche"
+ordreGlobal: 13
+numero: 1
+titre: "Revenus communs, oiseau à 300 € et commissions"
+sousTitre: "Tester la fourchette 20–30 %, les plafonds Écho, l’absence de vente et le modèle hybride de contribution."
+resume: "Sources de ressources communes, simulation interactive de la commission et des plafonds Écho (50 % HT / 50 % TTC) et trois lectures d’une même vente."
+tempsLectureMin: 6
+profils: ["artisan","scic","technique"]
+motsCles: ["simulation","commission","20 %","30 %","plafond","contribution"]
+edition: "v0.23"
+dateMiseAJour: "21 décembre 2026"
+statut: "discussion"
+---
+
+import Terme from "../../../components/web/Terme.astro";
+import SimulateurOiseau from "../../../components/web/SimulateurOiseau.svelte";
+
+## Qui paiera mercredi prochain ?
+
+Camille a passé deux heures avec Marc pour l’aider à présenter un oiseau sculpté. Il le garde. Elle reçoit la somme convenue. La question difficile arrive la semaine suivante, lorsqu’une nouvelle personne sollicite son aide. Quel budget reste-t-il, et qui peut l’engager ?
+
+### Ce que nous voulons préserver
+
+Présenter une œuvre reste gratuit. Chacun peut donner du temps ou refuser de le faire sans perdre cet accès. Avant de commander une mission rémunérée, identifier qui paiera, combien et à quelle date. Respecter cette promesse si la vente échoue ou si les règles changent.
+
+### Ce que nous cherchons
+
+Comment renouveler ce budget sans faire payer deux fois une même vente, ni déplacer du travail sur quelqu’un qui n’aurait pas les moyens de le refuser ? Quel temps gagne-t-on réellement ? Qui peut partir, et avec quelles obligations ?
+
+### Comment lire les chiffres
+
+Les scènes sont fictives. Les montants, taux, seuils et durées reprennent des simulations de la v0.19, relues à la lumière des orientations et des essais de la v0.22. Ils ne constituent ni barème ni promesse. Les variantes sont à comparer avant toute décision collective. Les repères français sont des pistes documentaires à revérifier pour le montage choisi.
+
+## D’où vient l’argent commun ?
+
+<Terme id="canopee">La Canopée</Terme> désigne ici la coopérative envisagée pour porter les moyens communs d’Orée. Trois parcours changent à la fois la recette disponible et la personne qui prend le risque.
+
+### 1 · Une vente facilitée
+
+Le créateur vend. Une commission sur la vente finale pourrait couvrir l’apport commercial, le paiement, le suivi et une part des fonctions communes. Une personne qui fait découvrir l’œuvre et amène la commande peut recevoir une part, dite « Écho ». Le prix public reste le même.
+
+### 2 · Un service partagé
+
+Une séance photo peut être payée par un atelier, plusieurs bénéficiaires ou un budget collectif. Distinguer le prix annoncé, le coût de la séance et la part éventuellement soutenue. Un paiement entre membres rémunère quelqu’un sans apporter à lui seul de ressources extérieures au groupe.
+
+### 3 · Une offre portée en commun
+
+Si La Canopée vend elle-même un coffret, une collection ou un atelier, compter toutes les recettes et tous les coûts, sans commission versée à elle-même. Inclure les engagements envers les contributeurs et le risque accepté.
+
+### Une quatrième ressource à explorer
+
+Un soutien extérieur ou un mécénat pourrait financer l’accès ou la transmission des savoir-faire. Tant que les fonds restent incertains, ne pas les compter pour commander le travail.
+
+## Un oiseau vendu 300 €
+
+Marc vend hors port, en franchise de TVA dans cette simulation. Orée agit au nom et pour le compte de Marc. Thomas facture les photos 60 €, les matières coûtent 40 €. Léa apporte la cliente.
+
+| Pour la même vente | Marc | Orée |
+|---|---|---|
+| Prix de l’oiseau | 300 €  | |
+| Commission TTC | −60 € | 60 € |
+| TVA sur la commission |  | −10 € |
+| Photos et matières | −100 €  | |
+| Part d’Écho de Léa |  | −15 € |
+| Paiement et traitement |  | −7,50 € |
+| Coordination, 30 min à 30 €/h |  | −15 € |
+| Disponible avant autres coûts | 140 € | 12,50 € |
+
+Commission de 20 % du prix public, taxe sur la valeur ajoutée (TVA) de 20 % sur le service. Les 60 € toutes taxes comprises (TTC) donnent 50 € hors taxes (HT). Les 140 € de Marc précèdent ses autres charges. Les 12,50 € d’Orée doivent encore couvrir les autres coûts.
+
+### Trois heures retrouvées
+
+Si Marc avait pris les photos en trois heures, il lui serait resté 200 € pour sept heures de travail, soit 28,57 € par heure. Avec Thomas, il lui reste 140 € pour quatre heures, soit 35 € par heure, avant ses autres charges.
+
+Marc peut consacrer les trois heures récupérées à un proche. S’il préfère augmenter son revenu total, il doit dégager plus de 60 € supplémentaires avec ce temps. À lui d’en décider.
+
+## Que reste-t-il de la commission ?
+
+L’exemple précédent permet de tester une fourchette de 20 à 30 % du prix public. Une ancienne piste limiterait l’apport commercial à 50 % de la commission. Il reste à choisir la base HT ou TTC, les coûts à déduire, le traitement des retours et les cumuls autorisés.
+
+### Le même oiseau, trois hypothèses
+
+À commission constante, il reste 50 € HT moins 7,50 € de paiement et 15 € de coordination, soit 27,50 € avant Écho et autres coûts.
+
+- Sans attribution, les 27,50 € restent disponibles. Les 15 € économisés ne peuvent être affectés deux fois.
+- Avec 15 € pour Léa, il reste 12,50 €.
+- Au plafond fictif de 50 % des 50 € HT, Léa coûterait 25 €. Il resterait 2,50 €. Sur 60 € TTC, la moitié coûterait 30 €, soit un déficit de 2,50 € dès cette étape.
+
+### Si la cliente paie à l’atelier
+
+Pour une même commande engagée sur Orée, tester une contribution réduite remplaçant la commission. Peut-elle couvrir les frais restants et toute la part d’Écho, plafond compris ? Définir où commence la commande. La rencontre seule ne suffit pas. L’Éclaireur qui découvre et accompagne un créateur convient séparément de sa mission.
+
+<SimulateurOiseau client:visible />
+
+## Quand l’oiseau reste à l’atelier
+
+Deux histoires permettent de distinguer celui qui commande du bénéficiaire. Les montants ne s’additionnent pas entre scénarios.
+
+### Le collectif a réservé deux heures
+
+Dans le cas de Camille, le budget commun prévoit deux heures à 30 €, soit 60 €. Une personne habilitée réserve la somme et convient par écrit du montant et de l’échéance. Une fois la mission faite, le collectif paie à la date prévue. Sans budget, il ne commande pas ces heures. Les 60 € ne fixent ni tarif ni revenu net.
+
+### Marc commande lui-même les photos
+
+Thomas a réalisé le forfait ferme de 60 € commandé par Marc. Avec 40 € de matières déjà payées, Marc a décaissé 100 €. Il conserve l’oiseau et les usages des photos convenus avec Thomas. Ses quatre heures de sculpture, évaluées ici à 30 €/h, représentent encore 120 € de travail.
+
+Si ces heures restent sans financement, les ressources mobilisées représentent 220 €. Seuls 100 € sont sortis du compte de Marc. Compter une seconde fois le temps de Thomas déjà couvert par son forfait gonflerait ce coût.
+
+### Trois relevés à rapprocher
+
+Les décaissements indiquent ce qui sort du compte et à quelle date. Le paiement d’un travail peut en faire partie.
+
+Le coût du temps comprend aussi les heures encore sans financement. Chaque heure est comptée une seule fois.
+
+Le besoin de trésorerie est le plus grand écart à financer entre les sommes déjà payées et celles déjà reçues. Il dépend des dates et des acomptes.
+
+## Une contribution à la mesure de chacun
+
+Julie vend pour 100 000 € grâce à Orée. Marc présente son travail sans vendre. L’accès de base reste gratuit pour les deux. Quel montant Julie peut-elle consacrer aux moyens communs sans fragiliser son atelier ?
+
+### Préparer trois lectures de la même vente
+
+- **Coût.** Relever les frais, le temps humain et les outils mobilisés. Retirer les postes déjà payés par un autre service.
+- **Valeur créée avec Orée.** Isoler les commandes auxquelles les moyens communs ont contribué. Exclure les revenus indépendants, sauf engagement spécifique librement accepté à l’avance.
+- **Capacité réelle.** Comparer ce qui reste après matières, rémunérations, autres charges et besoins de trésorerie. À ventes égales, deux ateliers peuvent disposer de moyens très différents.
+
+### Éprouver le modèle hybride
+
+Comparer un coût facturé seul, une part des ventes et une combinaison tenant compte des capacités et de la solidarité. Refaire le calcul avec puis sans plafond. Observer le disponible de Julie, les ressources du collectif et les heures de Camille effectivement finançables.
+
+La discussion porte aussi sur les informations nécessaires et les personnes qui peuvent y accéder. L’aide humaine reste volontaire. Un atelier qui démarre pourrait contribuer moins sans devoir compenser en heures.
