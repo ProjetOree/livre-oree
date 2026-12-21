@@ -4,14 +4,14 @@
       "version": "v0.23",
       "date": "2026-12-21",
       "statut": "Proposition ouverte à discussion",
-      "resume": "Intégration intégrale des quatre volumes v0.23 d’Orée : Manifeste, Livre fondateur, Livre du fonctionnement et Cahier de recherche. Remplacement complet des anciens extraits et formules de la v0.21. Le document interne Correspondance.md reste strictement hors du dépôt public.",
+      "resume": "Mise en ligne des quatre volumes v0.23 d’Orée : Manifeste, Livre fondateur, Livre du fonctionnement et Cahier de recherche. Les anciens extraits prototypes de la v0.21 sont remplacés.",
       "changements": [
-        "Volume 1 — Manifeste : « Vivre de ce que l’on aime faire » (chapitre narratif pur, 0 Ko de runtime Svelte).",
-        "Volume 2 — Le livre fondateur : 6 chapitres couvrant les dix engagements proposés, les histoires de Marc, Camille, Léa, Inès, Thomas, Noé et Salomé, la propriété des outils communs, le risque et la transmission.",
-        "Volume 3 — Livre du fonctionnement : 5 chapitres incluant la part d’Écho, le relevé de vente, la fiche de délégation, la fiche d’accord (deux volets), le registre des contributions et trois essais sans engagement.",
-        "Volume 4 — Cahier de recherche : 4 chapitres avec les simulations complètes (oiseau 300 € à 20–30 %, atelier 12 personnes à 45 €/h et 55,30 €/h, avance à 2 %, atelier accessible, temps choisi) et les repères juridiques français.",
-        "Modèle Domaine src/models/simulations.ts remplaçant intégralement l’ancienne grille v0.21 (28 % / Blueprint §3).",
-        "Glossaire canonique (14 termes), carte de l’écosystème (avec Semeurs et Clairières) et arbre des rôles réalignés sur v0.23."
+        "Volume 1 (Manifeste) : « Vivre de ce que l’on aime faire ».",
+        "Volume 2 (Le livre fondateur) : 6 chapitres couvrant les dix engagements proposés, les histoires de Marc, Camille, Léa, Inès, Thomas, Noé et Salomé, la propriété des outils communs, le risque et la transmission.",
+        "Volume 3 (Livre du fonctionnement) : 5 chapitres incluant la part d’Écho, le relevé de vente, la fiche de délégation, la fiche d’accord (deux volets), le registre des contributions et trois essais sans engagement.",
+        "Volume 4 (Cahier de recherche) : 4 chapitres avec les simulations complètes (oiseau 300 € à 20–30 %, atelier 12 personnes à 45 €/h et 55,30 €/h, avance à 2 %, atelier accessible, temps choisi) et les repères juridiques français.",
+        "Nouvelles simulations chiffrées remplaçant intégralement l’ancienne grille v0.21.",
+        "Glossaire (14 termes), carte de l’écosystème (avec Semeurs et Clairières) et parcours des rôles réalignés sur la v0.23."
       ]
     },
     {
@@ -27,69 +27,77 @@
   ],
   "moteur": [
     {
+      "version": "0.6.1",
+      "date": "2026-12-21",
+      "statut": "En production",
+      "resume": "Nettoyage éditorial de l’interface : retrait des tirets cadratins et des mentions techniques inutiles à la lecture.",
+      "changements": [
+        "Sous-titre du Manifeste, libellés des simulateurs et schémas, glossaire, accueil, Éditions, Journal des versions et Version imprimable réécrits dans un ton simple et naturel.",
+        "Retrait des références techniques visibles pendant la lecture (frameworks, chemins de code, mentions de stockage ou de mode sans script).",
+        "Ponctuation harmonisée avec des deux-points, virgules, parenthèses et points médians à la place des tirets cadratins."
+      ]
+    },
+    {
       "version": "0.6.0",
       "date": "2026-12-21",
       "statut": "En production",
-      "resume": "Mise en mouvement éditoriale sobre sur les trois niveaux : micro-interactions CSS pures (0 Ko JS sur le Manifeste), animations fluides dans les 4 îlots Svelte 5 et 6 micro-schémas pédagogiques interactifs dédiés à l’édition v0.23.",
+      "resume": "Mise en mouvement discrète sur les trois niveaux : transitions de page et de lecture, animations dans les quatre parcours existants et six schémas interactifs dédiés à l’édition v0.23.",
       "changements": [
-        "Niveau 1 (CSS pur, prefers-reduced-motion respecté) : transitions inter-pages @view-transition, dépliage fluide <details> (::details-content), popovers @starting-style, halo :target sur les ancres, indicateur de section active dans le sommaire latéral (IntersectionObserver) et impulsion discrète à la création d’un surlignage.",
-        "Niveau 2 (îlots existants) : barres et chiffres interpolés (Tween Svelte 5) dans SimulateurOiseau et SimulateurAtelier (avec jauges d’équilibre et d’acompte), flux SVG actifs animés dans CarteCanopee et transition directionnelle avant/retour dans ArbreRole.",
-        "Niveau 3 (6 micro-schémas pédagogiques v0.23 avec tableaux statiques no-JS/PDF) : TrajetCommission, BasculeTempsMarc (4 h vs 7 h), FenetreEcho (30 j / 1 commande), FriseTransmission (Noé & Salomé), FriseCamille (32 h → 28 h & balance 12 h) et ComparateurRisque (23 000 € & devis de Sam).",
-        "Budget préservé : 0 <astro-island> sur le Manifeste et les fiches d’accord."
+        "Transitions douces entre pages, dépliage souple des encarts, infobulles animées, repère discret sur la section en cours de lecture et confirmation visuelle à la création d’un surlignage.",
+        "Barres et chiffres fluides dans les simulateurs de l’oiseau et de l’atelier (avec jauges d’équilibre et d’acompte), flux actifs sur la carte La Canopée et glissement avant/retour dans le parcours des rôles.",
+        "Six schémas pas-à-pas : trajet de la commission, bascule 4 h / 7 h de Marc, fenêtre d’Écho (30 jours / 1 commande), transmission Noé/Salomé, vendredi de Camille (32 h → 28 h) et comparaison des risques (23 000 € et devis de Sam)."
       ]
     },
     {
       "version": "0.5.0",
       "date": "2026-12-21",
       "statut": "En production",
-      "resume": "Évolution multi-volumes du moteur de lecture pour accueillir les 4 volumes v0.23 d’Orée, nouveaux simulateurs interactifs purs et navigation inter-volumes.",
+      "resume": "Organisation en quatre volumes complémentaires avec pages dédiées, nouveaux simulateurs interactifs et navigation entre volumes.",
       "changements": [
-        "Schéma éditorial étendu aux 4 volumes (manifeste, livre-fondateur, fonctionnement, cahier-de-recherche) avec pages d’index /livre/volumes/[volume]/ et routes imbriquées /livre/chapitres/[...slug]/.",
-        "Nouveaux îlots Svelte 5 (client:visible, fallback tableau SSR pour no-JS et PDF) : SimulateurOiseau (commission 20–30 %, plafonds Écho et temps de Marc) et SimulateurAtelier (12 personnes, 45 €/h vs 55,30 €/h et avance maximale).",
-        "Table des matières /livre/imprimer/ et export manuscrit exports/manuscrit-oree-v023.md regroupés par volume.",
-        "Garde-fou CI renforcé pour interdire également toute fuite de Correspondance.md ou de marqueurs internes de travail."
+        "Accueil structuré autour des quatre volumes (Manifeste, Le livre fondateur, Livre du fonctionnement, Cahier de recherche).",
+        "Nouveaux simulateurs pour l’oiseau vendu (commission 20–30 % et temps de Marc) et l’atelier de douze personnes (45 €/h vs 55,30 €/h et acompte).",
+        "Table des matières de la version imprimable regroupée par volume."
       ]
     },
     {
       "version": "0.4.0",
       "date": "2026-12-21",
       "statut": "En production",
-      "resume": "Relecture et polissage intégral du moteur de lecture : ré-ancrage d’annotations immunisé contre les appels de notes et les termes <Terme>, encodage W3C Text Fragment strict, raccourcis clavier, synchronisation inter-onglets, CSS print et garde-fou CI renforcé.",
+      "resume": "Relecture et polissage du moteur de lecture : surlignage fiable autour des notes et définitions, liens directs vers les passages composés, raccourcis clavier et mise en page d’impression.",
       "changements": [
-        "Encodage conforme W3C Text Fragment (- encodé en %2D) dans src/models/annotations.ts pour ne pas casser les mots composés français (ex. artiste-auteur).",
-        "Extraction de citation propre alignée sur CSS.supports(\"selector(:popover-open)\") pour ne jamais doubler .terme-fallback ni inclure les appels de notes marginales.",
-        "Synchronisation inter-onglets via l’événement storage et raccourcis clavier / et Ctrl/Cmd+K pour Pagefind.",
-        "En-tête HTTP X-Robots-Tag: noindex, nofollow ajouté sur /livre/mes-notes/ et polissage complet print.css."
+        "Correction des liens directs vers les passages contenant des mots composés (ex. artiste-auteur).",
+        "Surlignages propres ignorant les appels de notes et évitant de doubler les termes définis.",
+        "Synchronisation entre onglets ouverts et raccourcis clavier / et Ctrl/Cmd+K pour la recherche."
       ]
     },
     {
       "version": "0.3.0",
       "date": "2026-12-21",
       "statut": "En production",
-      "resume": "Raffinement d’interface multi-plateformes (desktop, tablette, iOS/Android avec safe-areas et bottom sheets) et système complet de surlignage, annotations locales, sauvegarde JSON/Markdown et partage.",
+      "resume": "Raffinement d’interface sur ordinateur, tablette et mobile, et ajout des surlignages, annotations personnelles, sauvegardes et partage.",
       "changements": [
-        "Modèle pur src/models/annotations.ts testé par Vitest.",
-        "Surlignage en 4 couleurs persisté dans localStorage, tiroir rapide et page dédiée /livre/mes-notes/."
+        "Surlignage en quatre couleurs conservé dans le navigateur, tiroir rapide dans chaque chapitre et page dédiée Mes notes.",
+        "Export, sauvegarde, importation sans doublon et partage par e-mail ou Issue GitHub."
       ]
     },
     {
       "version": "0.2.0",
       "date": "2026-12-21",
       "statut": "En production",
-      "resume": "Montage sous construire-oree.litique.net/livre/, séparation explicite entre édition du livre et version du moteur de lecture, et audit visuel/accessibilité complet.",
+      "resume": "Mise en ligne sous construire-oree.litique.net/livre/, séparation entre édition du livre et version du moteur de lecture, et vérification d’accessibilité.",
       "changements": [
-        "Routage sous /livre/ via Worker proxy livre-oree-proxy.",
-        "Notes marginales HTML5 valides, en-tête mobile compacté et sommaire accordéon."
+        "En-tête mobile compacté et sommaire repliable sur petit écran.",
+        "Notes marginales adaptées du grand écran au téléphone."
       ]
     },
     {
       "version": "0.1.0",
       "date": "2026-12-21",
       "statut": "Socle initial",
-      "resume": "Création du dépôt autonome livre-oree (Astro 7 natif + MDX + îlots Svelte 5 + Pagefind + double pipeline d’export).",
+      "resume": "Première version du livre interactif avec typographie française soignée, recherche et export imprimable.",
       "changements": [
-        "Séparation stricte en trois couches : Domaine, Éditorial et Rendu.",
-        "Pipeline PDF agile (/imprimer + Playwright Chromium) et garde-fou CI de confidentialité."
+        "Séparation entre le contenu éditorial, les calculs partagés et l’affichage.",
+        "Génération d’un PDF avec signets navigables."
       ]
     }
   ]

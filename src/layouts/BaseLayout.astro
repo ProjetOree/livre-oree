@@ -16,7 +16,7 @@ interface Props {
 
 const {
   title,
-  description = "Livre fondateur interactif d’Orée — architecture éditoriale autonome, lisible sur mobile, sans JavaScript et en export PDF/EPUB.",
+  description = "Les quatre volumes d’Orée : proposition ouverte à discussion, lisible sur mobile et imprimable.",
   noindex = false,
   pagefindIgnore = false,
   compactHeader = false,
@@ -100,9 +100,8 @@ const { livre, moteur } = chargerVersions();
             Livre fondateur d’Orée
           </strong>
           <p style="margin:0.35rem 0 0; max-width:46ch;">
-            Édition du livre <strong>{livre.edition}</strong> ({livre.dateEdition}) · Moteur de
-            lecture <code>v{moteur}</code> — Astro&nbsp;7 natif, MDX, îlots Svelte&nbsp;5,
-            Pagefind et export PDF/Typst.
+            Édition <strong>{livre.edition}</strong> ({livre.dateEdition}) · Moteur de lecture{" "}
+            <code>v{moteur}</code>
           </p>
         </div>
         <div class="footer-links" aria-label="Liens utiles">

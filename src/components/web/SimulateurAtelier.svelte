@@ -58,7 +58,7 @@
 </script>
 
 <section class="widget-card" id="simulateur-atelier" aria-labelledby="sim-atelier-title">
-  <p class="widget-kicker">Simulation fictive v0.23 · Modèle TS pur · Trésorerie &amp; coût horaire</p>
+  <p class="widget-kicker">Simulation fictive · Trésorerie et coût horaire</p>
   <h3 class="widget-title" id="sim-atelier-title">
     Atelier de douze personnes : coût horaire et creux de trésorerie
   </h3>
@@ -176,7 +176,7 @@
   </div>
 
   <div class="fallback-table-wrap">
-    <p class="fallback-caption">Repères comparés à 1&nbsp;250&nbsp;€ HT (sans JS et PDF)&nbsp;:</p>
+    <p class="fallback-caption">Repères comparés à 1&nbsp;250&nbsp;€ HT&nbsp;:</p>
     <table>
       <thead>
         <tr>

@@ -8,16 +8,16 @@ const versions = chargerVersions();
 ---
 
 <BaseLayout
-  title="Journal des versions — Livre fondateur d’Orée"
-  description="Suivi séparé des éditions éditoriales du livre d’Orée et des versions du moteur de lecture."
+  title="Journal des versions · Orée"
+  description="Suivi séparé des éditions du livre d’Orée et des versions du moteur de lecture."
 >
   <div class="doc-wrap prose" data-pagefind-body>
-    <p class="eyebrow">Double versioning · Source unique : Git</p>
+    <p class="eyebrow">Double suivi de versions</p>
     <h1>Journal des versions</h1>
     <p class="lead">
       L’édition du <strong>livre</strong> (contenu éditorial) et la version du{" "}
-      <strong>moteur de lecture</strong> (système qui affiche et exporte le livre —
-      indépendant de la future marketplace Orée) évoluent séparément.
+      <strong>moteur de lecture</strong> (système qui affiche et exporte le livre, indépendant de
+      la future marketplace Orée) évoluent séparément.
     </p>
 
     <div class="version-strip">
@@ -36,7 +36,7 @@ const versions = chargerVersions();
     <h2>Éditions du livre (contenu éditorial)</h2>
     <p style="color:var(--fg-muted); font-size:0.94rem;">
       Ces éditions correspondent au texte, aux définitions du glossaire et aux hypothèses
-      publiées — celles qui seront archivées avec DOI sur Zenodo.
+      publiées, destinées à être archivées de façon citable.
     </p>
     {
       editions.map((e) => (
@@ -62,8 +62,8 @@ const versions = chargerVersions();
 
     <h2>Versions du moteur de lecture (système d’affichage)</h2>
     <p style="color:var(--fg-muted); font-size:0.94rem;">
-      Ces versions suivent uniquement l’outillage qui affiche et exporte le livre (Astro,
-      îlots Svelte&nbsp;5, accessibilité, recherche Pagefind, scripts PDF/EPUB).
+      Ces versions suivent uniquement l’outillage qui affiche et exporte le livre (mise en page,
+      accessibilité, recherche, version imprimable).
     </p>
     {
       moteur.map((e) => (

@@ -21,7 +21,7 @@ const labels: Record<string, string> = {
 <aside class="encart-profil" data-cible={cibles.join(" ")}>
   <div class="encart-profil-tag">
     Repère · {cibles.map((c) => labels[c]).join(" · ")}
-    {titre ? ` — ${titre}` : ""}
+    {titre ? ` : ${titre}` : ""}
   </div>
   <div>
     <slot />

@@ -103,7 +103,7 @@
 </script>
 
 <section class="widget-card" id="simulateur-oiseau" aria-labelledby="sim-oiseau-title">
-  <p class="widget-kicker">Simulation fictive v0.23 · Modèle TS pur · Aucun taux imposé</p>
+  <p class="widget-kicker">Simulation fictive · Aucun taux imposé</p>
   <h3 class="widget-title" id="sim-oiseau-title">
     Explorer l’oiseau vendu (commission 20–30&nbsp;% &amp; temps de Marc)
   </h3>
@@ -217,7 +217,7 @@
   </div>
 
   <details class="approfondir" style="margin-top:var(--space-5); margin-bottom:var(--space-4);">
-    <summary><span>Voir le détail des formules (src/models/simulations.ts)</span></summary>
+    <summary><span>Voir le détail du calcul</span></summary>
     <div class="approfondir-body">
       <ul style="margin:0; padding-left:1.25rem;">
         {#each resultat.formules as f}
@@ -229,7 +229,7 @@
 
   <div class="fallback-table-wrap">
     <p class="fallback-caption">
-      Comparaison de référence à 300&nbsp;€ et commission de 20&nbsp;% (accessible sans JS et PDF)&nbsp;:
+      Comparaison de référence à 300&nbsp;€ (commission de 20&nbsp;%)&nbsp;:
     </p>
     <table>
       <thead>

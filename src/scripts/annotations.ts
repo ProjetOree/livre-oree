@@ -232,7 +232,7 @@ function appliquerSurlignages(
       mark.dataset.hlId = ann.id;
       mark.title = ann.note
         ? `Annotation (${labelCouleur(ann.couleur)}) : ${ann.note}`
-        : `Surlignage ${labelCouleur(ann.couleur)} — cliquer pour annoter`;
+        : `Surlignage ${labelCouleur(ann.couleur)} (cliquer pour annoter)`;
       mark.addEventListener("click", (e) => {
         // Ne pas ouvrir la fenêtre d'édition si le lecteur vient de glisser pour sélectionner du texte.
         const sel = window.getSelection();
@@ -571,7 +571,7 @@ function lierActionsExport(
     const { url, tronque } = construireUrlIssueGitHub(meta.repoUrl, notes, meta.edition);
     if (tronque) {
       void copierTexte(exporterMarkdown(notes, meta));
-      say("Notes longues : version complète copiée — collez-la dans l’Issue.");
+      say("Notes longues : version complète copiée, à coller dans l’Issue.");
     }
     window.open(url, "_blank", "noopener,noreferrer");
   });
@@ -662,8 +662,8 @@ function initChapitre(): void {
       <button type="button" class="tool-btn" data-nb-close aria-label="Fermer">Fermer</button>
     </div>
     <p class="nb-privacy">
-      Stockés uniquement dans ce navigateur (<code>localStorage</code>). Zéro compte, zéro serveur,
-      zéro traceur. Sauvegardez en JSON ou partagez directement ci-dessous.
+      Enregistrés uniquement dans ce navigateur, sans compte ni serveur. Vous pouvez les
+      sauvegarder ou les partager ci-dessous.
     </p>
     <p class="notes-summary" data-nb-scope-info style="margin:0 0 0.75rem;"></p>
     <div class="nb-toolbar">
@@ -811,7 +811,7 @@ function initChapitre(): void {
       quoteBtn.title = "Copier en citation Markdown";
       quoteBtn.addEventListener("click", async () => {
         if (!pendingSelection) return;
-        const md = `> ${pendingSelection.citation}\n\n— *Livre fondateur d’Orée* (${edition}), ${urlChapitre}`;
+        const md = `> ${pendingSelection.citation}\n\n*Orée* (${edition}) : ${urlChapitre}`;
         const ok = await copierTexte(md);
         quoteBtn.textContent = ok ? "Copié !" : "Erreur";
         window.setTimeout(fermerBarre, 1000);

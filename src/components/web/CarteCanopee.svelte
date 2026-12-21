@@ -65,7 +65,7 @@
 </script>
 
 <section class="widget-card" id="canopee" aria-labelledby="map-title">
-  <p class="widget-kicker">Palier 2 · Carte SVG inline réactive · Zéro bibliothèque tierce</p>
+  <p class="widget-kicker">Schéma interactif · Rôles et liens envisagés</p>
   <h3 class="widget-title" id="map-title">{donnees.titre}</h3>
   <p class="widget-subtitle">{donnees.sousTitre}</p>
 
@@ -145,7 +145,7 @@
           role="button"
           tabindex="0"
           aria-pressed={actif}
-          aria-label={`${n.label} — ${n.roleCourt}. Activer pour voir le détail.`}
+          aria-label={`${n.label}, ${n.roleCourt}. Activer pour voir le détail.`}
           onclick={() => (selectionId = n.id)}
           onkeydown={(e) => activerClavier(e, n.id)}
         >

@@ -3,13 +3,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="Mes surlignages & notes — Livre fondateur d’Orée"
-  description="Retrouvez, exportez, sauvegardez et partagez tous vos surlignages et annotations personnelles enregistrés localement dans votre navigateur."
+  title="Mes surlignages et notes · Orée"
+  description="Retrouvez, exportez, sauvegardez et partagez tous vos surlignages et annotations personnelles enregistrés dans votre navigateur."
   noindex={true}
   pagefindIgnore={true}
 >
   <div class="notes-page" data-mes-notes-page>
-    <p class="eyebrow">Carnet de lecture local · Zéro compte, zéro serveur</p>
+    <p class="eyebrow">Carnet de lecture local · Sans compte</p>
     <h1>Mes surlignages &amp; notes</h1>
     <p class="lead">
       Sélectionnez n’importe quel passage dans un chapitre pour le surligner en couleur ou
@@ -17,10 +17,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </p>
 
     <p class="nb-privacy">
-      <strong>Confidentialité&nbsp;:</strong> vos notes vivent dans <code>localStorage</code>{" "}
-      et ne quittent jamais votre appareil sauf si vous choisissez explicitement de les copier,
-      de les exporter (<code>.md</code> / <code>.json</code>) ou de les partager par e-mail ou
-      via une Issue GitHub.
+      <strong>Confidentialité&nbsp;:</strong> vos notes restent enregistrées sur votre navigateur.
+      Elles ne quittent jamais votre appareil sauf si vous choisissez de les copier, de les
+      télécharger ou de les envoyer.
     </p>
 
     <div class="nb-toolbar no-print">

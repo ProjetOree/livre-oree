@@ -26,19 +26,19 @@ const termes = chargerGlossaire();
 ---
 
 <BaseLayout
-  title="Version imprimable — Les quatre volumes d’Orée (v0.23)"
-  description="Assemblage intégral des quatre volumes d’Orée (Manifeste, Livre fondateur, Fonctionnement, Cahier de recherche) et du glossaire pour lecture hors-ligne et export PDF."
+  title="Version imprimable · Les quatre volumes d’Orée (v0.23)"
+  description="Assemblage intégral des quatre volumes d’Orée (Manifeste, Livre fondateur, Fonctionnement, Cahier de recherche) et du glossaire pour lecture hors-ligne et impression."
   noindex={true}
   pagefindIgnore={true}
   compactHeader={true}
 >
   <div class="print-banner no-print">
     <div>
-      <strong>Mode édition imprimable / export PDF (4 volumes)</strong>
+      <strong>Version imprimable (4 volumes)</strong>
       <p style="margin:0.25rem 0 0; font-size:0.9rem; color:var(--fg-muted);">
         Cette page réunit les quatre volumes d’Orée ({chapitres.length} chapitres) et le glossaire.
-        Les contrôles dynamiques sont masqués à l’impression et les tableaux de référence des
-        simulations restent intégralement visibles.
+        Les contrôles interactifs sont masqués à l’impression et les tableaux des simulations
+        restent lisibles.
       </p>
     </div>
     <button type="button" class="btn" id="btn-print-now">Imprimer / Enregistrer en PDF</button>
@@ -59,7 +59,7 @@ const termes = chargerGlossaire();
       </div>
       <div style="border-top:1px solid var(--border-strong); padding-top:1rem; font-size:0.9rem;">
         <p style="margin:0;">
-          <strong>Édition du livre&nbsp;:</strong> {livre.edition} ({livre.dateEdition}) —{" "}
+          <strong>Édition du livre&nbsp;:</strong> {livre.edition} ({livre.dateEdition}) ·{" "}
           {livre.statutEditorial}
         </p>
         <p style="margin:0.2rem 0 0;">
@@ -82,7 +82,7 @@ const termes = chargerGlossaire();
           return (
             <div style="margin-bottom:1.25rem;">
               <h3 style="margin:0 0 0.4rem;">
-                {v.badge} — {v.titre}
+                {v.badge} : {v.titre}
               </h3>
               <ol style="line-height:1.7; margin:0;">
                 {duVol.map((c) => (
@@ -98,7 +98,7 @@ const termes = chargerGlossaire();
         })
       }
       <p style="margin-top:1rem;">
-        <strong><a href="#annexe-glossaire">Annexe — Glossaire d’Orée ({termes.length} termes)</a></strong>
+        <strong><a href="#annexe-glossaire">Annexe : Glossaire d’Orée ({termes.length} termes)</a></strong>
       </p>
     </section>
 

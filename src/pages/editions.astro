@@ -4,69 +4,46 @@ import { withBase } from "../config/site";
 ---
 
 <BaseLayout
-  title="Éditions, exports & DOI — Livre fondateur d’Orée"
-  description="Double pipeline d’export PDF/EPUB3 et politique d’archivage citable via Zenodo."
+  title="Éditions et exports · Orée"
+  description="Versions du livre, version imprimable et archivage des éditions d’Orée."
 >
   <div class="doc-wrap prose" data-pagefind-body>
-    <p class="eyebrow">Cycle de vie &amp; pérennité</p>
-    <h1>Éditions, exports statiques &amp; archivage DOI</h1>
+    <p class="eyebrow">Éditions et pérennité</p>
+    <h1>Éditions, impressions et archivage</h1>
     <p class="lead">
-      Un livre vivant évolue dans Git, tout en offrant à chaque jalon majeur des éditions
-      figées, lisibles hors-ligne et citables sur dix ans.
+      Les textes d’Orée évoluent au fil des relectures, tout en offrant à chaque étape des
+      éditions figées, lisibles hors connexion et faciles à partager.
     </p>
 
-    <h2>Convention de double versioning</h2>
+    <h2>Deux numérotations séparées</h2>
     <p>
-      Le numéro d’édition du livre et la version du système qui l’affiche sont strictement
-      séparés afin qu’une mise à jour technique (CSS, Astro, scripts) ne fausse jamais
-      l’édition citable — et sans confusion avec la future marketplace Orée, qui n’existe
-      pas encore au Point Zéro&nbsp;:
+      Le numéro d’édition du livre et la version du système qui l’affiche évoluent séparément,
+      afin qu’une correction d’affichage ne modifie jamais la référence du texte (et sans
+      confusion avec la future marketplace Orée, qui n’existe pas encore)&nbsp;:
     </p>
     <ul>
       <li>
-        <strong>Éditions du livre</strong> (<code>src/data/livre.json</code>, tags Git{" "}
-        <code>livre-v*</code>)&nbsp;: manuscrit, chapitres, glossaire et hypothèses
-        économiques (ex. <code>livre-v0.23.0</code>, archivées avec DOI sur Zenodo).
+        <strong>Éditions du livre</strong> (ex. <code>v0.23</code>)&nbsp;: le contenu des quatre
+        volumes, du glossaire et des simulations.
       </li>
       <li>
-        <strong>Versions du moteur de lecture</strong> (<code>package.json</code>, tags Git{" "}
-        <code>moteur-v*</code>)&nbsp;: système d’affichage et d’export (Astro, îlots
-        Svelte&nbsp;5, accessibilité, recherche Pagefind, scripts PDF/EPUB — ex.{" "}
-        <code>moteur-v0.5.0</code>).
+        <strong>Versions du moteur de lecture</strong> (ex. <code>v0.6.1</code>)&nbsp;: le
+        système d’affichage, d’accessibilité, de recherche et d’impression.
       </li>
     </ul>
 
-    <h2>Étage 1 — Itérations agiles (disponible dès le prototype)</h2>
+    <h2>Version imprimable et PDF</h2>
     <p>
-      La route <a href={withBase("/imprimer")}><code>/livre/imprimer</code></a> assemble l’intégralité des
-      chapitres et du glossaire dans un seul document HTML imprimable. Le script
-      <code>npm run pdf</code> exécute Playwright Chromium pour produire un PDF A4 avec signets
-      navigables (<code>outline: true, tagged: true</code>).
+      La page <a href={withBase("/imprimer")}>Version imprimable</a> réunit les quatre volumes et
+      le glossaire en un seul document prêt à imprimer ou à enregistrer en PDF. Un PDF A4 avec
+      signets navigables est également produit à chaque mise à jour.
     </p>
 
-    <h2>Étage 2 — Éditions majeures v1.0 (Pandoc + Typst + EPUB3)</h2>
+    <h2>Éditions de référence et livres numériques</h2>
     <p>
-      Le script <code>npm run export:manuscript</code> génère un manuscrit Markdown unifié où
-      les widgets interactifs sont automatiquement remplacés par leurs tableaux de référence
-      calculés depuis <code>src/models/simulations.ts</code> et <code>src/data/*</code>. Ce
-      manuscrit alimente ensuite&nbsp;:
-    </p>
-    <ul>
-      <li><strong>Typst 0.15+</strong> pour un PDF/A + PDF/UA-1 accessible et archivable ;</li>
-      <li><strong>Pandoc 3.15+</strong> pour un livre numérique <strong>EPUB3</strong> valide ;</li>
-      <li>
-        <strong>Zenodo</strong> (CERN / OpenAIRE, 0&nbsp;€) pour l’attribution d’un DOI de
-        concept permanent et d’un DOI spécifique par version taguée.
-      </li>
-    </ul>
-
-    <h2>Hébergement et souveraineté</h2>
-    <p>
-      Stratégie en deux temps&nbsp;: prévisualisations par Pull Request sur Cloudflare Pages
-      (0&nbsp;€) durant le Point Zéro, puis production du domaine définitif sur
-      <strong>statichost.eu Hobby (0&nbsp;€, UE)</strong> ou
-      <strong>Bunny.net Edge Storage + CDN (~0,93&nbsp;€/mois, UE)</strong> déployé via
-      GitHub Actions.
+      À chaque grande étape éditoriale, les quatre volumes pourront être déclinés en livre
+      numérique (EPUB) et déposés sur <strong>Zenodo</strong> pour obtenir une référence
+      permanente et citable.
     </p>
   </div>
 </BaseLayout>

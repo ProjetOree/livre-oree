@@ -45,7 +45,7 @@ termes:
     terme: "Semeur"
     categorie: "Rôle"
     resume: "Personne qui imagine une activité, la met à l’épreuve et prépare sa transmission."
-    definition: "Le nom reste à discuter, mais la contribution — concevoir, tester, documenter et passer la main — mérite d’être reconnue et financée pour permettre de changer d’envie."
+    definition: "Le nom reste à discuter, mais la contribution (concevoir, tester, documenter et passer la main) mérite d’être reconnue et financée pour permettre de changer d’envie."
     ref: "Livre fondateur · Fonctionnement"
 
   - id: part-echo
@@ -73,7 +73,7 @@ termes:
     terme: "Temps choisi"
     categorie: "Indicateur"
     resume: "Mesure conjointe du revenu et du temps de travail choisis durablement par les membres."
-    definition: "Indicateur central proposé : quelle part des membres parvient à vivre durablement des activités qu’ils aiment, avec le revenu et le temps de travail qu’ils ont choisis — en écoutant aussi les personnes parties."
+    definition: "Indicateur central proposé : quelle part des membres parvient à vivre durablement des activités qu’ils aiment, avec le revenu et le temps de travail qu’ils ont choisis, en écoutant aussi les personnes parties."
     ref: "Manifeste · Fonctionnement · Cahier"
 
   - id: scic
@@ -86,7 +86,7 @@ termes:
   - id: cae
     terme: "CAE"
     categorie: "Cadre juridique"
-    resume: "Coopérative d’activité et d’emploi — piste comparée pour qui ne souhaite pas créer seul une entreprise."
+    resume: "Coopérative d’activité et d’emploi : piste comparée pour qui ne souhaite pas créer seul une entreprise."
     definition: "Cadre permettant d’exercer et de facturer en entrepreneur salarié (CAPE ou CESA). L’accès de base à Orée resterait ouvert sans adhésion à une CAE."
     ref: "Cahier de recherche"
 

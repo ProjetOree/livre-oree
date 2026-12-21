@@ -111,7 +111,7 @@
     <ol class="trajet-list">
       {#each etapes as e}
         <li class:current={e.id === active}>
-          <strong>{e.titre}</strong> — <span>{e.montant}</span><br />
+          <strong>{e.titre}</strong>&nbsp;: <span>{e.montant}</span><br />
           <small>{e.detail}</small>
         </li>
       {/each}

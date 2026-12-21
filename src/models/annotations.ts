@@ -175,7 +175,7 @@ export function exporterMarkdown(
 ): string {
   const dateExport = meta.dateExport ?? new Date().toISOString();
   if (annotations.length === 0) {
-    return "# Mes notes — Livre fondateur d’Orée\n\nAucun surlignage ni annotation enregistré.\n";
+    return "# Mes notes (Orée)\n\nAucun surlignage ni annotation enregistré.\n";
   }
 
   const parChapitre = new Map<string, Annotation[]>();
@@ -187,7 +187,7 @@ export function exporterMarkdown(
   }
 
   const lignes: string[] = [
-    "# Mes notes — Livre fondateur d’Orée",
+    "# Mes notes (Orée)",
     "",
     `> Exporté le ${formaterDateFr(dateExport)} · ${annotations.length} note${annotations.length > 1 ? "s" : ""}` +
       (meta.edition ? ` · Édition ${meta.edition}` : "") +
@@ -213,7 +213,7 @@ export function exporterMarkdown(
       } else {
         lignes.push(`*Surlignage ${labelCouleur(ann.couleur)}*`);
       }
-      lignes.push(`— [Ouvrir le passage](${lien}) · ${formaterDateFr(ann.modifieLe)}`);
+      lignes.push(`[Ouvrir le passage](${lien}) · ${formaterDateFr(ann.modifieLe)}`);
       lignes.push("");
     }
   }
@@ -329,7 +329,7 @@ function tronquerPourUrl(texte: string): { corps: string; tronque: boolean } {
   return {
     corps:
       texte.slice(0, MAX_SHARE_BODY) +
-      "\n\n[… Suite tronquée pour tenir dans l’URL — copiez ou joignez l’export Markdown complet depuis « Mes notes ».]",
+      "\n\n[… Suite tronquée pour tenir dans l’URL : copiez ou joignez l’export complet depuis « Mes notes ».]",
     tronque: true,
   };
 }

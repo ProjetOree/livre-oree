@@ -42,7 +42,7 @@
 </script>
 
 <section class="widget-card" id="roles" aria-labelledby="arbre-title">
-  <p class="widget-kicker">Palier 2 · Arbre de décision déclaratif (YAML)</p>
+  <p class="widget-kicker">Parcours interactif</p>
   <h3 class="widget-title" id="arbre-title">{donnees.titre}</h3>
   <p class="widget-subtitle">{donnees.sousTitre}</p>
 

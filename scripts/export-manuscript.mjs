@@ -109,7 +109,7 @@ function main() {
 
   const sections = [];
   for (const vol of VOLUMES) {
-    sections.push(`# ${vol.badge} — ${vol.titre}\n\n*${vol.sousTitre}*`);
+    sections.push(`# ${vol.badge} : ${vol.titre}\n\n*${vol.sousTitre}*`);
     for (const ch of chapitres.filter((c) => c.meta.volume === vol.id)) {
       sections.push(`## ${ch.meta.numero}. ${ch.meta.titre}\n\n*${ch.meta.sousTitre}*\n\n${ch.body}`);
     }
@@ -117,7 +117,7 @@ function main() {
 
   const frontmatter = [
     "---",
-    'title: "Orée — Vivre de ce que l’on aime faire"',
+    'title: "Orée : Vivre de ce que l’on aime faire"',
     'lang: "fr-FR"',
     `edition: "${LIVRE_META.editionSemver}"`,
     `date: "${LIVRE_META.dateEdition}"`,
@@ -128,7 +128,7 @@ function main() {
   const out = [
     frontmatter,
     ...sections,
-    "# Annexe — Glossaire d’Orée",
+    "# Annexe : Glossaire d’Orée",
     chargerGlossaireMd(),
     "",
   ].join("\n\n");
