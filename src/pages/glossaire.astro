@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { chargerGlossaire } from "../lib/data-loader";
+
+const termes = chargerGlossaire();
+---
+
+<BaseLayout
+  title="Glossaire d’Orée — Livre fondateur"
+  description="Définitions canoniques des rôles, statuts, flux et concepts de gouvernance d’Orée."
+>
+  <div class="glossaire-wrap" data-pagefind-body>
+    <p class="eyebrow">Référentiel unique · src/data/glossaire.yaml</p>
+    <h1>Glossaire d’Orée</h1>
+    <p class="lead">
+      Toutes les infobulles contextuelles (<code>popover="auto"</code>) des chapitres et
+      l’annexe de l’export PDF/EPUB proviennent de cette source unique.
+    </p>
+
+    <dl class="glossaire-list">
+      {
+        termes.map((t) => (
+          <div class="glossaire-item" id={t.id}>
+            <dt>
+              <span class="glossaire-cat">{t.categorie}</span>
+              <strong>{t.terme}</strong>
+            </dt>
+            <dd>
+              <p class="glossaire-resume">{t.resume}</p>
+              <p>{t.definition}</p>
+              <p class="glossaire-ref">Référence&nbsp;: {t.ref}</p>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</BaseLayout>
+
+<style>
+  .glossaire-wrap {
+    max-width: 58rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter) var(--space-16);
+  }
+
+  .glossaire-list {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+  }
+
+  .glossaire-item {
+    padding: var(--space-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .glossaire-item:target {
+    border-color: var(--accent-action);
+    background: var(--color-terracotta-light);
+  }
+
+  .glossaire-item dt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .glossaire-cat {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-action);
+    font-weight: 700;
+  }
+
+  .glossaire-item dt strong {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--fg-heading);
+  }
+
+  .glossaire-item dd {
+    margin: 0;
+    font-size: 0.96rem;
+  }
+
+  .glossaire-resume {
+    font-weight: 600;
+    color: var(--fg-heading);
+    margin-bottom: 0.5rem;
+  }
+
+  .glossaire-ref {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--fg-muted);
+  }
+</style>

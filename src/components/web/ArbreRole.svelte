@@ -1,0 +1,135 @@
+<script lang="ts">
+  import type { DonneesArbreRoles } from "../../lib/data-loader";
+
+  interface Props {
+    donnees: DonneesArbreRoles;
+  }
+
+  let { donnees }: Props = $props();
+
+  let historique = $state<string[]>([donnees.depart]);
+  const courantId = $derived(historique[historique.length - 1]);
+  const etape = $derived(donnees.etapes[courantId]);
+  const resultat = $derived(donnees.resultats[courantId]);
+
+  function choisir(vers: string) {
+    historique = [...historique, vers];
+  }
+
+  function retour() {
+    if (historique.length > 1) {
+      historique = historique.slice(0, -1);
+    }
+  }
+
+  function recommencer() {
+    historique = [donnees.depart];
+  }
+</script>
+
+<section class="widget-card" id="roles" aria-labelledby="arbre-title">
+  <p class="widget-kicker">Palier 2 · Arbre de décision déclaratif (YAML)</p>
+  <h3 class="widget-title" id="arbre-title">{donnees.titre}</h3>
+  <p class="widget-subtitle">{donnees.sousTitre}</p>
+
+  <div class="arbre-interactive no-print" aria-live="polite">
+    {#if etape}
+      <p class="arbre-question">{etape.question}</p>
+      <div class="arbre-choices">
+        {#each etape.choix as c}
+          <button type="button" class="choice-btn" onclick={() => choisir(c.vers)}>
+            {c.label}
+          </button>
+        {/each}
+      </div>
+    {:else if resultat}
+      <div class="arbre-result" style={`border-left-color:${resultat.couleur}`}>
+        <strong style="font-family:var(--font-display); font-size:1.22rem; display:block;">
+          {resultat.role}
+        </strong>
+        <p style="margin:0.5rem 0;">{resultat.resume}</p>
+        <p style="margin:0 0 0.9rem; font-size:0.9rem; color:var(--fg-muted);">
+          {resultat.action}
+        </p>
+        <a href={resultat.lien} class="btn">Aller au passage recommandé</a>
+      </div>
+    {/if}
+
+    {#if historique.length > 1}
+      <div class="arbre-nav">
+        <button type="button" class="btn btn-secondary" onclick={retour}>← Retour</button>
+        <button type="button" class="btn btn-secondary" onclick={recommencer}>Recommencer</button>
+      </div>
+    {/if}
+  </div>
+
+  <!-- Tableau synthétique visible sans JS et en impression PDF/EPUB -->
+  <details class="approfondir" style="margin-top:var(--space-5); margin-bottom:0;">
+    <summary><span>Voir l’ensemble des situations et rôles (tableau statique)</span></summary>
+    <div class="approfondir-body" style="padding-top:0;">
+      <table>
+        <thead>
+          <tr>
+            <th>Rôle</th>
+            <th>Résumé</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each Object.values(donnees.resultats) as r}
+            <tr>
+              <td><strong>{r.role}</strong></td>
+              <td>{r.resume}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<style>
+  .arbre-question {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--fg-heading);
+    margin-bottom: var(--space-4);
+  }
+
+  .arbre-choices {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .choice-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-alt);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--accent-action);
+    background: var(--color-terracotta-light);
+  }
+
+  .arbre-result {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border-strong);
+    border-left: 5px solid var(--color-canopy);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+
+  .arbre-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+</style>

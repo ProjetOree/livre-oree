@@ -1,0 +1,95 @@
+---
+import SealMark from "../brand/SealMark.astro";
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand-link" aria-label="Accueil du livre fondateur d'Orée">
+      <SealMark size={30} />
+      <span>Orée</span>
+      <span class="brand-badge">Livre v0.21</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Navigation principale du livre">
+      <a href="/livre/01-modele-economique" class="nav-link">Chapitres</a>
+      <a href="/glossaire" class="nav-link">Glossaire</a>
+      {
+        !compact && (
+          <>
+            <a href="/editions" class="nav-link">Éditions</a>
+            <a href="/imprimer" class="nav-link">Imprimer</a>
+          </>
+        )
+      }
+
+      <label class="visually-hidden" for="select-profil">Profil de lecture</label>
+      <select
+        id="select-profil"
+        class="tool-select"
+        data-reader-profil
+        title="Mettre en valeur les repères adaptés à votre profil"
+      >
+        <option value="integral">Lecture intégrale</option>
+        <option value="artisan">Profil : Artisan</option>
+        <option value="communaute">Profil : Communauté</option>
+        <option value="scic">Profil : SCIC</option>
+        <option value="technique">Profil : Technique</option>
+      </select>
+
+      <button
+        type="button"
+        class="tool-btn"
+        data-reader-taille
+        title="Ajuster la taille du texte"
+        aria-label="Ajuster la taille du texte"
+      >
+        Aa
+      </button>
+
+      <button
+        type="button"
+        class="tool-btn"
+        data-reader-theme
+        title="Basculer le thème clair ou sombre"
+        aria-label="Basculer le thème clair ou sombre"
+      >
+        <span aria-hidden="true" data-theme-icon>◐</span>
+      </button>
+
+      <button
+        type="button"
+        class="tool-btn"
+        data-open-search
+        aria-label="Rechercher dans le livre"
+        title="Rechercher dans le livre"
+      >
+        Rechercher
+      </button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="search-header">
+    <h2 id="search-title">Rechercher dans le livre</h2>
+    <button
+      type="button"
+      class="tool-btn"
+      data-close-search
+      aria-label="Fermer la recherche"
+    >
+      Fermer
+    </button>
+  </div>
+  <div id="pagefind-container">
+    <p style="font-size: 0.9rem; color: var(--fg-muted);">
+      L’index de recherche français (Pagefind) se charge à la demande dès l’ouverture.
+    </p>
+  </div>
+</dialog>

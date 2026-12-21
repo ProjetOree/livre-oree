@@ -1,0 +1,34 @@
+---
+/**
+ * Bloc « Approfondir » (Palier 1 — 0 Ko JS).
+ * Utilise <details>/<summary> natif ; forcé ouvert en @media print.
+ */
+interface Props {
+  titre: string;
+  registre?: "juridique" | "economique" | "technique" | "editorial";
+  ouvert?: boolean;
+}
+
+const { titre, registre = "editorial", ouvert = false } = Astro.props;
+
+const etiquettes = {
+  juridique: "Cadre juridique & SCIC",
+  economique: "Détail économique",
+  technique: "Détail technique",
+  editorial: "Pour aller plus loin",
+};
+---
+
+<details class="approfondir" open={ouvert}>
+  <summary>
+    <span>
+      <span class="widget-kicker" style="display:block; margin:0;">
+        {etiquettes[registre]}
+      </span>
+      {titre}
+    </span>
+  </summary>
+  <div class="approfondir-body">
+    <slot />
+  </div>
+</details>

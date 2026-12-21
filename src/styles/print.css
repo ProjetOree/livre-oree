@@ -1,0 +1,146 @@
+/* Feuille de style dédiée à l'export PDF unique (/imprimer + Playwright Chromium) */
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+}
+
+@media print {
+  :root,
+  :root[data-theme="sombre"] {
+    color-scheme: light !important;
+    --bg-page: #ffffff;
+    --bg-surface: #f7f4ef;
+    --bg-surface-alt: #f7f4ef;
+    --bg-card: #ffffff;
+    --fg-text: #1f1b18;
+    --fg-heading: #182b22;
+    --fg-muted: #51473f;
+    --accent-action: #182b22;
+    --border-subtle: #d8d0c6;
+    --border-strong: #b6aa9c;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #1f1b18 !important;
+    font-size: 10.5pt;
+    line-height: 1.52;
+  }
+
+  .topbar,
+  .reading-progress,
+  .chapter-toc,
+  .site-footer,
+  .share-bar,
+  .search-dialog,
+  .no-print,
+  .sim-controls,
+  .map-filters,
+  .comparateur-filters,
+  .arbre-interactive,
+  .heading-anchor,
+  .chapter-nav,
+  .feedback-box,
+  .terme-popover {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .book-shell {
+    display: block !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .prose {
+    max-width: none !important;
+  }
+
+  .print-chapter {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-cover {
+    min-height: 220mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20mm 10mm;
+    border: 2pt solid #182b22;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-toc {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  figure,
+  .widget-card,
+  .encart-profil,
+  .approfondir,
+  blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  /* Notes marginales transformées en incises claires à l'impression */
+  .sidenote-desktop {
+    display: block !important;
+    float: none !important;
+    width: auto !important;
+    margin: 6pt 0 6pt 14pt !important;
+    padding: 4pt 8pt !important;
+    border-left: 2pt solid #c88a56 !important;
+    font-size: 8.5pt !important;
+    background: #faf7f2 !important;
+  }
+
+  .sidenote-mobile {
+    display: none !important;
+  }
+
+  /* Forcer l'ouverture visuelle des blocs <details> */
+  details.approfondir > *:not(summary) {
+    display: block !important;
+  }
+
+  details.approfondir > summary::after {
+    content: "" !important;
+  }
+
+  a {
+    color: #182b22 !important;
+    text-decoration: underline;
+  }
+
+  .print-chapter-url {
+    display: block !important;
+    margin-top: 12pt;
+    padding-top: 6pt;
+    border-top: 0.5pt solid #d8d0c6;
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    color: #51473f;
+  }
+}

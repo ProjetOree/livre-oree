@@ -1,0 +1,57 @@
+---
+/**
+ * Repli statique SSR / Impression du simulateur économique.
+ * Consomme exactement le même modèle pur src/models/remuneration.ts que l'îlot Svelte 5.
+ */
+import {
+  SCENARIOS_PRINT,
+  formatEuro,
+  simulerRevenuArtisan,
+} from "../../models/remuneration";
+---
+
+<div class="fallback-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Scénario type (Flux 1)</th>
+        <th>Prix TTC</th>
+        <th>Commission (28 %)</th>
+        <th>Revenu créateur</th>
+        <th>Marge Orée (seule / double intermédiaire)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        SCENARIOS_PRINT.map((scenario) => {
+          const r = simulerRevenuArtisan(scenario.parametres);
+          const avecDouble = simulerRevenuArtisan({
+            ...scenario.parametres,
+            avecEcho: true,
+            avecEclaireur: true,
+          });
+          return (
+            <tr>
+              <td>
+                <strong>{scenario.label}</strong>
+                <br />
+                <span style="font-size:0.84em; color:var(--fg-muted);">
+                  {scenario.description}
+                </span>
+              </td>
+              <td>{formatEuro(r.unitaire.prixBrut)}</td>
+              <td>{formatEuro(r.unitaire.commissionTtc)}</td>
+              <td>
+                <strong>{formatEuro(r.unitaire.revenuCreateur)}</strong>
+              </td>
+              <td>
+                {formatEuro(r.unitaire.margePlateformeSansIntermediaires)} /{" "}
+                {formatEuro(avecDouble.unitaire.margePlateforme)}
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>

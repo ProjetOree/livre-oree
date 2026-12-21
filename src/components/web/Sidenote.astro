@@ -1,0 +1,25 @@
+---
+/**
+ * Note marginale (Palier 1 — 0 Ko JS).
+ * - Desktop (>= 1200 px) : affichée en marge droite façon Tufte.
+ * - Mobile : <details>/<summary> natif ouvrable au tap sous le paragraphe.
+ * - Print : affichée en incise annotée claire.
+ */
+interface Props {
+  numero: number | string;
+}
+
+const { numero } = Astro.props;
+---
+
+<span class="sidenote-wrapper">
+  <details class="sidenote-mobile">
+    <summary aria-label={`Afficher la note ${numero}`}>{numero}</summary>
+    <span class="sidenote-body-mobile">
+      <strong class="sidenote-num">{numero}.</strong> <slot />
+    </span>
+  </details>
+  <aside class="sidenote-desktop" aria-label={`Note ${numero}`}>
+    <span class="sidenote-num">{numero}.</span> <slot />
+  </aside>
+</span>

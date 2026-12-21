@@ -1,0 +1,151 @@
+---
+import { SITE_CONFIG } from "../../config/site";
+
+interface NavChapitre {
+  slug: string;
+  numero: number;
+  titre: string;
+}
+
+interface Props {
+  precedent?: NavChapitre;
+  suivant?: NavChapitre;
+  titreChapitre: string;
+  slugChapitre: string;
+  edition: string;
+}
+
+const { precedent, suivant, titreChapitre, slugChapitre, edition } = Astro.props;
+
+const urlCanonique = `${SITE_CONFIG.siteUrl}/livre/${slugChapitre}`;
+const issueTitle = encodeURIComponent(`[Livre ${edition}] ${titreChapitre}`);
+const issueBody = encodeURIComponent(
+  `Chapitre concerné : ${urlCanonique}\n\nNature du retour (coquille, nuance juridique/économique, question) :\n\n`,
+);
+const githubIssueUrl = `${SITE_CONFIG.repoUrl}/issues/new?title=${issueTitle}&body=${issueBody}`;
+const mailtoUrl = `mailto:${SITE_CONFIG.feedbackEmail}?subject=${issueTitle}&body=${issueBody}`;
+---
+
+<nav class="chapter-nav no-print" aria-label="Navigation entre chapitres">
+  <div class="chapter-nav-grid">
+    {
+      precedent ? (
+        <a href={`/livre/${precedent.slug}`} class="chapter-nav-card">
+          <span class="chapter-nav-label">← Chapitre précédent</span>
+          <strong>
+            {precedent.numero}. {precedent.titre}
+          </strong>
+        </a>
+      ) : (
+        <div />
+      )
+    }
+    {
+      suivant ? (
+        <a
+          href={`/livre/${suivant.slug}`}
+          class="chapter-nav-card chapter-nav-card--next"
+        >
+          <span class="chapter-nav-label">Chapitre suivant →</span>
+          <strong>
+            {suivant.numero}. {suivant.titre}
+          </strong>
+        </a>
+      ) : (
+        <a href="/glossaire" class="chapter-nav-card chapter-nav-card--next">
+          <span class="chapter-nav-label">Suite de la lecture →</span>
+          <strong>Glossaire complet d’Orée</strong>
+        </a>
+      )
+    }
+  </div>
+</nav>
+
+<aside class="feedback-box no-print" aria-label="Contribuer ou signaler une coquille">
+  <div>
+    <p class="widget-kicker" style="margin-bottom:0.25rem;">
+      Boucle de relecture sobre · Sans traceur
+    </p>
+    <p style="margin:0; font-size:0.93rem;">
+      Une coquille, une nuance juridique ou une question sur ce chapitre ({edition})&nbsp;?
+    </p>
+  </div>
+  <div class="feedback-actions">
+    <a
+      href={githubIssueUrl}
+      class="btn btn-secondary"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      Ouvrir une issue Git
+    </a>
+    <a href={mailtoUrl} class="btn btn-secondary">Écrire par e-mail</a>
+  </div>
+</aside>
+
+<p class="print-chapter-url print-only">
+  Source canonique ({edition}) : {urlCanonique}
+</p>
+
+<style>
+  .chapter-nav {
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .chapter-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .chapter-nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-alt);
+    color: var(--fg-heading);
+    text-decoration: none;
+    min-height: 44px;
+  }
+
+  .chapter-nav-card:hover {
+    border-color: var(--accent-action);
+    background: var(--bg-surface);
+  }
+
+  .chapter-nav-card--next {
+    text-align: right;
+  }
+
+  .chapter-nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg-muted);
+  }
+
+  .feedback-box {
+    margin-top: var(--space-8);
+    padding: var(--space-5);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .feedback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

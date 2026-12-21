@@ -1,0 +1,149 @@
+---
+/**
+ * Route d'assemblage multi-documents pour l'export PDF unique (/imprimer + Playwright Chromium).
+ * Exclue de Pagefind (data-pagefind-ignore) et des moteurs de recherche (noindex).
+ */
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SealMark from "../components/brand/SealMark.astro";
+import { SITE_CONFIG } from "../config/site";
+import { chargerGlossaire } from "../lib/data-loader";
+
+const chapitres = (await getCollection("livre")).sort(
+  (a, b) => a.data.numero - b.data.numero,
+);
+const rendus = await Promise.all(
+  chapitres.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  }),
+);
+const termes = chargerGlossaire();
+---
+
+<BaseLayout
+  title="Version imprimable — Livre fondateur d’Orée"
+  description="Assemblage intégral du livre fondateur d’Orée pour lecture hors-ligne et export PDF."
+  noindex={true}
+  pagefindIgnore={true}
+  compactHeader={true}
+>
+  <div class="print-banner no-print">
+    <div>
+      <strong>Mode édition imprimable / export PDF</strong>
+      <p style="margin:0.25rem 0 0; font-size:0.9rem; color:var(--fg-muted);">
+        Cette page réunit tous les chapitres et le glossaire. Les contrôles dynamiques sont
+        masqués à l’impression, les blocs «&nbsp;Approfondir&nbsp;» sont dépliés et les
+        tableaux SSR des simulateurs restent intégralement visibles.
+      </p>
+    </div>
+    <button type="button" class="btn" id="btn-print-now">Imprimer / Enregistrer en PDF</button>
+  </div>
+
+  <div class="print-container prose">
+    <section class="print-cover">
+      <div>
+        <SealMark size={76} title="Le Sceau d’Orée" />
+        <p class="eyebrow" style="margin-top:1.5rem;">Orée · Édition v0.21 · Prototype</p>
+        <h1 style="font-size:2.9rem;">Le livre fondateur d’Orée</h1>
+        <p class="lead">
+          Manifeste, modèle économique manipulable, écosystème et horizon coopératif
+          (La Canopée — SCIC).
+        </p>
+      </div>
+      <div style="border-top:1px solid var(--border-strong); padding-top:1rem; font-size:0.9rem;">
+        <p style="margin:0;"><strong>Édition&nbsp;:</strong> {SITE_CONFIG.versionSemver} (21 décembre 2026)</p>
+        <p style="margin:0.2rem 0 0;">
+          <strong>Source vivante&nbsp;:</strong> {SITE_CONFIG.siteUrl}
+        </p>
+        <p style="margin:0.2rem 0 0; color:var(--fg-muted);">
+          Point Zéro — architecture et règles publiques. Aucune note interne privée incluse.
+        </p>
+      </div>
+    </section>
+
+    <section class="print-toc">
+      <h2>Table des matières</h2>
+      <ol style="line-height:2;">
+        {
+          chapitres.map((c) => (
+            <li>
+              <a href={`#chapitre-${c.data.numero}`}>
+                Chapitre {c.data.numero} — {c.data.titre}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="#annexe-glossaire">Annexe — Glossaire complet d’Orée</a></li>
+      </ol>
+    </section>
+
+    {
+      rendus.map(({ entry, Content }) => (
+        <article class="print-chapter" id={`chapitre-${entry.data.numero}`}>
+          <p class="eyebrow">
+            Chapitre {entry.data.numero} · Édition {entry.data.edition}
+          </p>
+          <h1>{entry.data.titre}</h1>
+          <p class="lead">{entry.data.sousTitre}</p>
+          <Content />
+          <p class="print-chapter-url">
+            URL canonique&nbsp;: {SITE_CONFIG.siteUrl}/livre/{entry.id}
+          </p>
+        </article>
+      ))
+    }
+
+    <section class="print-chapter" id="annexe-glossaire">
+      <p class="eyebrow">Annexe</p>
+      <h1>Glossaire d’Orée</h1>
+      <dl>
+        {
+          termes.map((t) => (
+            <div style="margin-bottom:1rem; break-inside:avoid;">
+              <dt>
+                <strong>{t.terme}</strong>{" "}
+                <span style="font-size:0.85em; color:var(--fg-muted);">({t.categorie})</span>
+              </dt>
+              <dd style="margin:0.2rem 0 0;">{t.definition}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+
+  <script>
+    document.querySelector("#btn-print-now")?.addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .print-banner {
+    max-width: 56rem;
+    margin: var(--space-6) auto 0;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .print-container {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter) var(--space-16);
+  }
+
+  .print-chapter {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 2px solid var(--border-strong);
+  }
+</style>

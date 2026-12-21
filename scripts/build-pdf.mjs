@@ -1,0 +1,130 @@
+/**
+ * Script d'export PDF unique multi-documents (Étage 1 — Agile).
+ *
+ * Lance un serveur statique local temporaire sur dist/, ouvre /imprimer dans
+ * Playwright Chromium, attend le chargement complet des polices et génère
+ * exports/oree-livre-v021.pdf avec signets navigables (outline: true, tagged: true).
+ */
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+import { chromium } from "playwright-core";
+
+const DIST_DIR = resolve("dist");
+const OUT_DIR = resolve("exports");
+const OUT_PDF = join(OUT_DIR, "oree-livre-v021.pdf");
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".ttf": "font/ttf",
+  ".ico": "image/x-icon",
+};
+
+function trouverChromiumLocal() {
+  const candidates = [];
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) {
+    candidates.push(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH);
+  }
+  const localCache =
+    process.env.LOCALAPPDATA
+      ? join(process.env.LOCALAPPDATA, "ms-playwright")
+      : join(process.env.HOME || "", ".cache", "ms-playwright");
+
+  if (existsSync(localCache)) {
+    const dirs = readdirSync(localCache)
+      .filter((d) => d.startsWith("chromium-"))
+      .sort()
+      .reverse();
+    for (const d of dirs) {
+      candidates.push(join(localCache, d, "chrome-win64", "chrome.exe"));
+      candidates.push(join(localCache, d, "chrome-win", "chrome.exe"));
+      candidates.push(join(localCache, d, "chrome-linux", "chrome"));
+      candidates.push(join(localCache, d, "chrome-mac", "Chromium.app", "Contents", "MacOS", "Chromium"));
+    }
+  }
+  return candidates.find((p) => existsSync(p));
+}
+
+function demarrerServeurStatique() {
+  return new Promise((resolveServer) => {
+    const server = createServer((req, res) => {
+      const urlPath = (req.url || "/").split("?")[0];
+      let filePath = join(DIST_DIR, urlPath);
+      if (existsSync(filePath) && statSync(filePath).isDirectory()) {
+        filePath = join(filePath, "index.html");
+      } else if (!existsSync(filePath) && existsSync(`${filePath}.html`)) {
+        filePath = `${filePath}.html`;
+      }
+      if (!existsSync(filePath)) {
+        res.statusCode = 404;
+        res.end("Not found");
+        return;
+      }
+      res.setHeader("Content-Type", MIME[extname(filePath)] || "application/octet-stream");
+      res.end(readFileSync(filePath));
+    });
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      resolveServer({ server, port: addr.port });
+    });
+  });
+}
+
+async function main() {
+  if (!existsSync(DIST_DIR)) {
+    throw new Error("dist/ introuvable. Lancez d'abord `npm run build`.");
+  }
+  mkdirSync(OUT_DIR, { recursive: true });
+
+  const { server, port } = await demarrerServeurStatique();
+  const executablePath = trouverChromiumLocal();
+  console.log(`→ Serveur local dist/ démarré sur http://127.0.0.1:${port}`);
+  console.log(
+    executablePath
+      ? `→ Chromium local détecté : ${executablePath}`
+      : "→ Lancement du Chromium par défaut de Playwright…",
+  );
+
+  const browser = await chromium.launch({
+    executablePath: executablePath || undefined,
+    headless: true,
+  });
+
+  try {
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${port}/imprimer/`, {
+      waitUntil: "networkidle",
+    });
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.pdf({
+      path: OUT_PDF,
+      format: "A4",
+      printBackground: true,
+      outline: true,
+      tagged: true,
+      margin: { top: "20mm", bottom: "20mm", left: "18mm", right: "18mm" },
+    });
+
+    const tailleKo = Math.round(statSync(OUT_PDF).size / 1024);
+    console.log(`✓ PDF généré : ${OUT_PDF} (${tailleKo} Ko, outline + tagged actifs)`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+main().catch((err) => {
+  console.error("✗ Échec export PDF :", err.message);
+  process.exit(1);
+});

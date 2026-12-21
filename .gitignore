@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+exports/
+*.pdf
+*.epub
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

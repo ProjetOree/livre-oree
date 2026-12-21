@@ -1,0 +1,160 @@
+{
+  "titre": "Écosystème d'Orée & collèges de la Canopée (SCIC)",
+  "sousTitre": "Quatre rôles humains, un hub physique local et la coopérative qui protège l'ensemble.",
+  "noteStatut": "Architecture cible : aucune SCIC n'est encore immatriculée au Point Zéro.",
+  "noeuds": [
+    {
+      "id": "canopee",
+      "label": "La Canopée",
+      "roleCourt": "Coopérative SCIC (cible)",
+      "persona": "1 personne = 1 voix",
+      "college": "Assemblée générale (aucun collège > 50 %)",
+      "x": 360,
+      "y": 210,
+      "couleur": "#182b22",
+      "estCentre": true,
+      "description": "Structure coopérative d'intérêt collectif à horizon Phase 3. Elle réunit tous les contributeurs actifs en collèges équilibrés afin d'empêcher tout rachat spéculatif et de garantir que l'outil reste au service des créateurs.",
+      "engagement": "Aucun collège ne peut détenir plus de 50 % des droits de vote."
+    },
+    {
+      "id": "artisan",
+      "label": "Artistes & Artisans",
+      "roleCourt": "Cœur — Offre",
+      "persona": "Marc (autodidacte)",
+      "college": "Collège Producteurs",
+      "x": 140,
+      "y": 110,
+      "couleur": "#9e472a",
+      "estCentre": false,
+      "description": "Créateurs d'œuvres originales ou d'objets faits main. Ils fixent leurs prix librement, conservent leur statut (artiste-auteur ou artisan d'art) et ne paient aucun frais avant leur première vente.",
+      "engagement": "Zéro frais avant la première vente ; encaissement direct en Flux 1."
+    },
+    {
+      "id": "client",
+      "label": "Acheteurs",
+      "roleCourt": "Cœur — Demande",
+      "persona": "Claire (en quête de vrai)",
+      "college": "Collège Bénéficiaires",
+      "x": 580,
+      "y": 110,
+      "couleur": "#c88a56",
+      "estCentre": false,
+      "description": "Particuliers cherchant une création authentique accompagnée de son histoire, de son certificat d'authenticité et d'un achat serein (rétractation 14 j hors commande sur mesure, checkout invité sans KYC).",
+      "engagement": "Transparence sur l'auteur, le flux de vente et les frais."
+    },
+    {
+      "id": "eclaireur",
+      "label": "Éclaireurs",
+      "roleCourt": "Accélérateur — Offre",
+      "persona": "Camille (passeuse)",
+      "college": "Collège Partenaires & Passeurs",
+      "x": 110,
+      "y": 300,
+      "couleur": "#4a6a4f",
+      "estCentre": false,
+      "description": "Passeurs de talents rémunérés par une commission plafonnée (limitée dans le temps et/ou en montant) sur la marge d'Orée. Mission strictement limitée à la mise en relation, sans pouvoir de négociation.",
+      "engagement": "Aucune ponction sur le revenu du créateur ; aucune désactivation algorithmique."
+    },
+    {
+      "id": "echo",
+      "label": "Échos",
+      "roleCourt": "Accélérateur — Demande",
+      "persona": "Julien (curateur)",
+      "college": "Collège Partenaires & Passeurs",
+      "x": 610,
+      "y": 300,
+      "couleur": "#6b2d3e",
+      "estCentre": false,
+      "description": "Curateurs disposant d'une audience fidèle qui mettent en avant des coups de cœur sous contrat conforme à la loi Influenceurs et au DSA. Rémunérés à la vente sur la marge nette de TVA d'Orée.",
+      "engagement": "Mentions commerciales explicites ; transparence des commissions."
+    },
+    {
+      "id": "batisseur",
+      "label": "Bâtisseurs",
+      "roleCourt": "Infrastructure",
+      "persona": "Tech · Légal · Ops",
+      "college": "Collège Salariés-associés",
+      "x": 265,
+      "y": 355,
+      "couleur": "#6b4a2f",
+      "estCentre": false,
+      "description": "Celles et ceux qui bâtissent et opèrent la plateforme (Tech & Données, Légal & Fiscal, Opérations & Logistique). Freelances cadrés par livrables au lancement, appelés à devenir les premiers salariés-associés de la SCIC.",
+      "engagement": "Trajectoire claire vers le salariat-associé et la protection sociale."
+    },
+    {
+      "id": "clairiere",
+      "label": "Clairières",
+      "roleCourt": "Ancrage local",
+      "persona": "Hubs physiques (Phase 2+)",
+      "college": "Collège Territoires & Hubs",
+      "x": 455,
+      "y": 355,
+      "couleur": "#4a6a4f",
+      "estCentre": false,
+      "description": "Lieux physiques de proximité qui relient la plateforme numérique au réel : ateliers ouverts, rencontres, expositions et médiation locale. Une première Clairière ouvre le chemin avant un essaimage progressif.",
+      "engagement": "Ancrage territorial et économie sociale et solidaire."
+    }
+  ],
+  "flux": [
+    {
+      "de": "eclaireur",
+      "vers": "artisan",
+      "type": "entraide",
+      "label": "Repérage & mise en relation"
+    },
+    {
+      "de": "artisan",
+      "vers": "canopee",
+      "type": "valeur",
+      "label": "Création originale (Flux 1)"
+    },
+    {
+      "de": "canopee",
+      "vers": "client",
+      "type": "valeur",
+      "label": "Achat direct & certificat"
+    },
+    {
+      "de": "echo",
+      "vers": "client",
+      "type": "entraide",
+      "label": "Curation & recommandation"
+    },
+    {
+      "de": "artisan",
+      "vers": "canopee",
+      "type": "decisions",
+      "label": "Voix égale (Producteurs)"
+    },
+    {
+      "de": "batisseur",
+      "vers": "canopee",
+      "type": "decisions",
+      "label": "Voix égale (Salariés-associés)"
+    },
+    {
+      "de": "clairiere",
+      "vers": "canopee",
+      "type": "entraide",
+      "label": "Ancrage local & ateliers"
+    },
+    {
+      "de": "batisseur",
+      "vers": "artisan",
+      "type": "entraide",
+      "label": "Outillage, facturation & SAV"
+    },
+    {
+      "de": "canopee",
+      "vers": "echo",
+      "type": "valeur",
+      "label": "Commission sur marge nette"
+    },
+    {
+      "de": "canopee",
+      "vers": "eclaireur",
+      "type": "valeur",
+      "label": "Commission plafonnée"
+    }
+  ]
+}

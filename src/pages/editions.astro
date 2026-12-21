@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Éditions, exports & DOI — Livre fondateur d’Orée"
+  description="Double pipeline d’export PDF/EPUB3 et politique d’archivage citable via Zenodo."
+>
+  <div class="doc-wrap prose" data-pagefind-body>
+    <p class="eyebrow">Cycle de vie &amp; pérennité</p>
+    <h1>Éditions, exports statiques &amp; archivage DOI</h1>
+    <p class="lead">
+      Un livre vivant évolue dans Git, tout en offrant à chaque jalon majeur des éditions
+      figées, lisibles hors-ligne et citables sur dix ans.
+    </p>
+
+    <h2>Étage 1 — Itérations agiles (disponible dès le prototype)</h2>
+    <p>
+      La route <a href="/imprimer"><code>/imprimer</code></a> assemble l’intégralité des
+      chapitres et du glossaire dans un seul document HTML imprimable. Le script
+      <code>npm run pdf</code> exécute Playwright Chromium pour produire un PDF A4 avec signets
+      navigables (<code>outline: true, tagged: true</code>).
+    </p>
+
+    <h2>Étage 2 — Éditions majeures v1.0 (Pandoc + Typst + EPUB3)</h2>
+    <p>
+      Le script <code>npm run export:manuscript</code> génère un manuscrit Markdown unifié où
+      les widgets interactifs sont automatiquement remplacés par leurs tableaux de référence
+      calculés depuis <code>src/models/remuneration.ts</code> et <code>src/data/*</code>. Ce
+      manuscrit alimente ensuite&nbsp;:
+    </p>
+    <ul>
+      <li><strong>Typst 0.15+</strong> pour un PDF/A + PDF/UA-1 accessible et archivable ;</li>
+      <li><strong>Pandoc 3.15+</strong> pour un livre numérique <strong>EPUB3</strong> valide ;</li>
+      <li>
+        <strong>Zenodo</strong> (CERN / OpenAIRE, 0&nbsp;€) pour l’attribution d’un DOI de
+        concept permanent et d’un DOI spécifique par version taguée.
+      </li>
+    </ul>
+
+    <h2>Hébergement et souveraineté</h2>
+    <p>
+      Stratégie en deux temps&nbsp;: prévisualisations par Pull Request sur Cloudflare Pages
+      (0&nbsp;€) durant le Point Zéro, puis production du domaine définitif sur
+      <strong>statichost.eu Hobby (0&nbsp;€, UE)</strong> ou
+      <strong>Bunny.net Edge Storage + CDN (~0,93&nbsp;€/mois, UE)</strong> déployé via
+      GitHub Actions.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .doc-wrap {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter) var(--space-16);
+  }
+</style>

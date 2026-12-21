@@ -1,0 +1,91 @@
+termes:
+  - id: eclaireurs
+    terme: Éclaireurs
+    categorie: Rôle
+    resume: Passeurs de talents rémunérés pour découvrir les artistes et artisans refoulés et leur ouvrir la porte d'Orée.
+    definition: Les Éclaireurs agissent côté offre. Leur mission se limite strictement à une mise en relation non exclusive, rémunérée par une commission plafonnée dans le temps et/ou en montant, prélevée sur la marge de la plateforme — jamais sur le revenu du créateur.
+    ref: "Blueprint §3 — Les intermédiaires"
+
+  - id: echos
+    terme: Échos
+    categorie: Rôle
+    resume: Curateurs disposant d'une audience qui construisent leur vitrine de coups de cœur et génèrent des ventes.
+    definition: Les Échos agissent côté demande. Ils partagent des créations qu'ils admirent sous contrat d'influence conforme à la loi du 9 juin 2023 et au DSA (mentions explicites de collaboration commerciale). Leur commission est prélevée sur la marge nette de TVA d'Orée.
+    ref: "Blueprint §3 — Les intermédiaires"
+
+  - id: batisseurs
+    terme: Bâtisseurs
+    categorie: Rôle
+    resume: "Celles et ceux qui construisent et opèrent Orée sur trois couloirs — Tech & Données, Légal & Fiscal, Opérations & Logistique."
+    definition: Freelances ou prestataires cadrés par livrables au démarrage (faute de trésorerie initiale), les Bâtisseurs ont vocation à devenir les premiers salariés-associés de la SCIC La Canopée afin d'assurer un cadre social juste et pérenne.
+    ref: "Blueprint §7 — Cadre opérationnel"
+
+  - id: clairieres
+    terme: Clairières
+    categorie: Lieu
+    resume: Hubs physiques locaux qui ancrent la communauté d'Orée dans le réel.
+    definition: On démarre avec une première Clairière locale en Phase 2, puis le modèle a vocation à essaimer. Elles accueillent ateliers, rencontres entre créateurs et publics, et événements locaux.
+    ref: "Vision & Charte de style"
+
+  - id: canopee
+    terme: La Canopée
+    categorie: Gouvernance
+    resume: L'horizon coopératif d'Orée sous forme de SCIC (Société Coopérative d'Intérêt Collectif).
+    definition: La Canopée protège l'écosystème sur le long terme grâce au multisociétariat et au principe « 1 personne = 1 voix », répartis en collèges équilibrés (aucun collège ne peut dépasser 50 % des droits de vote).
+    ref: "Blueprint §7 — Transition coopérative"
+
+  - id: scic
+    terme: SCIC
+    categorie: Juridique
+    resume: Société Coopérative d'Intérêt Collectif — statut de l'économie sociale et solidaire permettant le multisociétariat.
+    definition: Contrairement à une SCOP où seuls les salariés sont associés à part entière, la SCIC permet de réunir dans une même gouvernance démocratique les salariés-associés (Bâtisseurs), les producteurs (artistes et artisans), les partenaires (Éclaireurs, Échos) et les bénéficiaires.
+    ref: "Blueprint §7 — Pourquoi SCIC plutôt que SCOP"
+
+  - id: point-zero
+    terme: Point Zéro
+    categorie: État
+    resume: Phase actuelle où l'architecture, le livre et les règles du jeu se construisent publiquement avant la première vente.
+    definition: "Orée n'est pas encore une marketplace ouverte. Le Point Zéro impose une transparence radicale : aucune fausse traction, aucun faux témoignage, et des hypothèses clairement distinguées des faits vérifiés."
+    ref: "Charte graphique & Construire Orée"
+
+  - id: voie-tremplin
+    terme: Voie Tremplin
+    categorie: Parcours
+    resume: Parcours d'inscription sans frais ni blocage inutile, avec accompagnement progressif vers la conformité.
+    definition: "Les créateurs s'inscrivent librement, préparent leur vitrine, et ne déclenchent les vérifications (SIRET, dispense de précompte, KYC Stripe DSP2) qu'au moment de pouvoir encaisser. Un parcours miroir s'applique aux Échos et Éclaireurs avant tout versement de commission."
+    ref: "Charte de style & Blueprint §5"
+
+  - id: flux-1
+    terme: Flux 1 — Création originale
+    categorie: Architecture
+    resume: Vente directe d'une œuvre ou d'un objet original par son créateur, qui reste merchant of record.
+    definition: Opéré via Stripe Connect en destination charges avec on_behalf_of. La recette arrive directement sur le compte du créateur, Orée ne prélevant que sa commission d'intermédiation (application_fee_amount). Ce montage préserve le statut artiste-auteur.
+    ref: "Blueprint §1 — Architecture à double flux"
+
+  - id: flux-2
+    terme: Flux 2 — Produit édité
+    categorie: Architecture
+    resume: Vente par la plateforme Orée d'un produit reproduit ou édité, avec versement d'une royalty à l'artiste.
+    definition: Les recettes transitent par la caisse d'Orée (TVA 20 % sur la vente client). Le créateur perçoit un droit de reproduction (TVA 10 % ou franchise). Les deux flux ne se mélangent jamais au sein d'un même PaymentIntent.
+    ref: "Blueprint §1 — Architecture à double flux"
+
+  - id: artiste-auteur
+    terme: Artiste-auteur
+    categorie: Statut
+    resume: Régime social et fiscal spécifique pour les créateurs d'œuvres de l'esprit (peinture, illustration, photo, sculpture).
+    definition: Déclaration à l'Urssaf Limousin / IRCEC, création interdite en micro-entreprise pour la part artistique. TVA à 5,5 % sur les œuvres originales (ou franchise sous seuil de 50 000 € / tolérance 55 000 €). Déclenche la contribution diffuseur de 1,1 % due par Orée.
+    ref: "Blueprint §5 — Triage à deux statuts"
+
+  - id: artisan-art
+    terme: Artisan d'art
+    categorie: Statut
+    resume: Régime commercial/artisanal (micro-entreprise ou EI en BIC, CMA) pour les objets façonnés.
+    definition: Concerne la céramique, l'ébénisterie, la bijouterie ou la maroquinerie artisanale. TVA à 20 % ou franchise en base micro. Ne déclenche pas la contribution diffuseur artiste-auteur de 1,1 %.
+    ref: "Blueprint §5 — Triage à deux statuts"
+
+  - id: diffuseur
+    terme: Contribution diffuseur (1,1 %)
+    categorie: Fiscal
+    resume: Cotisation sociale due par Orée à l'Urssaf Limousin sur le brut versé aux artistes-auteurs.
+    definition: Calculée sur la rémunération brute artistique et déclarée sous 8 jours. Intégrée directement au modèle économique de la commission Orée, elle n'est jamais refacturée en supplément au créateur.
+    ref: "Blueprint §3 & §6"

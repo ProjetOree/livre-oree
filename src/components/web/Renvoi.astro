@@ -1,0 +1,70 @@
+---
+/**
+ * Renvoi interne (Palier 1 — 0 Ko framework JS) avec aperçu léger au clic (Popover)
+ * et lien direct <a href> natif vers la section cible.
+ */
+interface Props {
+  vers: string;
+  titre: string;
+  apercu?: string;
+}
+
+const { vers, titre, apercu } = Astro.props;
+const uid = `ref-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span class="renvoi-wrap">
+  <a href={vers} class="renvoi-link">{titre}</a>
+  {
+    apercu && (
+      <>
+        <button
+          type="button"
+          class="renvoi-info no-print"
+          popovertarget={uid}
+          aria-label={`Aperçu du renvoi vers ${titre}`}
+        >
+          ?
+        </button>
+        <span id={uid} popover="auto" class="terme-popover" role="note">
+          <span class="terme-popover-cat">Aperçu du renvoi</span>
+          <strong class="terme-popover-title">{titre}</strong>
+          <span>{apercu}</span>
+          <span class="terme-popover-foot">
+            <a href={vers}>Aller à la section →</a>
+          </span>
+        </span>
+      </>
+    )
+  }
+</span>
+
+<style>
+  .renvoi-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+  }
+
+  .renvoi-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .renvoi-info:hover {
+    color: var(--accent-action);
+    border-color: var(--accent-action);
+  }
+</style>

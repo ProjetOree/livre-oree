@@ -1,0 +1,61 @@
+titre: "Quel rôle pour moi dans Orée ?"
+sousTitre: "Un petit arbre de décision pour situer ta place — sans inscription ni engagement."
+depart: q1
+etapes:
+  q1:
+    question: "Qu'est-ce qui te ressemble le plus aujourd'hui ?"
+    choix:
+      - label: "Je fabrique des œuvres ou des objets faits main"
+        vers: r-artisan
+      - label: "Je repère souvent des talents cachés autour de moi"
+        vers: r-eclaireur
+      - label: "J'aime raconter des coups de cœur à une audience"
+        vers: r-echo
+      - label: "Je sais construire des systèmes (tech, juridique, ops)"
+        vers: q2
+      - label: "Je cherche surtout à acheter des pièces authentiques"
+        vers: r-client
+  q2:
+    question: "Quel type de contribution souhaites-tu explorer ?"
+    choix:
+      - label: "Concevoir la plateforme, le droit ou la logistique"
+        vers: r-batisseur
+      - label: "Ancrer Orée dans un lieu physique local"
+        vers: r-clairiere
+resultats:
+  r-artisan:
+    role: "Artiste ou Artisan (Cœur — Offre)"
+    couleur: "#9e472a"
+    resume: "Tu veux créer sans devenir commercial à plein temps. Orée vient te chercher via la Voie Tremplin, sans aucun frais avant ta première vente."
+    action: "Lire le chapitre 1 (Modèle économique) et simuler ton revenu net."
+    lien: "/livre/01-modele-economique#simulateur"
+  r-client:
+    role: "Acheteur (Cœur — Demande)"
+    couleur: "#c88a56"
+    resume: "Tu veux savoir qui a façonné la pièce et payer un prix juste. Paiement direct sans création de compte obligatoire et certificat d'authenticité inclus."
+    action: "Explorer l'écosystème la Canopée et les garanties acheteur."
+    lien: "/livre/02-ecosysteme-canopee#canopee"
+  r-eclaireur:
+    role: "Éclaireur (Accélérateur — Offre)"
+    couleur: "#4a6a4f"
+    resume: "Tu repères des créateurs talentueux qui n'osent pas vendre. Ta mise en relation est rémunérée sur la marge d'Orée, jamais sur l'artiste, et plafonnée dans le temps."
+    action: "Découvrir le cadre légal des Éclaireurs dans le chapitre 2."
+    lien: "/livre/02-ecosysteme-canopee#roles"
+  r-echo:
+    role: "Écho (Accélérateur — Demande)"
+    couleur: "#6b2d3e"
+    resume: "Tu as un regard et une communauté. Tu crées une vitrine de coups de cœur transparente (loi Influenceurs / DSA) et touches une commission sur la marge nette."
+    action: "Découvrir le rôle des Échos dans le chapitre 2."
+    lien: "/livre/02-ecosysteme-canopee#roles"
+  r-batisseur:
+    role: "Bâtisseur (Infrastructure)"
+    couleur: "#6b4a2f"
+    resume: "Tech & Données, Légal & Fiscal ou Opérations & Logistique : des missions cadrées au démarrage, puis un horizon de salariat-associé au sein de la SCIC."
+    action: "Voir comment s'organisent les collèges dans le chapitre 2."
+    lien: "/livre/02-ecosysteme-canopee#canopee"
+  r-clairiere:
+    role: "Clairière (Ancrage local — Phase 2+)"
+    couleur: "#4a6a4f"
+    resume: "Les Clairières sont des hubs physiques locaux où créateurs et publics se rencontrent. Une première verra le jour dès les signaux verts atteints."
+    action: "Consulter les repères de l'écosystème."
+    lien: "/livre/02-ecosysteme-canopee"

@@ -1,0 +1,51 @@
+---
+/**
+ * Glossaire contextuel (Palier 1 — 0 Ko framework JS).
+ * Utilise l'HTML Popover API (popover="auto") au clic/tap/clavier (jamais au survol seul),
+ * fermeture native via Échap ou tap extérieur, lien de secours vers /glossaire#<id>.
+ */
+import { trouverTerme } from "../../lib/data-loader";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const entree = trouverTerme(id);
+const uid = `pop-${id}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+{
+  entree ? (
+    <span class="terme-wrap">
+      <button
+        type="button"
+        class="terme-btn"
+        popovertarget={uid}
+        title={entree.resume}
+      >
+        <slot>{entree.terme}</slot>
+      </button>
+      <a
+        href={`/glossaire#${entree.id}`}
+        class="terme-fallback"
+        title={entree.resume}
+      >
+        <slot>{entree.terme}</slot>
+      </a>
+      <span id={uid} popover="auto" class="terme-popover" role="note">
+        <span class="terme-popover-cat">{entree.categorie}</span>
+        <strong class="terme-popover-title">{entree.terme}</strong>
+        <span>{entree.definition}</span>
+        <span class="terme-popover-foot">
+          <span class="terme-popover-cat">{entree.ref}</span>
+          <a href={`/glossaire#${entree.id}`}>Voir au glossaire</a>
+        </span>
+      </span>
+    </span>
+  ) : (
+    <a href={`/glossaire#${id}`}>
+      <slot>{id}</slot>
+    </a>
+  )
+}

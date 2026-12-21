@@ -1,0 +1,17 @@
+[
+  {
+    "version": "0.21.0-poc.1",
+    "date": "2026-12-21",
+    "statut": "Prototype d'architecture (Point Zéro)",
+    "resume": "Mise en place du dépôt autonome livre-oree suivant l'architecture Astro 7 natif + MDX + îlots Svelte 5, avec modèles TypeScript purs testés, typographie française automatisée, Pagefind, route /imprimer + Playwright PDF et garde-fou de confidentialité.",
+    "changements": [
+      "Séparation stricte en trois couches : Domaine (src/models, src/data), Éditorial (src/content/livre), Rendu (src/components/web, src/components/print).",
+      "Modèle économique pur src/models/remuneration.ts aligné sur le Blueprint Technique & Fiscal (§3) avec suite Vitest.",
+      "Composants P1 (0 Ko JS) : notes marginales CSS / details, glossaire contextuel Popover API, blocs Approfondir, renvois internes, partage d'ancres Text Fragment.",
+      "Îlots Svelte 5 (client:visible) : SimulateurArtisan, CarteCanopee, ComparateurPlateformes, ArbreRole.",
+      "Sélecteur de profil P3 persisté dans localStorage piloté par CSS pur (data-profil).",
+      "Pipeline PDF agile (/imprimer + Playwright Chromium avec signets outline: true, tagged: true) et script de préparation Pandoc/Typst/EPUB3.",
+      "Script garde-fou CI vérifiant l'absence totale de marqueur interne ou de note privée dans dist/."
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+name: CI — Livre fondateur d'Orée
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests unitaires du modèle économique (Vitest)
+        run: npm test
+
+      - name: Build Astro + index Pagefind + garde-fou confidentialité
+        run: npm run build
+
+      - name: Générer le manuscrit unifié (Pandoc / Typst / EPUB3)
+        run: npm run export:manuscript
+
+      - name: Installer Chromium (Playwright) et générer le PDF
+        run: |
+          npx playwright-core install chromium
+          npm run pdf
+
+      - name: Publier les artefacts de relecture
+        uses: actions/upload-artifact@v4
+        with:
+          name: livre-oree-exports
+          path: exports/

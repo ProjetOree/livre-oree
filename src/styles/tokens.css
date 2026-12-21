@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light;
+
+  /* Palette officielle d'Orée (alignée sur Construire Orée) */
+  --color-canopy: #182b22;
+  --color-moss: #4a6a4f;
+  --color-terracotta: #9e472a;
+  --color-terracotta-hover: #813a21;
+  --color-terracotta-light: #f5e6dd;
+  --color-dawn: #c88a56;
+  --color-linen: #f2ece1;
+  --color-charcoal: #2c2825;
+  --color-bark: #6b4a2f;
+  --color-burgundy: #6b2d3e;
+
+  /* Couche UI / neutres */
+  --color-canvas: #faf8f5;
+  --color-surface-soft: #f3ede7;
+  --color-section-warm: #f0e5d6;
+  --color-border: #e2d8cc;
+  --color-border-strong: #c8bcad;
+  --color-text-muted: #5d5148;
+  --color-white: #ffffff;
+
+  /* Rôles sémantiques (mode clair papier) */
+  --bg-page: var(--color-canvas);
+  --bg-surface: var(--color-linen);
+  --bg-surface-alt: var(--color-surface-soft);
+  --bg-card: var(--color-white);
+  --bg-inverse: var(--color-canopy);
+  --fg-text: var(--color-charcoal);
+  --fg-heading: var(--color-canopy);
+  --fg-muted: var(--color-text-muted);
+  --fg-inverse: var(--color-linen);
+  --accent-action: var(--color-terracotta);
+  --accent-action-hover: var(--color-terracotta-hover);
+  --accent-signature: var(--color-dawn);
+  --accent-moss: var(--color-moss);
+  --accent-bark: var(--color-bark);
+  --accent-burgundy: var(--color-burgundy);
+  --border-subtle: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --focus-ring: #9e472a;
+
+  /* Accents par profil / rôle */
+  --role-artisan: var(--color-terracotta);
+  --role-communaute: var(--color-moss);
+  --role-scic: var(--color-canopy);
+  --role-technique: var(--color-bark);
+  --role-echo: var(--color-burgundy);
+
+  /* Polices variables auto-hébergées */
+  --font-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+  --font-body: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+
+  /* Échelle de lecture (pilotée par data-taille) */
+  --reader-font-size: 1.125rem;
+  --reader-line-height: 1.72;
+  --measure: 64ch;
+  --sidenote-width: 17rem;
+  --gutter: clamp(1.1rem, 3.8vw, 3.25rem);
+
+  /* Rayons & espacements */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --touch-target: 44px;
+}
+
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --bg-page: #131c17;
+  --bg-surface: #1b2821;
+  --bg-surface-alt: #213028;
+  --bg-card: #19241e;
+  --bg-inverse: #f2ece1;
+  --fg-text: #ebe4d9;
+  --fg-heading: #f5efe6;
+  --fg-muted: #b9aea0;
+  --fg-inverse: #182b22;
+  --accent-action: #de926f;
+  --accent-action-hover: #ebb093;
+  --accent-moss: #8ab08f;
+  --accent-bark: #c89d78;
+  --accent-burgundy: #d18a9c;
+  --border-subtle: #2e3e35;
+  --border-strong: #465a4f;
+  --focus-ring: #e0a458;
+  --color-terracotta-light: #2d241f;
+}
+
+:root[data-taille="petit"] {
+  --reader-font-size: 1rem;
+}
+
+:root[data-taille="normal"] {
+  --reader-font-size: 1.125rem;
+}
+
+:root[data-taille="grand"] {
+  --reader-font-size: 1.28rem;
+}

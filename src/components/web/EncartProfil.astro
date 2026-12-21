@@ -1,0 +1,29 @@
+---
+/**
+ * Encart mis en exergue selon le profil lecteur sélectionné (Palier 3 — CSS pur).
+ * Ne masque jamais la prose principale.
+ */
+interface Props {
+  cibles: ("artisan" | "communaute" | "scic" | "technique")[];
+  titre?: string;
+}
+
+const { cibles, titre } = Astro.props;
+
+const labels: Record<string, string> = {
+  artisan: "Artiste / Artisan",
+  communaute: "Éclaireur / Écho",
+  scic: "SCIC / Gouvernance",
+  technique: "Technique / Juridique",
+};
+---
+
+<aside class="encart-profil" data-cible={cibles.join(" ")}>
+  <div class="encart-profil-tag">
+    Repère · {cibles.map((c) => labels[c]).join(" · ")}
+    {titre ? ` — ${titre}` : ""}
+  </div>
+  <div>
+    <slot />
+  </div>
+</aside>
