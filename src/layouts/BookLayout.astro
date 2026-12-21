@@ -131,7 +131,14 @@ const sections = headings.filter((h) => h.depth === 2);
       </div>
     </nav>
 
-    <article class="prose" data-chapter-article data-pagefind-body>
+    <article
+      class="prose"
+      data-chapter-article
+      data-chapter-slug={slug}
+      data-chapter-title={`${numero}. ${title}`}
+      data-chapter-edition={edition}
+      data-pagefind-body
+    >
       <p class="eyebrow">Chapitre {numero} · Édition {edition} · {statut}</p>
       <h1>{title}</h1>
       <p class="lead">{sousTitre}</p>
@@ -157,4 +164,8 @@ const sections = headings.filter((h) => h.depth === 2);
 
     <div class="no-print" aria-hidden="true"></div>
   </div>
+
+  <script>
+    import "../scripts/annotations";
+  </script>
 </BaseLayout>

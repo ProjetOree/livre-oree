@@ -3,6 +3,7 @@
 Projet autonome séparé du hub principal `Construire Orée`, implémentant l’architecture recommandée par la recherche approfondie fin 2026 :
 
 - **URL publique finale :** `https://construire-oree.litique.net/livre/` (routée par le Worker proxy `livre-oree-proxy` vers le projet Cloudflare Pages séparé `livre-oree.pages.dev`)
+- **Surlignages & annotations locales :** 4 couleurs, notes personnelles, carnet `/livre/mes-notes/`, export `.md` / `.json`, import sans doublon, partage par lien Text Fragment, e-mail ou Issue GitHub (100 % `localStorage`, zéro compte, zéro serveur, zéro traceur).
 - **Moteur éditorial :** Astro 7 natif (`base: "/livre"`, `outDir: "./dist/livre"`) + Content Collections typées (Zod 4) + MDX
 - **Typographie française automatique :** `remark-polytypo` exécuté via `@astrojs/markdown-remark` (`markdown.processor: unified()`) — contournant volontairement le moteur Rust Sätteri pour conserver les espaces fines insécables et guillemets français
 - **Interactivité paresseuse :** îlots **Svelte 5** (runes `$state` / `$derived`) hydratés uniquement via `client:visible` ; **0 Ko de runtime framework** sur les chapitres purement narratifs

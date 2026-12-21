@@ -9,6 +9,10 @@ interface Props {
 
 const { compact = false } = Astro.props;
 const { livre } = chargerVersions();
+const path = Astro.url.pathname;
+const estActif = (target: string) =>
+  path === withBase(target) ||
+  (target !== "/" && path.startsWith(withBase(target).replace(/\/$/, "")));
 ---
 
 <header class="topbar">
@@ -17,7 +21,9 @@ const { livre } = chargerVersions();
       <a href={withBase("/")} class="brand-link" aria-label="Accueil du livre fondateur d’Orée">
         <SealMark size={30} />
         <span>Orée</span>
-        <span class="brand-badge">Édition {livre.edition}</span>
+        <span class="brand-badge">
+          <span class="badge-prefix">Édition </span>{livre.edition}
+        </span>
       </a>
 
       <div class="topbar-quick-tools">
@@ -65,13 +71,44 @@ const { livre } = chargerVersions();
     </div>
 
     <nav class="topbar-nav" aria-label="Navigation principale du livre">
-      <a href={withBase("/chapitres/00-manifeste")} class="nav-link">Chapitres</a>
-      <a href={withBase("/glossaire")} class="nav-link">Glossaire</a>
+      <a
+        href={withBase("/chapitres/00-manifeste")}
+        class="nav-link"
+        aria-current={estActif("/chapitres") ? "page" : undefined}
+      >
+        Chapitres
+      </a>
+      <a
+        href={withBase("/glossaire")}
+        class="nav-link"
+        aria-current={estActif("/glossaire") ? "page" : undefined}
+      >
+        Glossaire
+      </a>
+      <a
+        href={withBase("/mes-notes")}
+        class="nav-link"
+        aria-current={estActif("/mes-notes") ? "page" : undefined}
+      >
+        Notes<span class="nav-count" data-notes-count hidden>0</span>
+      </a>
       {
         !compact && (
           <>
-            <a href={withBase("/editions")} class="nav-link">Éditions</a>
-            <a href={withBase("/imprimer")} class="nav-link">Imprimer</a>
+            <a
+              href={withBase("/editions")}
+              class="nav-link"
+              aria-current={estActif("/editions") ? "page" : undefined}
+            >
+              Éditions
+            </a>
+            <a
+              href={withBase("/imprimer")}
+              class="nav-link"
+              aria-current={estActif("/imprimer") ? "page" : undefined}
+            >
+              Imprimer
+            </a>
           </>
         )
       }

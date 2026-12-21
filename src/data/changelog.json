@@ -15,6 +15,19 @@
   ],
   "moteur": [
     {
+      "version": "0.3.0",
+      "date": "2026-12-21",
+      "statut": "En production",
+      "resume": "Raffinement d’interface multi-plateformes (desktop, tablette, iOS/Android avec safe-areas et bottom sheets) et système complet de surlignage, annotations locales, sauvegarde JSON/Markdown et partage.",
+      "changements": [
+        "Modèle pur src/models/annotations.ts testé par Vitest (validation, Text Fragment W3C, exports Markdown/JSON, fusion sans doublon, URLs e-mail & Issue GitHub).",
+        "Surlignage en 4 couleurs (Ambre, Sauge, Terre cuite, Bordeaux) persisté dans localStorage, ré-ancré automatiquement au rechargement — zéro runtime Svelte ajouté sur les chapitres narratifs.",
+        "Barre de sélection flottante compatible tactile (ancrée au-dessus de la barre système mobile), pastille « Mes notes (N) » et tiroir rapide sur chaque chapitre.",
+        "Nouvelle page dédiée /livre/mes-notes/ : filtres par mot-clé et couleur, édition, suppression, impression, sauvegarde/import JSON et partage en un clic (Markdown, e-mail, Issue GitHub).",
+        "Interface peaufinée multi-plateformes : viewport-fit=cover, safe-areas, tiroirs en bottom sheet sur mobile, indicateur d’onglet actif et lumière papier subtile sur la couverture."
+      ]
+    },
+    {
       "version": "0.2.0",
       "date": "2026-12-21",
       "statut": "En production",

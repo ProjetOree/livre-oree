@@ -133,6 +133,7 @@ async function auditerNavigateur() {
       "/livre/chapitres/01-modele-economique/",
       "/livre/chapitres/02-ecosysteme-canopee/",
       "/livre/glossaire/",
+      "/livre/mes-notes/",
       "/livre/editions/",
       "/livre/changelog/",
     ];
@@ -205,9 +206,10 @@ async function auditerNavigateur() {
     const resAvecAccent = await page.locator(".pagefind-ui__result").count();
     console.log(`  Pagefind FR: "eclaireurs"=${resSansAccent} résultat(s) | "Éclaireurs"=${resAvecAccent} résultat(s)`);
 
-    // Desktop 1440px overflow check + paragraphe sidenote intact
+    // Desktop 1440px overflow check + paragraphe sidenote intact + test E2E surlignage/annotation
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const deskPage = await deskCtx.newPage();
+    deskPage.on("pageerror", (e) => errors.push(`desk: ${e.message}`));
     await deskPage.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
     const deskOverflow = await deskPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     const sidenoteInSameP = await deskPage.evaluate(() => {
@@ -215,7 +217,47 @@ async function auditerNavigateur() {
       return sn?.closest("p")?.textContent?.includes("Point Zéro") ?? false;
     });
     console.log(`  Desktop 1440px: overflow=${deskOverflow} | sidenote dans le même <p>=${sidenoteInSameP}`);
+
+    // Sélection réelle d'une phrase + annotation + rechargement
+    await deskPage.evaluate(() => {
+      const p = document.querySelector("[data-chapter-article] p:not(.eyebrow):not(.lead)");
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      const t = walker.nextNode();
+      const range = document.createRange();
+      range.setStart(t, 0);
+      range.setEnd(t, Math.min(36, t.nodeValue.length));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    await deskPage.waitForSelector(".share-bar", { timeout: 3000 });
+    await deskPage.locator(".share-bar button", { hasText: "+ Annoter" }).click();
+    await deskPage.waitForSelector(".ann-dialog[open]", { timeout: 3000 });
+    await deskPage.fill("[data-ann-note]", "Note de test E2E sur ce passage clé.");
+    await deskPage.click("[data-ann-save]");
+    await deskPage.waitForSelector("mark.oree-hl", { timeout: 3000 });
+
+    // Rechargement : le surlignage doit persister et se ré-ancrer
+    await deskPage.reload({ waitUntil: "networkidle" });
+    const persistedMarks = await deskPage.locator("mark.oree-hl").count();
+    const fabBadge = await deskPage.locator("[data-fab-count]").textContent();
+
+    // Page /livre/mes-notes/
+    await deskPage.goto(`http://127.0.0.1:${port}/livre/mes-notes/`, { waitUntil: "networkidle" });
+    const notesItems = await deskPage.locator(".nb-item").count();
+    console.log(`  Annotations E2E: marks persistés=${persistedMarks} | badge=${fabBadge?.trim()} | /mes-notes=${notesItems}`);
+    if (persistedMarks < 1 || notesItems < 1) process.exitCode = 1;
     await deskCtx.close();
+
+    // Tablette iPad 768x1024
+    const tabCtx = await browser.newContext({ viewport: { width: 768, height: 1024 } });
+    const tabPage = await tabCtx.newPage();
+    await tabPage.goto(`http://127.0.0.1:${port}/livre/`, { waitUntil: "networkidle" });
+    const tabOverflow = await tabPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    console.log(`  Tablette 768px /livre/: overflow=${tabOverflow}`);
+    if (tabOverflow) process.exitCode = 1;
+    await tabCtx.close();
 
     // Mode sans JavaScript
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });

@@ -31,7 +31,7 @@ const { livre, moteur } = chargerVersions();
 <html lang="fr" data-theme="clair" data-taille="normal" data-profil="integral">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     {noindex ? (
@@ -77,7 +77,13 @@ const { livre, moteur } = chargerVersions();
       }
     </script>
   </head>
-  <body data-pagefind-ignore={pagefindIgnore ? "" : undefined}>
+  <body
+    data-pagefind-ignore={pagefindIgnore ? "" : undefined}
+    data-edition={livre.edition}
+    data-moteur={moteur}
+    data-repo-url={SITE_CONFIG.repoUrl}
+    data-feedback-email={SITE_CONFIG.feedbackEmail}
+  >
     <a href="#contenu-principal" class="skip-link">Aller au contenu principal</a>
     {showProgress && <div class="reading-progress no-print" aria-hidden="true"></div>}
 
@@ -103,6 +109,7 @@ const { livre, moteur } = chargerVersions();
           <a href={SITE_CONFIG.originUrl}>← Construire Orée</a>
           <a href={withBase("/")}>Sommaire</a>
           <a href={withBase("/glossaire")}>Glossaire</a>
+          <a href={withBase("/mes-notes")}>Mes notes</a>
           <a href={withBase("/editions")}>Éditions &amp; DOI</a>
           <a href={withBase("/changelog")}>Journal des versions</a>
           <a href={withBase("/imprimer")}>Version imprimable</a>

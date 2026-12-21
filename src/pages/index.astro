@@ -137,7 +137,9 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
 
 <style>
   .hero {
-    background: var(--bg-surface);
+    background:
+      radial-gradient(ellipse 60% 70% at 88% 12%, rgba(200, 138, 86, 0.13), transparent 62%),
+      var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
     padding: clamp(2.5rem, 6vw, 4.75rem) var(--gutter);
   }
@@ -225,6 +227,13 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     background: var(--bg-card);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .chapter-card:hover {
+    border-color: var(--accent-action);
+    transform: translateY(-2px);
   }
 
   .chapter-card-num {

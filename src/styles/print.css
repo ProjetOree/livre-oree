@@ -37,6 +37,9 @@
   .chapter-toc,
   .site-footer,
   .share-bar,
+  .notes-fab,
+  .ann-dialog,
+  .nb-dialog,
   .search-dialog,
   .no-print,
   .sim-controls,
@@ -156,5 +159,16 @@
     font-family: var(--font-mono);
     font-size: 8pt;
     color: #51473f;
+  }
+
+  mark.oree-hl {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border-radius: 2pt;
+    padding: 0 1pt;
+  }
+
+  .oree-hl-indicator {
+    display: none !important;
   }
 }

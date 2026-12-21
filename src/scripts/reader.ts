@@ -1,8 +1,8 @@
 /**
- * Micro-script vanille (~1,8 Ko gz) :
+ * Micro-script vanille :
  * - Persistance locale : thème clair/sombre, taille de texte, profil lecteur (P3).
  * - Chargement différé de Pagefind uniquement à l'ouverture de la recherche.
- * - Partage granulaire d'extrait (Text Fragment #:~:text=...).
+ * - Ancres permanentes `#` sur les titres h2/h3 des chapitres.
  */
 import { BASE_PATH } from "../config/site";
 
@@ -163,35 +163,10 @@ function initPagefind(): void {
   });
 }
 
-async function copierTexte(texte: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(texte);
-      return true;
-    }
-  } catch {
-    // repli execCommand ci-dessous
-  }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = texte;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
-function initTextFragmentShare(): void {
+function initHeadingAnchors(): void {
   const article = document.querySelector<HTMLElement>("[data-chapter-article]");
   if (!article) return;
 
-  // Ajout discret des ancres sur les titres h2/h3
   article.querySelectorAll<HTMLHeadingElement>("h2[id], h3[id]").forEach((h) => {
     if (h.querySelector(".heading-anchor")) return;
     const a = document.createElement("a");
@@ -201,73 +176,28 @@ function initTextFragmentShare(): void {
     a.textContent = "#";
     h.appendChild(a);
   });
+}
 
-  let bar: HTMLDivElement | null = null;
-
-  const fermerBarre = () => {
-    bar?.remove();
-    bar = null;
-  };
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") fermerBarre();
-  });
-
-  document.addEventListener("selectionchange", () => {
-    const sel = window.getSelection();
-    const texte = sel?.toString().replace(/\s*#\s*$/, "").trim() ?? "";
-    if (!texte || texte.length < 18 || texte.length > 260) {
-      fermerBarre();
-      return;
-    }
-    if (!sel?.anchorNode || !article.contains(sel.anchorNode)) {
-      fermerBarre();
-      return;
-    }
-
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.className = "share-bar no-print";
-      bar.setAttribute("role", "region");
-      bar.setAttribute("aria-label", "Partager l’extrait sélectionné");
-
-      const copyLink = document.createElement("button");
-      copyLink.type = "button";
-      copyLink.textContent = "Copier le lien surligné";
-      copyLink.addEventListener("click", async () => {
-        const current = window.getSelection()?.toString().replace(/\s*#\s*$/, "").trim() ?? "";
-        if (!current) return;
-        const fragment = encodeURIComponent(current.slice(0, 120));
-        const url = `${window.location.origin}${window.location.pathname}#:~:text=${fragment}`;
-        const ok = await copierTexte(url);
-        copyLink.textContent = ok ? "Lien copié !" : "Copie impossible";
-        window.setTimeout(fermerBarre, 1200);
-      });
-
-      const copyQuote = document.createElement("button");
-      copyQuote.type = "button";
-      copyQuote.textContent = "Citer en Markdown";
-      copyQuote.addEventListener("click", async () => {
-        const current = window.getSelection()?.toString().replace(/\s*#\s*$/, "").trim() ?? "";
-        if (!current) return;
-        const md = `> ${current}\n\n— *Livre fondateur d’Orée*, ${window.location.href}`;
-        const ok = await copierTexte(md);
-        copyQuote.textContent = ok ? "Citation copiée !" : "Copie impossible";
-        window.setTimeout(fermerBarre, 1200);
-      });
-
-      const close = document.createElement("button");
-      close.type = "button";
-      close.textContent = "×";
-      close.setAttribute("aria-label", "Fermer la barre de partage");
-      close.addEventListener("click", fermerBarre);
-
-      bar.append(copyLink, copyQuote, close);
-      document.body.appendChild(bar);
-    }
-  });
+function syncNotesBadgeInitial(): void {
+  try {
+    const raw = localStorage.getItem("oree-annotations-v1");
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    const count = Array.isArray(parsed)
+      ? parsed.length
+      : Array.isArray(parsed?.annotations)
+        ? parsed.annotations.length
+        : 0;
+    document.querySelectorAll<HTMLElement>("[data-notes-count]").forEach((el) => {
+      el.textContent = String(count);
+      el.hidden = count === 0;
+    });
+  } catch {
+    // ignore
+  }
 }
 
 initPreferences();
 initPagefind();
-initTextFragmentShare();
+initHeadingAnchors();
+syncNotesBadgeInitial();

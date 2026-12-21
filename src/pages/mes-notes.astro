@@ -1,0 +1,113 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Mes surlignages & notes — Livre fondateur d’Orée"
+  description="Retrouvez, exportez, sauvegardez et partagez tous vos surlignages et annotations personnelles enregistrés localement dans votre navigateur."
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div class="notes-page" data-mes-notes-page>
+    <p class="eyebrow">Carnet de lecture local · Zéro compte, zéro serveur</p>
+    <h1>Mes surlignages &amp; notes</h1>
+    <p class="lead">
+      Sélectionnez n’importe quel passage dans un chapitre pour le surligner en couleur ou
+      ajouter une annotation. Tout est conservé uniquement dans ce navigateur.
+    </p>
+
+    <p class="nb-privacy">
+      <strong>Confidentialité&nbsp;:</strong> vos notes vivent dans <code>localStorage</code>{" "}
+      et ne quittent jamais votre appareil sauf si vous choisissez explicitement de les copier,
+      de les exporter (<code>.md</code> / <code>.json</code>) ou de les partager par e-mail ou
+      via une Issue GitHub.
+    </p>
+
+    <div class="nb-toolbar no-print">
+      <button type="button" class="btn btn-small" data-nb-copy-md>Copier Markdown</button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-dl-md>
+        Télécharger .md
+      </button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-dl-json>
+        Sauvegarder .json
+      </button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-import-btn>
+        Importer .json
+      </button>
+      <input type="file" accept="application/json,.json" hidden data-nb-import-input />
+      <button type="button" class="btn btn-secondary btn-small" data-nb-email>
+        Envoyer par e-mail
+      </button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-github>
+        Partager (Issue GitHub)
+      </button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-print>
+        Imprimer
+      </button>
+      <button type="button" class="btn btn-danger btn-small" data-nb-clear>
+        Tout effacer
+      </button>
+    </div>
+
+    <div class="notes-filters no-print">
+      <label class="visually-hidden" for="nb-filter-query">Filtrer mes notes</label>
+      <input
+        id="nb-filter-query"
+        type="search"
+        class="notes-search"
+        placeholder="Filtrer par mot-clé, citation ou chapitre…"
+        data-nb-filter-query
+      />
+      <label class="visually-hidden" for="nb-filter-color">Filtrer par couleur</label>
+      <select id="nb-filter-color" class="tool-select" data-nb-filter-color>
+        <option value="toutes">Toutes les couleurs</option>
+        <option value="ambre">Ambre</option>
+        <option value="sauge">Sauge</option>
+        <option value="terracotta">Terre cuite</option>
+        <option value="bordeaux">Bordeaux</option>
+      </select>
+    </div>
+
+    <p class="nb-status" data-nb-status aria-live="polite"></p>
+    <p class="notes-summary" data-nb-summary></p>
+    <div data-nb-list>
+      <p style="color:var(--fg-muted);">Chargement de vos notes locales…</p>
+    </div>
+  </div>
+
+  <script>
+    import "../scripts/annotations";
+  </script>
+</BaseLayout>
+
+<style>
+  .notes-page {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter) var(--space-16);
+  }
+
+  .notes-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .notes-search {
+    flex: 1 1 16rem;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--fg-text);
+  }
+
+  .notes-summary {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    margin-bottom: var(--space-4);
+  }
+</style>
