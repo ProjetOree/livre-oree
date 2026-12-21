@@ -37,19 +37,19 @@
   <p class="widget-subtitle">{donnees.noteMethodologique}</p>
 
   <div class="comparateur-filters no-print" role="group" aria-label="Filtrer par type de circuit">
-    <button type="button" class="filter-btn" class:active={filtre === "tous"} onclick={() => (filtre = "tous")}>
+    <button type="button" class="filter-btn" class:active={filtre === "tous"} aria-pressed={filtre === "tous"} onclick={() => (filtre = "tous")}>
       Tous
     </button>
-    <button type="button" class="filter-btn" class:active={filtre === "coop"} onclick={() => (filtre = "coop")}>
+    <button type="button" class="filter-btn" class:active={filtre === "coop"} aria-pressed={filtre === "coop"} onclick={() => (filtre = "coop")}>
       Orée (coop)
     </button>
-    <button type="button" class="filter-btn" class:active={filtre === "galerie"} onclick={() => (filtre = "galerie")}>
+    <button type="button" class="filter-btn" class:active={filtre === "galerie"} aria-pressed={filtre === "galerie"} onclick={() => (filtre = "galerie")}>
       Galeries
     </button>
-    <button type="button" class="filter-btn" class:active={filtre === "plateforme"} onclick={() => (filtre = "plateforme")}>
+    <button type="button" class="filter-btn" class:active={filtre === "plateforme"} aria-pressed={filtre === "plateforme"} onclick={() => (filtre = "plateforme")}>
       Marketplaces
     </button>
-    <button type="button" class="filter-btn" class:active={filtre === "solo"} onclick={() => (filtre = "solo")}>
+    <button type="button" class="filter-btn" class:active={filtre === "solo"} aria-pressed={filtre === "solo"} onclick={() => (filtre = "solo")}>
       Autonomie
     </button>
   </div>
@@ -119,8 +119,14 @@
     color: var(--color-linen);
   }
 
+  :root[data-theme="sombre"] .filter-btn.active {
+    background: var(--color-linen);
+    border-color: var(--color-linen);
+    color: var(--color-canopy);
+  }
+
   .sort-btn {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0;
     border: 0;
     background: transparent;

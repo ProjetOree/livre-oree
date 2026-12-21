@@ -35,6 +35,15 @@ npm run pdf               # Générer exports/oree-livre-v021.pdf via Playwright
 npm run export:manuscript # Préparer exports/manuscrit-oree-v021.md (Pandoc/Typst/EPUB3)
 ```
 
+## Routage sous `construire-oree.litique.net/livre/`
+
+Le projet Cloudflare Pages `livre-oree` reste totalement séparé du hub `Construire Orée`. Un Worker proxy minimal versionné dans [`worker/livre-oree-proxy.js`](worker/livre-oree-proxy.js) ([`worker/wrangler.jsonc`](worker/wrangler.jsonc)) intercepte uniquement :
+
+- `construire-oree.litique.net/livre` (redirection `301` → `/livre/`)
+- `construire-oree.litique.net/livre/*` (proxy `GET`/`HEAD` vers `https://livre-oree.pages.dev/livre/*` avec conservation des en-têtes CSP, cache et `X-Robots-Tag`)
+
+> Note : le CNAME `construire-oree.litique.net` sur la zone `litique.net` doit rester en mode **Proxied** pour que les Workers Routes s’exécutent. Si la zone active *Web Analytics (auto-inject)* ou *JS Detections*, la CSP stricte du livre les bloque automatiquement afin de préserver l’engagement zéro traceur.
+
 ## Isolation stricte de la note de conservation privée
 
 La note de conservation privée ne doit **jamais** entrer dans ce dépôt (ni branche, ni brouillon `draft: true`). Elle vit dans un dépôt Git privé physiquement séparé et est compilée localement. Le script `scripts/check-privacy-guard.mjs` s’exécute automatiquement après chaque build pour bloquer toute fuite éventuelle dans `dist/`.

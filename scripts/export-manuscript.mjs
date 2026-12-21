@@ -1,18 +1,23 @@
 /**
  * Préparation Étage 2 (Pandoc 3.15 → Typst 0.15.1 & EPUB3).
  *
- * Parcourt les chapitres MDX dans l'ordre éditorial, retire les imports/JSX web,
- * substitue aux balises de widgets leurs tableaux Markdown de référence générés
- * depuis src/models/remuneration.ts et src/data/*, puis écrit exports/manuscrit-oree-v021.md.
+ * Réutilise DIRECTEMENT le modèle économique pur `src/models/remuneration.ts`
+ * (zéro duplication de formules) et les fichiers `src/data/*`.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import yaml from "js-yaml";
+import {
+  SCENARIOS_PRINT,
+  formatEuro,
+  simulerRevenuArtisan,
+} from "../src/models/remuneration.ts";
 
 const LIVRE_DIR = resolve("src/content/livre");
 const DATA_DIR = resolve("src/data");
 const OUT_DIR = resolve("exports");
 const OUT_MD = join(OUT_DIR, "manuscrit-oree-v021.md");
+const PKG = JSON.parse(readFileSync(resolve("package.json"), "utf-8"));
 
 function chargerGlossaireMd() {
   const parsed = yaml.load(readFileSync(join(DATA_DIR, "glossaire.yaml"), "utf-8"));
@@ -22,29 +27,40 @@ function chargerGlossaireMd() {
 }
 
 function tableauSimulateurMd() {
-  const scenarios = [
-    { label: "Pièce accessible", prix: 80 },
-    { label: "Pièce d'atelier", prix: 300 },
-    { label: "Pièce de collection", prix: 1500 },
-  ];
-  const rows = scenarios.map((s) => {
-    const commTtc = s.prix * 0.28;
-    const commHt = commTtc / 1.2;
-    const stripe = s.prix * 0.015 + 0.25;
-    const diffuseur = s.prix * 0.011;
-    const createur = s.prix - commTtc;
-    const margeSeule = commHt - stripe - diffuseur;
-    const margeDouble = margeSeule - commHt * 0.5;
-    const fmt = (n) => `${n.toFixed(2).replace(".", ",")} €`;
-    return `| ${s.label} (${s.prix} €) | ${fmt(commTtc)} | **${fmt(createur)}** | ${fmt(margeSeule)} / ${fmt(margeDouble)} |`;
+  const rows = SCENARIOS_PRINT.map((sc) => {
+    const base = simulerRevenuArtisan({
+      ...sc.parametres,
+      avecEcho: false,
+      avecEclaireur: false,
+    });
+    const dbl = simulerRevenuArtisan({
+      ...sc.parametres,
+      avecEcho: true,
+      avecEclaireur: true,
+    });
+    const pct = Math.round(sc.parametres.tauxCommission * 100);
+    return `| ${sc.label} | ${formatEuro(base.unitaire.commissionTtc)} (${pct} %) | **${formatEuro(base.unitaire.revenuCreateur)}** | ${formatEuro(base.unitaire.margePlateforme)} / ${formatEuro(dbl.unitaire.margePlateforme)} |`;
   });
   return [
     "",
-    "| Scénario type (Flux 1, 28 %) | Commission TTC | Revenu créateur | Marge Orée (seule / double interm.) |",
+    "| Scénario type (Flux 1) | Commission TTC | Revenu créateur | Marge Orée (seule / double interm.) |",
     "| :--- | :--- | :--- | :--- |",
     ...rows,
     "",
   ].join("\n");
+}
+
+function blockquoteMd(titre, corps) {
+  const propre = corps
+    .replace(/<\/?p>/g, "\n")
+    .replace(/<\/?strong>/g, "**")
+    .replace(/<\/?em>/g, "*")
+    .replace(/<\/?code>/g, "`")
+    .trim()
+    .split(/\r?\n/)
+    .map((l) => (l.trim() ? `> ${l.trim()}` : ">"))
+    .join("\n");
+  return `\n> **${titre}**\n>\n${propre}\n`;
 }
 
 function nettoyerMdx(source) {
@@ -53,23 +69,30 @@ function nettoyerMdx(source) {
   const meta = yaml.load(match[1]) || {};
   let body = match[2];
 
-  // Retire les imports / exports MDX
+  // Retire les imports / exports MDX et les commentaires JSX
   body = body.replace(/^(import|export)\s.+$/gm, "");
-  // Substitue les widgets par des tableaux statiques
+  body = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+
+  // Substitue les widgets par leurs rendus Markdown statiques (sources Domaine uniques)
   body = body.replace(/<SimulateurArtisan[\s\S]*?\/>/g, tableauSimulateurMd());
   body = body.replace(/<ComparateurPlateformes[\s\S]*?\/>/g, () => {
     const comp = JSON.parse(readFileSync(join(DATA_DIR, "comparateur.json"), "utf-8"));
     return [
       "",
-      "| Modèle | Frais fixes | Commission | Gouvernance |",
-      "| :--- | :--- | :--- | :--- |",
-      ...comp.lignes.map((l) => `| ${l.modele} | ${l.fraisFixes} | ${l.commissionMoyenne} | ${l.gouvernance} |`),
+      "| Modèle | Frais fixes | Commission | Statut auteur | Gouvernance |",
+      "| :--- | :--- | :--- | :--- | :--- |",
+      ...comp.lignes.map(
+        (l) =>
+          `| ${l.modele} | ${l.fraisFixes} | ${l.commissionMoyenne} | ${l.statutAuteur} | ${l.gouvernance} |`,
+      ),
       "",
     ].join("\n");
   });
   body = body.replace(/<CarteCanopee[\s\S]*?\/>/g, () => {
     const eco = JSON.parse(readFileSync(join(DATA_DIR, "ecosysteme.json"), "utf-8"));
-    return eco.noeuds.map((n) => `- **${n.label}** (${n.college}) : ${n.description}`).join("\n");
+    return eco.noeuds
+      .map((n) => `- **${n.label}** *(${n.college})* : ${n.description}`)
+      .join("\n");
   });
   body = body.replace(/<ArbreRole[\s\S]*?\/>/g, () => {
     const arbre = yaml.load(readFileSync(join(DATA_DIR, "parcours-roles.yaml"), "utf-8"));
@@ -77,12 +100,27 @@ function nettoyerMdx(source) {
       .map((r) => `- **${r.role}** : ${r.resume}`)
       .join("\n");
   });
-  // Convertit les composants P1 en Markdown lisible
-  body = body.replace(/<Sidenote[^>]*>([\s\S]*?)<\/Sidenote>/g, " *($1)*");
+
+  // Notes marginales → vraies notes de bas de page Pandoc (Typst & EPUB3)
+  body = body.replace(/<Sidenote[^>]*>([\s\S]*?)<\/Sidenote>/g, (_, note) => {
+    const propre = note
+      .replace(/<\/?em>/g, "*")
+      .replace(/<\/?strong>/g, "**")
+      .replace(/<\/?code>/g, "`")
+      .replace(/\s+/g, " ")
+      .trim();
+    return `^[${propre}]`;
+  });
   body = body.replace(/<Terme[^>]*>([\s\S]*?)<\/Terme>/g, "$1");
   body = body.replace(/<Renvoi[^>]*titre="([^"]+)"[^>]*\/>/g, "$1");
-  body = body.replace(/<Approfondir[^>]*titre="([^"]+)"[^>]*>([\s\S]*?)<\/Approfondir>/g, "\n> **$1**\n>\n> $2\n");
-  body = body.replace(/<EncartProfil[^>]*titre="([^"]+)"[^>]*>([\s\S]*?)<\/EncartProfil>/g, "\n> **$1** — $2\n");
+  body = body.replace(
+    /<Approfondir[^>]*titre="([^"]+)"[^>]*>([\s\S]*?)<\/Approfondir>/g,
+    (_, titre, corps) => blockquoteMd(titre, corps),
+  );
+  body = body.replace(
+    /<EncartProfil[^>]*titre="([^"]+)"[^>]*>([\s\S]*?)<\/EncartProfil>/g,
+    (_, titre, corps) => blockquoteMd(titre, corps),
+  );
   body = body.replace(/<\/?p>/g, "");
   body = body.replace(/<\/?strong>/g, "**");
   body = body.replace(/<\/?em>/g, "*");
@@ -103,21 +141,21 @@ function main() {
 
   const out = [
     "---",
-    'title: "Le livre fondateur d\'Orée"',
+    'title: "Le livre fondateur d’Orée"',
     'lang: "fr-FR"',
-    'version: "0.21.0-poc.1"',
+    `version: "${PKG.version}"`,
     "---",
     "",
     ...sections,
     "",
-    "# Annexe — Glossaire d'Orée",
+    "# Annexe — Glossaire d’Orée",
     "",
     chargerGlossaireMd(),
     "",
   ].join("\n\n");
 
   writeFileSync(OUT_MD, out, "utf-8");
-  console.log(`✓ Manuscrit unifié généré : ${OUT_MD} (prêt pour Pandoc → Typst / EPUB3)`);
+  console.log(`✓ Manuscrit unifié généré : ${OUT_MD} (modèle TS pur partagé, notes Pandoc ^[])`);
 }
 
 main();

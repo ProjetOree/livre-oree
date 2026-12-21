@@ -55,43 +55,83 @@ const sections = headings.filter((h) => h.depth === 2);
   description={description}
   showProgress={true}
 >
-  <div class="book-shell" data-pagefind-body>
-    <aside class="chapter-toc no-print" aria-label="Navigation du livre">
-      <div class="chapter-toc-label">Chapitres</div>
-      <ol>
-        {
-          tousChapitres.map((chap) => (
-            <li>
-              <a
-                href={withBase(`/chapitres/${chap.slug}`)}
-                aria-current={chap.slug === slug ? "page" : undefined}
-              >
-                {chap.numero}. {chap.titre}
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-
-      {
-        sections.length > 0 && (
-          <>
-            <div class="chapter-toc-label" style="margin-top:var(--space-6);">
-              Dans ce chapitre
-            </div>
-            <ol>
-              {sections.map((s) => (
+  <div class="book-shell">
+    <nav class="chapter-toc no-print" aria-label="Navigation du livre">
+      <details class="toc-mobile-details">
+        <summary>Sommaire &amp; sections ({numero}/{tousChapitres.length})</summary>
+        <div class="toc-mobile-body">
+          <div class="chapter-toc-label">Chapitres</div>
+          <ol>
+            {
+              tousChapitres.map((chap) => (
                 <li>
-                  <a href={`#${s.slug}`}>{s.text}</a>
+                  <a
+                    href={withBase(`/chapitres/${chap.slug}`)}
+                    aria-current={chap.slug === slug ? "page" : undefined}
+                  >
+                    {chap.numero}. {chap.titre}
+                  </a>
                 </li>
-              ))}
-            </ol>
-          </>
-        )
-      }
-    </aside>
+              ))
+            }
+          </ol>
 
-    <article class="prose" data-chapter-article>
+          {
+            sections.length > 0 && (
+              <>
+                <div class="chapter-toc-label" style="margin-top:var(--space-5);">
+                  Dans ce chapitre
+                </div>
+                <ol>
+                  {sections.map((s) => (
+                    <li>
+                      <a href={`#${s.slug}`}>{s.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )
+          }
+        </div>
+      </details>
+
+      <div class="chapter-toc-desktop">
+        <div class="chapter-toc-label">Chapitres</div>
+        <ol>
+          {
+            tousChapitres.map((chap) => (
+              <li>
+                <a
+                  href={withBase(`/chapitres/${chap.slug}`)}
+                  aria-current={chap.slug === slug ? "page" : undefined}
+                >
+                  {chap.numero}. {chap.titre}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+
+        {
+          sections.length > 0 && (
+            <>
+              <div class="chapter-toc-label" style="margin-top:var(--space-6);">
+                Dans ce chapitre
+              </div>
+              <ol>
+                {sections.map((s) => (
+                  <li>
+                    <a href={`#${s.slug}`}>{s.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )
+        }
+      </div>
+    </nav>
+
+    <article class="prose" data-chapter-article data-pagefind-body>
       <p class="eyebrow">Chapitre {numero} · Édition {edition} · {statut}</p>
       <h1>{title}</h1>
       <p class="lead">{sousTitre}</p>
@@ -104,13 +144,15 @@ const sections = headings.filter((h) => h.depth === 2);
 
       <slot />
 
-      <PiedChapitre
-        precedent={precedent}
-        suivant={suivant}
-        titreChapitre={title}
-        slugChapitre={slug}
-        edition={edition}
-      />
+      <div data-pagefind-ignore>
+        <PiedChapitre
+          precedent={precedent}
+          suivant={suivant}
+          titreChapitre={title}
+          slugChapitre={slug}
+          edition={edition}
+        />
+      </div>
     </article>
 
     <div class="no-print" aria-hidden="true"></div>

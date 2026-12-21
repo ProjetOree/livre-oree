@@ -1,25 +1,24 @@
 ---
 /**
  * Note marginale (Palier 1 — 0 Ko JS).
- * - Desktop (>= 1200 px) : affichée en marge droite façon Tufte.
- * - Mobile : <details>/<summary> natif ouvrable au tap sous le paragraphe.
- * - Print : affichée en incise annotée claire.
+ * HTML5 strictement valide en phrasing content (ne casse jamais <p> !) :
+ * - Desktop (>= 1200 px) : appel en exposant + note en marge droite façon Tufte.
+ * - Mobile : pastille <button popovertarget> + panneau popover="auto" (Échap / tap extérieur).
+ * - Print : appel en exposant + incise annotée en bloc sous la phrase.
  */
+import { nextUid } from "../../lib/uid";
+
 interface Props {
   numero: number | string;
 }
 
 const { numero } = Astro.props;
+const uid = nextUid(`sn-${String(numero).replace(/[^a-zA-Z0-9_-]/g, "")}`);
 ---
 
-<span class="sidenote-wrapper">
-  <details class="sidenote-mobile">
-    <summary aria-label={`Afficher la note ${numero}`}>{numero}</summary>
-    <span class="sidenote-body-mobile">
-      <strong class="sidenote-num">{numero}.</strong> <slot />
-    </span>
-  </details>
-  <aside class="sidenote-desktop" aria-label={`Note ${numero}`}>
-    <span class="sidenote-num">{numero}.</span> <slot />
-  </aside>
-</span>
+<span class="sidenote-wrapper"><sup class="sidenote-mark" aria-hidden="true">{numero}</sup><button
+    type="button"
+    class="sidenote-btn no-print"
+    popovertarget={uid}
+    aria-label={`Afficher la note ${numero}`}
+  >{numero}</button><span id={uid} popover="auto" class="terme-popover no-print" role="note"><span class="terme-popover-cat">Note {numero}</span><span style="display:block; margin-top:0.25rem;"><slot /></span></span><span class="sidenote-desktop" role="note" aria-label={`Note ${numero}`}><span class="sidenote-num">{numero}.</span> <slot /></span></span>

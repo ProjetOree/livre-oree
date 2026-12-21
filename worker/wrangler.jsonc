@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "livre-oree-proxy",
+  "main": "livre-oree-proxy.js",
+  "compatibility_date": "2026-12-21",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "construire-oree.litique.net/livre",
+      "zone_name": "litique.net"
+    },
+    {
+      "pattern": "construire-oree.litique.net/livre/*",
+      "zone_name": "litique.net"
+    }
+  ]
+}

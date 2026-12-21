@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import type { DonneesArbreRoles } from "../../lib/data-loader";
 
   interface Props {
@@ -8,22 +9,31 @@
   let { donnees }: Props = $props();
 
   let historique = $state<string[]>([donnees.depart]);
+  let focusTarget = $state<HTMLElement | null>(null);
   const courantId = $derived(historique[historique.length - 1]);
   const etape = $derived(donnees.etapes[courantId]);
   const resultat = $derived(donnees.resultats[courantId]);
 
+  async function allerVersFocus() {
+    await tick();
+    focusTarget?.focus();
+  }
+
   function choisir(vers: string) {
     historique = [...historique, vers];
+    void allerVersFocus();
   }
 
   function retour() {
     if (historique.length > 1) {
       historique = historique.slice(0, -1);
+      void allerVersFocus();
     }
   }
 
   function recommencer() {
     historique = [donnees.depart];
+    void allerVersFocus();
   }
 </script>
 
@@ -34,7 +44,7 @@
 
   <div class="arbre-interactive no-print" aria-live="polite">
     {#if etape}
-      <p class="arbre-question">{etape.question}</p>
+      <p class="arbre-question" tabindex="-1" bind:this={focusTarget}>{etape.question}</p>
       <div class="arbre-choices">
         {#each etape.choix as c}
           <button type="button" class="choice-btn" onclick={() => choisir(c.vers)}>
@@ -43,7 +53,12 @@
         {/each}
       </div>
     {:else if resultat}
-      <div class="arbre-result" style={`border-left-color:${resultat.couleur}`}>
+      <div
+        class="arbre-result"
+        style={`border-left-color:${resultat.couleur}`}
+        tabindex="-1"
+        bind:this={focusTarget}
+      >
         <strong style="font-family:var(--font-display); font-size:1.22rem; display:block;">
           {resultat.role}
         </strong>
@@ -124,6 +139,11 @@
     border-left: 5px solid var(--color-canopy);
     border-radius: var(--radius-md);
     background: var(--bg-surface);
+  }
+
+  .arbre-question:focus,
+  .arbre-result:focus {
+    outline: none;
   }
 
   .arbre-nav {

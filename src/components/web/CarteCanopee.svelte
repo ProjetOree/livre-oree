@@ -28,6 +28,34 @@
     return "#4a6a4f";
   }
 
+  /**
+   * Calcule un chemin SVG courbe si deux flux relient la même paire de nœuds
+   * (ex. valeur + décisions entre Artistes & Artisans et La Canopée).
+   */
+  function cheminFlux(f: FluxEcosysteme, liste: FluxEcosysteme[]): string {
+    const source = trouverNoeud(f.de);
+    const cible = trouverNoeud(f.vers);
+    if (!source || !cible) return "";
+    const memePaire = liste.filter(
+      (x) =>
+        (x.de === f.de && x.vers === f.vers) ||
+        (x.de === f.vers && x.vers === f.de),
+    );
+    if (memePaire.length <= 1) {
+      return `M ${source.x} ${source.y} L ${cible.x} ${cible.y}`;
+    }
+    const idx = memePaire.indexOf(f);
+    const signe = idx % 2 === 0 ? -1 : 1;
+    const dx = cible.x - source.x;
+    const dy = cible.y - source.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * 20 * signe;
+    const ny = (dx / len) * 20 * signe;
+    const cx = (source.x + cible.x) / 2 + nx;
+    const cy = (source.y + cible.y) / 2 + ny;
+    return `M ${source.x} ${source.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${cible.x} ${cible.y}`;
+  }
+
   function activerClavier(e: KeyboardEvent, id: string) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -93,37 +121,17 @@
         les Échos, les Bâtisseurs et les Clairières autour de la coopérative La Canopée.
       </desc>
 
-      <defs>
-        <marker
-          id="arrow-oree"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
-        </marker>
-      </defs>
-
-      <!-- Liens de flux -->
+      <!-- Liens de flux (courbés automatiquement lorsqu'une paire porte deux flux) -->
       {#each fluxVisibles as f}
-        {@const source = trouverNoeud(f.de)}
-        {@const cible = trouverNoeud(f.vers)}
-        {#if source && cible}
-          {@const estLie = source.id === selectionId || cible.id === selectionId}
-          <line
-            x1={source.x}
-            y1={source.y}
-            x2={cible.x}
-            y2={cible.y}
-            stroke={couleurFlux(f.type)}
-            stroke-width={estLie ? 3 : 1.75}
-            stroke-dasharray={f.type === "decisions" ? "6 4" : undefined}
-            stroke-opacity={estLie ? 0.95 : 0.4}
-          />
-        {/if}
+        {@const estLie = f.de === selectionId || f.vers === selectionId}
+        <path
+          d={cheminFlux(f, fluxVisibles)}
+          fill="none"
+          stroke={couleurFlux(f.type)}
+          stroke-width={estLie ? 3 : 1.75}
+          stroke-dasharray={f.type === "decisions" ? "6 4" : undefined}
+          stroke-opacity={estLie ? 0.95 : 0.42}
+        />
       {/each}
 
       <!-- Nœuds focalisables au clavier -->
@@ -141,12 +149,17 @@
           onkeydown={(e) => activerClavier(e, n.id)}
         >
           {#if n.estCentre}
-            <circle r="54" fill={n.couleur} stroke={actif ? "#c88a56" : "#f2ece1"} stroke-width={actif ? 5 : 2}></circle>
+            <circle
+              r="64"
+              fill={n.couleur}
+              stroke={actif ? "#c88a56" : "#f2ece1"}
+              stroke-width={actif ? 5 : 2.5}
+            ></circle>
           {:else}
             <rect
-              x="-74"
+              x="-76"
               y="-31"
-              width="148"
+              width="152"
               height="62"
               rx="12"
               fill={actif ? n.couleur : "#faf8f5"}
@@ -156,7 +169,7 @@
           {/if}
 
           <text
-            y={n.estCentre ? -4 : -4}
+            y="-4"
             text-anchor="middle"
             fill={n.estCentre || actif ? "#f2ece1" : "#182b22"}
             font-size={n.estCentre ? "15" : "13.5"}
@@ -166,21 +179,25 @@
             {n.label}
           </text>
           <text
-            y={n.estCentre ? 16 : 15}
+            y="16"
             text-anchor="middle"
             fill={n.estCentre || actif ? "#e8ded0" : "#5d5148"}
             font-size="10.5"
             font-family="Hanken Grotesk Variable, Arial, sans-serif"
           >
-            {n.roleCourt}
+            {n.estCentre ? "SCIC · cible" : n.roleCourt}
           </text>
         </g>
       {/each}
     </svg>
-    <figcaption class="map-caption">
-      {donnees.noteStatut} Trait continu&nbsp;: valeur &amp; entraide. Trait pointillé&nbsp;:
-      gouvernance démocratique (1&nbsp;personne&nbsp;=&nbsp;1&nbsp;voix).
-    </figcaption>
+
+    <ul class="map-legend" aria-label="Légende des flux">
+      <li><span class="leg-line leg-line--valeur"></span> Valeur &amp; paiement</li>
+      <li><span class="leg-line leg-line--entraide"></span> Entraide &amp; curation</li>
+      <li><span class="leg-line leg-line--decisions"></span> Décisions SCIC (1&nbsp;personne&nbsp;=&nbsp;1&nbsp;voix)</li>
+    </ul>
+
+    <figcaption class="map-caption">{donnees.noteStatut}</figcaption>
   </figure>
 
   <!-- Fiche de détail sous le schéma (jamais au survol seul) -->
@@ -188,7 +205,7 @@
     <div class="node-detail-head">
       <span class="node-dot" style={`background:${noeudActif.couleur}`}></span>
       <div>
-        <strong style="font-family:var(--font-display); font-size:1.18rem;">
+        <strong style="font-family:var(--font-display); font-size:1.18rem; color:var(--fg-heading);">
           {noeudActif.label}
         </strong>
         <span class="node-meta">
@@ -242,12 +259,18 @@
     color: var(--color-linen);
   }
 
+  :root[data-theme="sombre"] .filter-btn.active {
+    background: var(--color-linen);
+    border-color: var(--color-linen);
+    color: var(--color-canopy);
+  }
+
   .map-figure {
     margin: 0 0 var(--space-4);
-    background: #f5efe6;
+    background: var(--map-plate-bg);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    padding: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-4);
   }
 
   .ecosystem-svg {
@@ -266,9 +289,42 @@
     stroke-width: 5;
   }
 
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.25rem;
+    list-style: none;
+    padding: var(--space-2) 0 0;
+    margin: 0;
+    font-size: 0.78rem;
+    color: #3f3832;
+  }
+
+  .map-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .leg-line {
+    display: inline-block;
+    width: 1.4rem;
+    height: 0;
+    border-top-width: 2.5px;
+    border-top-style: solid;
+  }
+
+  .leg-line--valeur { border-top-color: #9e472a; }
+  .leg-line--entraide { border-top-color: #4a6a4f; }
+  .leg-line--decisions {
+    border-top-color: #182b22;
+    border-top-style: dashed;
+  }
+
   .map-caption {
     margin-top: var(--space-2);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #5d5148;
     text-align: center;
   }
@@ -288,9 +344,11 @@
   }
 
   .node-dot {
-    width: 0.85rem;
-    height: 0.85rem;
+    width: 0.9rem;
+    height: 0.9rem;
     border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 1px var(--border-strong);
     flex-shrink: 0;
     display: inline-block;
   }

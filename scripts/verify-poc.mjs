@@ -1,5 +1,5 @@
 /**
- * Script de validation Go / No-Go du prototype livre-oree (section 7 de l'audit).
+ * Script de validation Go / No-Go complet du livre interactif d'Orée.
  */
 import { createServer } from "node:http";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -36,6 +36,17 @@ function trouverChromiumLocal() {
   return undefined;
 }
 
+function listerHtml(dir) {
+  const out = [];
+  for (const e of readdirSync(dir)) {
+    const full = join(dir, e);
+    const st = statSync(full);
+    if (st.isDirectory()) out.push(...listerHtml(full));
+    else if (e.endsWith(".html")) out.push(full);
+  }
+  return out;
+}
+
 function demarrerServeur() {
   return new Promise((res) => {
     const server = createServer((req, resp) => {
@@ -50,8 +61,8 @@ function demarrerServeur() {
   });
 }
 
-function auditerHtml() {
-  console.log("=== 1. AUDIT TYPOGRAPHIE FR, CSP & ÎLOTS ===");
+function auditerHtmlEtLiens() {
+  console.log("=== 1. AUDIT TYPOGRAPHIE FR, CSP, IDS & LIENS INTERNES ===");
   for (const p of [
     "dist/livre/chapitres/00-manifeste/index.html",
     "dist/livre/chapitres/01-modele-economique/index.html",
@@ -65,14 +76,40 @@ function auditerHtml() {
     const islands = (html.match(/<astro-island/g) || []).length;
     const cspMatch = html.match(/http-equiv="content-security-policy" content="([^"]+)"/i);
     const hasLangFr = /<html[^>]*lang="fr"/.test(html);
+
+    // Contrôle des IDs dupliqués
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    const seen = new Set();
+    const dupes = new Set();
+    for (const id of ids) {
+      if (seen.has(id)) dupes.add(id);
+      seen.add(id);
+    }
+
     console.log(`\n${p}`);
-    console.log(`  lang="fr": ${hasLangFr} | <astro-island>: ${islands}`);
+    console.log(`  lang="fr": ${hasLangFr} | <astro-island>: ${islands} | IDs dupliqués: ${dupes.size}`);
+    if (dupes.size) console.log("  DUPES:", [...dupes]);
     console.log(`  U+00A0: ${nbsp} | U+202F: ${nnbsp} | « : ${guil} | ’ : ${apos}`);
     console.log(`  CSP meta: ${Boolean(cspMatch)} | sans 'strict-dynamic': ${cspMatch ? !cspMatch[1].includes("strict-dynamic") : false}`);
-    if (cspMatch) {
-      const sd = cspMatch[1].match(/script-src[^;]+/);
-      console.log(`  ${sd ? sd[0].slice(0, 110) + "..." : ""}`);
+  }
+
+  // Vérification de tous les liens internes /livre/...
+  const htmlFiles = listerHtml(join(DIST_DIR, "livre"));
+  const broken = [];
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8");
+    const hrefs = [...html.matchAll(/href="(\/livre[^"#?]*)/g)].map((m) => m[1]);
+    for (const h of hrefs) {
+      const target = join(DIST_DIR, h);
+      const ok =
+        existsSync(target) && (statSync(target).isFile() || existsSync(join(target, "index.html")));
+      if (!ok) broken.push(`${file} -> ${h}`);
     }
+  }
+  console.log(`\n  Liens internes vérifiés (${htmlFiles.length} pages) : ${broken.length} cassé(s)`);
+  if (broken.length) {
+    console.error("  LIENS CASSÉS:", broken);
+    process.exitCode = 1;
   }
 
   console.log("\n=== 2. POIDS DES BUNDLES JS (GZIP) ===");
@@ -90,6 +127,16 @@ async function auditerNavigateur() {
   const browser = await chromium.launch({ executablePath: trouverChromiumLocal(), headless: true });
 
   try {
+    const routes = [
+      "/livre/",
+      "/livre/chapitres/00-manifeste/",
+      "/livre/chapitres/01-modele-economique/",
+      "/livre/chapitres/02-ecosysteme-canopee/",
+      "/livre/glossaire/",
+      "/livre/editions/",
+      "/livre/changelog/",
+    ];
+
     const context = await browser.newContext({ viewport: { width: 375, height: 812 } });
     const page = await context.newPage();
     const errors = [];
@@ -106,16 +153,27 @@ async function auditerNavigateur() {
       });
     });
 
-    for (const route of ["/livre/", "/livre/chapitres/00-manifeste/", "/livre/chapitres/01-modele-economique/", "/livre/chapitres/02-ecosysteme-canopee/", "/livre/glossaire/"]) {
+    for (const route of routes) {
       await page.goto(`http://127.0.0.1:${port}${route}`, { waitUntil: "networkidle" });
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(180);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       const viols = await page.evaluate(() => window.__csp || []);
       cspViolations.push(...viols.map((v) => `${route} -> ${v}`));
-      console.log(`  Mobile 375px ${route}: overflow=${overflow} | cspViolations=${viols.length}`);
+      console.log(`  Mobile 375px ${route}: overflow=${overflow} | csp=${viols.length}`);
+      if (overflow) process.exitCode = 1;
     }
 
-    // Test interactif : simulateur sur chapitre 2 (invariance du revenu créateur)
+    // Sidenote popover mobile
+    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
+    await page.locator(".sidenote-btn").first().click();
+    await page.waitForTimeout(120);
+    const snOpen = await page.locator("[popover]:popover-open").count();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    const snClosed = await page.locator("[popover]:popover-open").count();
+    console.log(`  Sidenote mobile popover: ouvert=${snOpen} | après Échap=${snClosed}`);
+
+    // Simulateur invariance créateur
     await page.goto(`http://127.0.0.1:${port}/livre/chapitres/01-modele-economique/`, { waitUntil: "networkidle" });
     await page.locator("#simulateur").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
@@ -125,10 +183,9 @@ async function auditerNavigateur() {
     const apres = await page.locator(".kpi--creator .kpi-value").textContent();
     console.log(`  Simulateur invariance créateur: avant="${avant?.trim()}" | après="${apres?.trim()}" | identique=${avant === apres}`);
 
-    // Test Popover glossaire + Échap
+    // Popover glossaire + Échap
     await page.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
-    const termBtn = page.locator(".terme-btn").first();
-    await termBtn.click();
+    await page.locator(".terme-btn").first().click();
     await page.waitForTimeout(150);
     const openCount = await page.locator(".terme-popover:popover-open").count();
     await page.keyboard.press("Escape");
@@ -136,33 +193,48 @@ async function auditerNavigateur() {
     const afterEsc = await page.locator(".terme-popover:popover-open").count();
     console.log(`  Popover glossaire: ouvert=${openCount} | après Échap=${afterEsc}`);
 
-    // Test Pagefind recherche française (avec et sans accent)
-    await page.locator("[data-open-search]").click();
+    // Pagefind FR (avec et sans accent)
+    await page.locator("[data-open-search]").first().click();
     await page.waitForSelector(".pagefind-ui__search-input", { timeout: 5000 });
     await page.fill(".pagefind-ui__search-input", "eclaireurs");
-    await page.waitForTimeout(600);
+    await page.waitForSelector(".pagefind-ui__result", { timeout: 5000 });
+    await page.waitForTimeout(300);
     const resSansAccent = await page.locator(".pagefind-ui__result").count();
     await page.fill(".pagefind-ui__search-input", "Éclaireurs");
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(400);
     const resAvecAccent = await page.locator(".pagefind-ui__result").count();
     console.log(`  Pagefind FR: "eclaireurs"=${resSansAccent} résultat(s) | "Éclaireurs"=${resAvecAccent} résultat(s)`);
 
-    // Test mode sans JavaScript
+    // Desktop 1440px overflow check + paragraphe sidenote intact
+    const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const deskPage = await deskCtx.newPage();
+    await deskPage.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
+    const deskOverflow = await deskPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    const sidenoteInSameP = await deskPage.evaluate(() => {
+      const sn = document.querySelector(".sidenote-wrapper");
+      return sn?.closest("p")?.textContent?.includes("Point Zéro") ?? false;
+    });
+    console.log(`  Desktop 1440px: overflow=${deskOverflow} | sidenote dans le même <p>=${sidenoteInSameP}`);
+    await deskCtx.close();
+
+    // Mode sans JavaScript
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
     const noJsPage = await noJsCtx.newPage();
     await noJsPage.goto(`http://127.0.0.1:${port}/livre/chapitres/01-modele-economique/`, { waitUntil: "domcontentloaded" });
     const fallbackRows = await noJsPage.locator("#simulateur table tbody tr").count();
-    console.log(`  Mode sans JS (/livre/01-modele-economique/): ${fallbackRows} scénarios SSR affichés`);
+    console.log(`  Mode sans JS: ${fallbackRows} scénarios SSR affichés`);
     await noJsCtx.close();
 
     console.log(`  Erreurs console: ${errors.length} | Violations CSP: ${cspViolations.length}`);
-    if (errors.length) console.log("  Détails erreurs:", errors);
-    if (cspViolations.length) console.log("  Détails CSP:", cspViolations);
+    if (errors.length || cspViolations.length) {
+      console.error("  Détails:", { errors, cspViolations });
+      process.exitCode = 1;
+    }
   } finally {
     await browser.close();
     server.close();
   }
 }
 
-auditerHtml();
+auditerHtmlEtLiens();
 await auditerNavigateur();

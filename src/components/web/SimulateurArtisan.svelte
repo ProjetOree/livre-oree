@@ -81,6 +81,18 @@
     avecEcho = sc.parametres.avecEcho;
     avecEclaireur = sc.parametres.avecEclaireur;
   }
+  function estScenarioActif(id: string): boolean {
+    const sc = SCENARIOS_PRINT.find((s) => s.id === id);
+    if (!sc) return false;
+    return (
+      prixOeuvre === sc.parametres.prixOeuvre &&
+      ventesMois === sc.parametres.ventesMois &&
+      Math.abs(commissionPct - sc.parametres.tauxCommission * 100) < 0.01 &&
+      statut === sc.parametres.statut &&
+      avecEcho === sc.parametres.avecEcho &&
+      avecEclaireur === sc.parametres.avecEclaireur
+    );
+  }
 </script>
 
 <section class="widget-card" id="simulateur" aria-labelledby="sim-title">
@@ -96,9 +108,12 @@
   <div class="sim-controls no-print">
     <div class="sim-presets" role="group" aria-label="Scénarios de référence">
       {#each SCENARIOS_PRINT as sc}
+        {@const actif = estScenarioActif(sc.id)}
         <button
           type="button"
           class="preset-btn"
+          class:preset-btn--active={actif}
+          aria-pressed={actif}
           onclick={() => appliquerScenario(sc.id)}
         >
           {sc.label}
@@ -225,7 +240,9 @@
         <span class="kpi-label">Part intermédiaires / vente</span>
         <strong class="kpi-value">{formatEuro(resultat.unitaire.totalIntermediaires)}</strong>
         <span class="kpi-sub">
-          Écho {formatEuro(resultat.unitaire.partEcho)} · Écl. {formatEuro(resultat.unitaire.partEclaireur)}
+          <span class="nowrap">Écho&nbsp;{formatEuro(resultat.unitaire.partEcho)}</span>
+          ·
+          <span class="nowrap">Écl.&nbsp;{formatEuro(resultat.unitaire.partEclaireur)}</span>
         </span>
       </div>
 
@@ -306,7 +323,7 @@
   </details>
 
   <div class="fallback-table-wrap">
-    <p style="font-family:var(--font-mono); font-size:0.76rem; color:var(--fg-muted); margin-bottom:0.4rem;">
+    <p class="fallback-caption">
       Tableau de référence pré-calculé (accessible sans JavaScript et imprimé en PDF/EPUB)&nbsp;:
     </p>
     <table>
@@ -356,6 +373,18 @@
   .preset-btn:hover {
     border-color: var(--accent-action);
     background: var(--color-terracotta-light);
+  }
+
+  .preset-btn--active {
+    background: var(--color-canopy);
+    border-color: var(--color-canopy);
+    color: var(--color-linen);
+  }
+
+  :root[data-theme="sombre"] .preset-btn--active {
+    background: var(--color-linen);
+    border-color: var(--color-linen);
+    color: var(--color-canopy);
   }
 
   .sim-grid {
@@ -432,9 +461,15 @@
 
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    grid-template-columns: 1fr;
     gap: var(--space-3);
     margin-bottom: var(--space-4);
+  }
+
+  @media (min-width: 32rem) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .kpi {
@@ -442,6 +477,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     background: var(--bg-surface-alt);
+    hyphens: none;
   }
 
   .kpi--creator {
@@ -451,26 +487,38 @@
 
   .kpi-label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--fg-muted);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }
 
   .kpi-value {
     display: block;
     font-family: var(--font-display);
-    font-size: 1.38rem;
+    font-size: 1.44rem;
     font-weight: 600;
     color: var(--fg-heading);
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
 
   .kpi-sub {
     display: block;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     color: var(--fg-muted);
-    margin-top: 0.25rem;
+    margin-top: 0.3rem;
+    line-height: 1.45;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .fallback-caption {
+    font-size: 0.84rem;
+    color: var(--fg-muted);
+    margin-bottom: 0.45rem;
   }
 
   .stack-bar {
@@ -482,10 +530,10 @@
     margin-bottom: var(--space-2);
   }
 
-  .seg--creator { background: #9e472a; }
-  .seg--costs { background: #c88a56; }
-  .seg--interm { background: #6b2d3e; }
-  .seg--oree { background: #182b22; }
+  .seg--creator { background: var(--seg-creator); }
+  .seg--costs { background: var(--seg-costs); }
+  .seg--interm { background: var(--seg-interm); }
+  .seg--oree { background: var(--seg-oree); }
 
   .bar-legend {
     display: flex;
@@ -505,16 +553,17 @@
   }
 
   .dot {
-    width: 0.7rem;
-    height: 0.7rem;
+    width: 0.72rem;
+    height: 0.72rem;
     border-radius: 2px;
     display: inline-block;
+    flex-shrink: 0;
   }
 
-  .dot--creator { background: #9e472a; }
-  .dot--costs { background: #c88a56; }
-  .dot--interm { background: #6b2d3e; }
-  .dot--oree { background: #182b22; }
+  .dot--creator { background: var(--seg-creator); }
+  .dot--costs { background: var(--seg-costs); }
+  .dot--interm { background: var(--seg-interm); }
+  .dot--oree { background: var(--seg-oree); }
 
   .sim-alert {
     margin: var(--space-4) 0 0;

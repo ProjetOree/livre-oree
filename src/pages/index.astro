@@ -61,7 +61,7 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
     </div>
   </section>
 
-  <section class="section" aria-labelledby="toc-title">
+    <section class="section" aria-labelledby="toc-title">
     <div class="section-inner">
       <p class="eyebrow">Sommaire</p>
       <h2 id="toc-title" style="margin-top:0;">Parcourir les chapitres</h2>
@@ -105,7 +105,8 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
           <h3>Prose MDX + typographie française</h3>
           <p>
             Les chapitres vivent dans <code>src/content/livre/*.mdx</code> avec balises
-            déclaratives stables et typographie automatique via <code>remark-polytypo</code>
+            déclaratives stables et typographie automatique via{" "}
+            <code>remark-polytypo</code>{" "}
             (processeur <code>unified()</code> réactivé sous Astro&nbsp;7).
           </p>
         </div>
@@ -113,9 +114,9 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
           <div class="widget-kicker">Couche 3 · Rendu</div>
           <h3>Îlots paresseux &amp; double export</h3>
           <p>
-            0&nbsp;Ko de framework sur les chapitres narratifs ; îlots Svelte&nbsp;5 hydratés via
-            <code>client:visible</code> ; recherche Pagefind chargée à la demande ; export PDF
-            Playwright et script manuscrit pour Pandoc/Typst/EPUB3.
+            0&nbsp;Ko de framework sur les chapitres narratifs&#8239;; îlots Svelte&nbsp;5 hydratés
+            via{" "}<code>client:visible</code>&#8239;; recherche Pagefind chargée à la
+            demande&#8239;; export PDF Playwright et script manuscrit pour Pandoc/Typst/EPUB3.
           </p>
         </div>
       </div>

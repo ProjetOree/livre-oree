@@ -61,6 +61,13 @@
   --sidenote-width: 17rem;
   --gutter: clamp(1.1rem, 3.8vw, 3.25rem);
 
+  /* Segments de la barre de répartition (contraste clair & sombre) */
+  --seg-creator: #9e472a;
+  --seg-costs: #c88a56;
+  --seg-interm: #6b2d3e;
+  --seg-oree: #182b22;
+  --map-plate-bg: #f5efe6;
+
   /* Rayons & espacements */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -98,6 +105,11 @@
   --border-strong: #465a4f;
   --focus-ring: #e0a458;
   --color-terracotta-light: #2d241f;
+  --seg-creator: #d97b59;
+  --seg-costs: #d4a06e;
+  --seg-interm: #b8687d;
+  --seg-oree: #8ab08f;
+  --map-plate-bg: #efe7da;
 }
 
 :root[data-taille="petit"] {

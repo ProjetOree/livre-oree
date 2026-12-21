@@ -1,53 +1,84 @@
 /**
- * Micro-script vanille (~1,5 Ko) :
+ * Micro-script vanille (~1,8 Ko gz) :
  * - Persistance locale : thème clair/sombre, taille de texte, profil lecteur (P3).
  * - Chargement différé de Pagefind uniquement à l'ouverture de la recherche.
  * - Partage granulaire d'extrait (Text Fragment #:~:text=...).
  */
+import { BASE_PATH } from "../config/site";
 
 const TAILLES = ["petit", "normal", "grand"] as const;
+const TAILLE_LABELS: Record<(typeof TAILLES)[number], string> = {
+  petit: "Aa−",
+  normal: "Aa",
+  grand: "Aa+",
+};
 
 function initPreferences(): void {
   const root = document.documentElement;
 
-  const themeBtn = document.querySelector<HTMLButtonElement>("[data-reader-theme]");
-  const themeIcon = document.querySelector<HTMLElement>("[data-theme-icon]");
+  const themeBtns = document.querySelectorAll<HTMLButtonElement>("[data-reader-theme]");
+  const themeIcons = document.querySelectorAll<HTMLElement>("[data-theme-icon]");
   const syncThemeIcon = () => {
-    if (themeIcon) {
-      themeIcon.textContent = root.dataset.theme === "sombre" ? "☀" : "◐";
-    }
+    const isDark = root.dataset.theme === "sombre";
+    themeIcons.forEach((icon) => {
+      icon.textContent = isDark ? "☀" : "◐";
+    });
+    themeBtns.forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(isDark));
+    });
   };
   syncThemeIcon();
 
-  themeBtn?.addEventListener("click", () => {
-    const next = root.dataset.theme === "sombre" ? "clair" : "sombre";
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem("oree-theme", next);
-    } catch {
-      // ignore
-    }
-    syncThemeIcon();
+  themeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = root.dataset.theme === "sombre" ? "clair" : "sombre";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("oree-theme", next);
+      } catch {
+        // ignore
+      }
+      syncThemeIcon();
+    });
   });
 
-  const tailleBtn = document.querySelector<HTMLButtonElement>("[data-reader-taille]");
-  tailleBtn?.addEventListener("click", () => {
-    const current = root.dataset.taille as (typeof TAILLES)[number];
-    const idx = Math.max(0, TAILLES.indexOf(current));
-    const next = TAILLES[(idx + 1) % TAILLES.length];
-    root.dataset.taille = next;
-    try {
-      localStorage.setItem("oree-taille", next);
-    } catch {
-      // ignore
-    }
+  const tailleBtns = document.querySelectorAll<HTMLButtonElement>("[data-reader-taille]");
+  const tailleLabels = document.querySelectorAll<HTMLElement>("[data-taille-label]");
+  const syncTaille = () => {
+    const cur = (root.dataset.taille as (typeof TAILLES)[number]) || "normal";
+    const label = TAILLE_LABELS[cur] ?? "Aa";
+    tailleLabels.forEach((el) => {
+      el.textContent = label;
+    });
+  };
+  syncTaille();
+
+  tailleBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const current = root.dataset.taille as (typeof TAILLES)[number];
+      const idx = Math.max(0, TAILLES.indexOf(current));
+      const next = TAILLES[(idx + 1) % TAILLES.length];
+      root.dataset.taille = next;
+      try {
+        localStorage.setItem("oree-taille", next);
+      } catch {
+        // ignore
+      }
+      syncTaille();
+    });
   });
 
   const profilSelect = document.querySelector<HTMLSelectElement>("[data-reader-profil]");
   if (profilSelect) {
-    profilSelect.value = root.dataset.profil || "integral";
+    const syncProfil = () => {
+      const val = root.dataset.profil || "integral";
+      profilSelect.value = val;
+      profilSelect.dataset.active = val !== "integral" ? "true" : "false";
+    };
+    syncProfil();
     profilSelect.addEventListener("change", () => {
       root.dataset.profil = profilSelect.value;
+      profilSelect.dataset.active = profilSelect.value !== "integral" ? "true" : "false";
       try {
         localStorage.setItem("oree-profil", profilSelect.value);
       } catch {
@@ -58,27 +89,37 @@ function initPreferences(): void {
 }
 
 function initPagefind(): void {
-  const openBtn = document.querySelector<HTMLButtonElement>("[data-open-search]");
+  const openBtns = document.querySelectorAll<HTMLButtonElement>("[data-open-search]");
   const closeBtn = document.querySelector<HTMLButtonElement>("[data-close-search]");
   const dialog = document.querySelector<HTMLDialogElement>("#search-dialog");
   const container = document.querySelector<HTMLElement>("#pagefind-container");
 
-  if (!openBtn || !dialog || !container) return;
+  if (openBtns.length === 0 || !dialog || !container) return;
 
   let loaded = false;
 
+  const focusSearchInput = () => {
+    window.setTimeout(() => {
+      container.querySelector<HTMLInputElement>(".pagefind-ui__search-input")?.focus();
+    }, 60);
+  };
+
   const chargerPagefind = async () => {
-    if (loaded) return;
+    if (loaded) {
+      focusSearchInput();
+      return;
+    }
     loaded = true;
+    const bundlePath = `${BASE_PATH}/pagefind/`;
     try {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "/livre/pagefind/pagefind-ui.css";
+      link.href = `${bundlePath}pagefind-ui.css`;
       document.head.appendChild(link);
 
       await new Promise<void>((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = "/livre/pagefind/pagefind-ui.js";
+        script.src = `${bundlePath}pagefind-ui.js`;
         script.onload = () => resolve();
         script.onerror = () => reject(new Error("Pagefind indisponible en mode dev"));
         document.head.appendChild(script);
@@ -90,7 +131,7 @@ function initPagefind(): void {
         // @ts-expect-error PagefindUI global
         new window.PagefindUI({
           element: "#pagefind-container",
-          bundlePath: "/livre/pagefind/",
+          bundlePath,
           showSubResults: true,
           translations: {
             placeholder: "Rechercher : Éclaireurs, SCIC, TVA, Flux 1…",
@@ -100,22 +141,50 @@ function initPagefind(): void {
             load_more: "Voir plus de résultats",
           },
         });
+        focusSearchInput();
       }
     } catch {
+      loaded = false;
       container.innerHTML =
         "<p style='font-size:0.9rem;color:var(--fg-muted)'>La recherche Pagefind est générée après <code>npm run build</code> (testable via <code>npm run preview</code>).</p>";
     }
   };
 
-  openBtn.addEventListener("click", () => {
-    dialog.showModal();
-    void chargerPagefind();
+  openBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      dialog.showModal();
+      void chargerPagefind();
+    });
   });
 
   closeBtn?.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
+}
+
+async function copierTexte(texte: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(texte);
+      return true;
+    }
+  } catch {
+    // repli execCommand ci-dessous
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = texte;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 function initTextFragmentShare(): void {
@@ -146,7 +215,7 @@ function initTextFragmentShare(): void {
 
   document.addEventListener("selectionchange", () => {
     const sel = window.getSelection();
-    const texte = sel?.toString().trim() ?? "";
+    const texte = sel?.toString().replace(/\s*#\s*$/, "").trim() ?? "";
     if (!texte || texte.length < 18 || texte.length > 260) {
       fermerBarre();
       return;
@@ -166,12 +235,12 @@ function initTextFragmentShare(): void {
       copyLink.type = "button";
       copyLink.textContent = "Copier le lien surligné";
       copyLink.addEventListener("click", async () => {
-        const current = window.getSelection()?.toString().trim() ?? "";
+        const current = window.getSelection()?.toString().replace(/\s*#\s*$/, "").trim() ?? "";
         if (!current) return;
         const fragment = encodeURIComponent(current.slice(0, 120));
         const url = `${window.location.origin}${window.location.pathname}#:~:text=${fragment}`;
-        await navigator.clipboard?.writeText(url);
-        copyLink.textContent = "Lien copié !";
+        const ok = await copierTexte(url);
+        copyLink.textContent = ok ? "Lien copié !" : "Copie impossible";
         window.setTimeout(fermerBarre, 1200);
       });
 
@@ -179,11 +248,11 @@ function initTextFragmentShare(): void {
       copyQuote.type = "button";
       copyQuote.textContent = "Citer en Markdown";
       copyQuote.addEventListener("click", async () => {
-        const current = window.getSelection()?.toString().trim() ?? "";
+        const current = window.getSelection()?.toString().replace(/\s*#\s*$/, "").trim() ?? "";
         if (!current) return;
         const md = `> ${current}\n\n— *Livre fondateur d’Orée*, ${window.location.href}`;
-        await navigator.clipboard?.writeText(md);
-        copyQuote.textContent = "Citation copiée !";
+        const ok = await copierTexte(md);
+        copyQuote.textContent = ok ? "Citation copiée !" : "Copie impossible";
         window.setTimeout(fermerBarre, 1200);
       });
 

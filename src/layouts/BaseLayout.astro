@@ -2,7 +2,7 @@
 import "../styles/book.css";
 import "../styles/print.css";
 import BarreLecture from "../components/web/BarreLecture.astro";
-import { withBase } from "../config/site";
+import { SITE_CONFIG, withBase } from "../config/site";
 
 interface Props {
   title: string;
@@ -21,6 +21,8 @@ const {
   compactHeader = false,
   showProgress = false,
 } = Astro.props;
+
+const canonicalUrl = `${SITE_CONFIG.originUrl}${Astro.url.pathname}`;
 ---
 
 <!doctype html>
@@ -30,7 +32,22 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:type" content="article" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:site_name" content={SITE_CONFIG.title} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <title>{title}</title>
     <script>
@@ -74,12 +91,13 @@ const {
           <strong style="color:var(--fg-heading); font-family:var(--font-display);">
             Livre fondateur d’Orée
           </strong>
-          <p style="margin:0.35rem 0 0; max-width:44ch;">
+          <p style="margin:0.35rem 0 0; max-width:46ch;">
             Prototype d’architecture autonome — Astro&nbsp;7 natif, MDX, îlots
             Svelte&nbsp;5, modèles TypeScript purs, Pagefind et export PDF/Typst.
           </p>
         </div>
         <div class="footer-links" aria-label="Liens utiles">
+          <a href={SITE_CONFIG.originUrl}>← Construire Orée</a>
           <a href={withBase("/")}>Sommaire</a>
           <a href={withBase("/glossaire")}>Glossaire</a>
           <a href={withBase("/editions")}>Éditions &amp; DOI</a>

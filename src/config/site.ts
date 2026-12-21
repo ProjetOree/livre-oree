@@ -7,7 +7,7 @@ export const BASE_PATH = "/livre";
 export const SITE_CONFIG = {
   title: "Livre fondateur d’Orée",
   version: "v0.21",
-  versionSemver: "0.21.0-poc.1",
+  versionSemver: "0.21.0-poc.2",
   basePath: BASE_PATH,
   originUrl: "https://construire-oree.litique.net",
   siteUrl: "https://construire-oree.litique.net/livre",

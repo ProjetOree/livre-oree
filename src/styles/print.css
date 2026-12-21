@@ -27,6 +27,11 @@
     line-height: 1.52;
   }
 
+  .prose {
+    max-width: none !important;
+    hyphens: auto !important;
+  }
+
   .topbar,
   .reading-progress,
   .chapter-toc,
@@ -105,6 +110,14 @@
   }
 
   /* Notes marginales transformées en incises claires à l'impression */
+  .sidenote-mark {
+    display: inline !important;
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    font-weight: 700;
+    color: #9e472a !important;
+  }
+
   .sidenote-desktop {
     display: block !important;
     float: none !important;
@@ -114,9 +127,10 @@
     border-left: 2pt solid #c88a56 !important;
     font-size: 8.5pt !important;
     background: #faf7f2 !important;
+    hyphens: none !important;
   }
 
-  .sidenote-mobile {
+  .sidenote-btn {
     display: none !important;
   }
 
