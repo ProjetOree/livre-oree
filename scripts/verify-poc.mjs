@@ -194,8 +194,11 @@ async function auditerNavigateur() {
     const afterEsc = await page.locator(".terme-popover:popover-open").count();
     console.log(`  Popover glossaire: ouvert=${openCount} | après Échap=${afterEsc}`);
 
-    // Pagefind FR (avec et sans accent)
-    await page.locator("[data-open-search]").first().click();
+    // Pagefind FR (avec et sans accent) + raccourci clavier `/`
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("/");
+    await page.waitForSelector("#search-dialog[open]", { timeout: 3000 });
     await page.waitForSelector(".pagefind-ui__search-input", { timeout: 5000 });
     await page.fill(".pagefind-ui__search-input", "eclaireurs");
     await page.waitForSelector(".pagefind-ui__result", { timeout: 5000 });
@@ -204,7 +207,7 @@ async function auditerNavigateur() {
     await page.fill(".pagefind-ui__search-input", "Éclaireurs");
     await page.waitForTimeout(400);
     const resAvecAccent = await page.locator(".pagefind-ui__result").count();
-    console.log(`  Pagefind FR: "eclaireurs"=${resSansAccent} résultat(s) | "Éclaireurs"=${resAvecAccent} résultat(s)`);
+    console.log(`  Pagefind FR (via /): "eclaireurs"=${resSansAccent} résultat(s) | "Éclaireurs"=${resAvecAccent} résultat(s)`);
 
     // Desktop 1440px overflow check + paragraphe sidenote intact + test E2E surlignage/annotation
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -218,14 +221,11 @@ async function auditerNavigateur() {
     });
     console.log(`  Desktop 1440px: overflow=${deskOverflow} | sidenote dans le même <p>=${sidenoteInSameP}`);
 
-    // Sélection réelle d'une phrase + annotation + rechargement
+    // Sélection réelle d'un paragraphe contenant une Sidenote : le numéro d'appel ne doit pas polluer la citation
     await deskPage.evaluate(() => {
-      const p = document.querySelector("[data-chapter-article] p:not(.eyebrow):not(.lead)");
-      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-      const t = walker.nextNode();
+      const p = document.querySelector(".sidenote-wrapper")?.closest("p");
       const range = document.createRange();
-      range.setStart(t, 0);
-      range.setEnd(t, Math.min(36, t.nodeValue.length));
+      range.selectNodeContents(p);
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
@@ -234,20 +234,38 @@ async function auditerNavigateur() {
     await deskPage.waitForSelector(".share-bar", { timeout: 3000 });
     await deskPage.locator(".share-bar button", { hasText: "+ Annoter" }).click();
     await deskPage.waitForSelector(".ann-dialog[open]", { timeout: 3000 });
+    const citationExtrait = (await deskPage.locator("[data-ann-quote]").textContent()) || "";
+    const sidenoteClean =
+      !citationExtrait.includes("1Note 1") &&
+      citationExtrait.includes("Point Zéro") &&
+      !citationExtrait.includes("Point ZéroPoint Zéro");
     await deskPage.fill("[data-ann-note]", "Note de test E2E sur ce passage clé.");
     await deskPage.click("[data-ann-save]");
     await deskPage.waitForSelector("mark.oree-hl", { timeout: 3000 });
 
-    // Rechargement : le surlignage doit persister et se ré-ancrer
+    // Rechargement : le surlignage doit persister et se ré-ancrer + info de portée du tiroir
     await deskPage.reload({ waitUntil: "networkidle" });
     const persistedMarks = await deskPage.locator("mark.oree-hl").count();
     const fabBadge = await deskPage.locator("[data-fab-count]").textContent();
+    await deskPage.locator(".notes-fab").click();
+    await deskPage.waitForSelector(".nb-dialog[open]", { timeout: 3000 });
+    const scopeText = (await deskPage.locator("[data-nb-scope-info]").textContent()) || "";
+    const hasScopeInfo = scopeText.includes("sur ce chapitre") && scopeText.includes("au total");
+    await deskPage.keyboard.press("Escape");
 
-    // Page /livre/mes-notes/
+    // Page /livre/mes-notes/ + test du filtre mot-clé
     await deskPage.goto(`http://127.0.0.1:${port}/livre/mes-notes/`, { waitUntil: "networkidle" });
     const notesItems = await deskPage.locator(".nb-item").count();
-    console.log(`  Annotations E2E: marks persistés=${persistedMarks} | badge=${fabBadge?.trim()} | /mes-notes=${notesItems}`);
-    if (persistedMarks < 1 || notesItems < 1) process.exitCode = 1;
+    await deskPage.fill("[data-nb-filter-query]", "passage clé");
+    const notesFiltered = await deskPage.locator(".nb-item").count();
+    await deskPage.fill("[data-nb-filter-query]", "zzzz-aucun-resultat");
+    const notesEmpty = await deskPage.locator(".nb-item").count();
+    console.log(
+      `  Annotations E2E: marks=${persistedMarks} | badge=${fabBadge?.trim()} | sidenotePropre=${sidenoteClean} | portéeTiroir=${hasScopeInfo} | /mes-notes=${notesItems} (filtré=${notesFiltered}/${notesEmpty})`,
+    );
+    if (persistedMarks < 1 || notesItems < 1 || !sidenoteClean || !hasScopeInfo || notesFiltered !== 1 || notesEmpty !== 0) {
+      process.exitCode = 1;
+    }
     await deskCtx.close();
 
     // Tablette iPad 768x1024

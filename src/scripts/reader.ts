@@ -44,11 +44,21 @@ function initPreferences(): void {
 
   const tailleBtns = document.querySelectorAll<HTMLButtonElement>("[data-reader-taille]");
   const tailleLabels = document.querySelectorAll<HTMLElement>("[data-taille-label]");
+  const TAILLE_DESCS: Record<(typeof TAILLES)[number], string> = {
+    petit: "petite",
+    normal: "normale",
+    grand: "grande",
+  };
   const syncTaille = () => {
     const cur = (root.dataset.taille as (typeof TAILLES)[number]) || "normal";
     const label = TAILLE_LABELS[cur] ?? "Aa";
+    const desc = TAILLE_DESCS[cur] ?? "normale";
     tailleLabels.forEach((el) => {
       el.textContent = label;
+    });
+    tailleBtns.forEach((btn) => {
+      btn.title = `Taille du texte : ${desc} (cliquer pour changer)`;
+      btn.setAttribute("aria-label", `Taille du texte : ${desc}. Changer la taille.`);
     });
   };
   syncTaille();
@@ -69,12 +79,13 @@ function initPreferences(): void {
   });
 
   const profilSelect = document.querySelector<HTMLSelectElement>("[data-reader-profil]");
+  const syncProfil = () => {
+    if (!profilSelect) return;
+    const val = root.dataset.profil || "integral";
+    profilSelect.value = val;
+    profilSelect.dataset.active = val !== "integral" ? "true" : "false";
+  };
   if (profilSelect) {
-    const syncProfil = () => {
-      const val = root.dataset.profil || "integral";
-      profilSelect.value = val;
-      profilSelect.dataset.active = val !== "integral" ? "true" : "false";
-    };
     syncProfil();
     profilSelect.addEventListener("change", () => {
       root.dataset.profil = profilSelect.value;
@@ -86,6 +97,34 @@ function initPreferences(): void {
       }
     });
   }
+
+  // Synchronisation inter-onglets des préférences et du compteur de notes
+  window.addEventListener("storage", (e) => {
+    if (e.key === "oree-theme" || e.key === null) {
+      root.dataset.theme = e.newValue === "sombre" ? "sombre" : "clair";
+      syncThemeIcon();
+    }
+    if (e.key === "oree-taille" || e.key === null) {
+      const next = e.newValue;
+      root.dataset.taille =
+        next === "petit" || next === "normal" || next === "grand" ? next : "normal";
+      syncTaille();
+    }
+    if (e.key === "oree-profil" || e.key === null) {
+      const next = e.newValue;
+      root.dataset.profil =
+        next === "artisan" ||
+        next === "communaute" ||
+        next === "scic" ||
+        next === "technique"
+          ? next
+          : "integral";
+      syncProfil();
+    }
+    if (e.key === "oree-annotations-v1" || e.key === null) {
+      syncNotesBadgeInitial();
+    }
+  });
 }
 
 function initPagefind(): void {
@@ -161,6 +200,27 @@ function initPagefind(): void {
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
+
+  // Raccourci clavier universel `/` ou `Ctrl/Cmd + K` pour ouvrir la recherche
+  document.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement | null;
+    const estSaisie = Boolean(
+      target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable),
+    );
+    if (estSaisie) return;
+    const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+    const isSlash = e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey;
+    if (isCmdK || isSlash) {
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      dialog.showModal();
+      void chargerPagefind();
+    }
+  });
 }
 
 function initHeadingAnchors(): void {
@@ -181,13 +241,15 @@ function initHeadingAnchors(): void {
 function syncNotesBadgeInitial(): void {
   try {
     const raw = localStorage.getItem("oree-annotations-v1");
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    const count = Array.isArray(parsed)
-      ? parsed.length
-      : Array.isArray(parsed?.annotations)
-        ? parsed.annotations.length
-        : 0;
+    let count = 0;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      count = Array.isArray(parsed)
+        ? parsed.length
+        : Array.isArray(parsed?.annotations)
+          ? parsed.annotations.length
+          : 0;
+    }
     document.querySelectorAll<HTMLElement>("[data-notes-count]").forEach((el) => {
       el.textContent = String(count);
       el.hidden = count === 0;

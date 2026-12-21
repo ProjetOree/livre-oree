@@ -109,6 +109,11 @@ export function trierAnnotations(annotations: readonly Annotation[]): Annotation
   return [...annotations].sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
 }
 
+function encodeFragmentPart(str: string): string {
+  // La spec W3C Text Fragment exige l'encodage de `-` et `,` pour éviter toute confusion avec les délimiteurs.
+  return encodeURIComponent(str).replace(/-/g, "%2D");
+}
+
 /**
  * Construit un lien W3C Text Fragment (`#:~:text=...`) ouvrant le passage surligné
  * dans Chrome, Edge, Safari et Firefox récents.
@@ -125,13 +130,13 @@ export function genererLienTextFragment(
 
   let fragment: string;
   if (propre.length <= 120) {
-    const start = encodeURIComponent(propre);
+    const start = encodeFragmentPart(propre);
     const prefix = contexteAvant.trim().split(/\s+/).slice(-3).join(" ");
     const suffix = contexteApres.trim().split(/\s+/).slice(0, 3).join(" ");
     if (prefix && suffix) {
-      fragment = `${encodeURIComponent(prefix)}-,${start},-${encodeURIComponent(suffix)}`;
+      fragment = `${encodeFragmentPart(prefix)}-,${start},-${encodeFragmentPart(suffix)}`;
     } else if (prefix) {
-      fragment = `${encodeURIComponent(prefix)}-,${start}`;
+      fragment = `${encodeFragmentPart(prefix)}-,${start}`;
     } else {
       fragment = start;
     }
@@ -139,7 +144,7 @@ export function genererLienTextFragment(
     const mots = propre.split(/\s+/);
     const debut = mots.slice(0, 6).join(" ");
     const fin = mots.slice(-6).join(" ");
-    fragment = `${encodeURIComponent(debut)},${encodeURIComponent(fin)}`;
+    fragment = `${encodeFragmentPart(debut)},${encodeFragmentPart(fin)}`;
   }
 
   return `${base}#:~:text=${fragment}`;

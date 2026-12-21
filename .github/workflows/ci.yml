@@ -19,7 +19,7 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Tests unitaires du modèle économique (Vitest)
+      - name: Tests unitaires des modèles Domaine (Vitest)
         run: npm test
 
       - name: Build Astro + index Pagefind + garde-fou confidentialité

@@ -1,11 +1,11 @@
 {
   "name": "livre-oree",
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": false,
   "description": "Livre fondateur interactif d'Orée — architecture Astro 7 natif, MDX, îlots Svelte 5, modèles TS purs, Pagefind et double pipeline d'export statique.",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "astro dev",

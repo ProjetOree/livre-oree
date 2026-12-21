@@ -17,6 +17,12 @@
 /livre/imprimer/*
   X-Robots-Tag: noindex, nofollow
 
+/livre/mes-notes
+  X-Robots-Tag: noindex, nofollow
+
+/livre/mes-notes/*
+  X-Robots-Tag: noindex, nofollow
+
 /livre/_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

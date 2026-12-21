@@ -96,11 +96,11 @@ function telechargerFichier(nom: string, contenu: string, mime: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function metaPlateforme() {
+function metaMoteur() {
   const ds = document.body.dataset;
   return {
     edition: ds.edition || "v0.21",
-    moteur: ds.moteur || "0.3.0",
+    moteur: ds.moteur || "",
     repoUrl: ds.repoUrl || "https://github.com/ProjetOree/livre-oree",
     feedbackEmail: ds.feedbackEmail || "bonjour@oree.example",
   };
@@ -110,14 +110,29 @@ function metaPlateforme() {
 /*  Ré-ancrage DOM sûr (<mark class="oree-hl">) même à travers strong/em/a    */
 /* -------------------------------------------------------------------------- */
 
+const POPOVER_NATIF =
+  typeof CSS !== "undefined" &&
+  typeof CSS.supports === "function" &&
+  CSS.supports("selector(:popover-open)");
+
+const SELECTEUR_TERME_CACHE = POPOVER_NATIF ? ".terme-fallback" : ".terme-btn";
+
+const SELECTEUR_CLONE_IGNORE =
+  `.sidenote-desktop, .sidenote-mark, .sidenote-btn, .renvoi-info, .terme-popover, .heading-anchor, .oree-hl-indicator, ${SELECTEUR_TERME_CACHE}`;
+
+const SELECTEUR_IGNORE =
+  `.terme-popover, .sidenote-desktop, .sidenote-mark, .sidenote-btn, .renvoi-info, .no-print, .chapter-nav, .feedback-box, script, style, textarea, input, button:not(.terme-btn), .heading-anchor, mark.oree-hl, ${SELECTEUR_TERME_CACHE}`;
+
 function estNoeudIgnorable(node: Node): boolean {
   const el = node.parentElement;
   if (!el) return true;
-  return Boolean(
-    el.closest(
-      ".terme-popover, .sidenote-desktop, .no-print, .chapter-nav, .feedback-box, script, style, textarea, input, button, .heading-anchor, mark.oree-hl",
-    ),
-  );
+  return Boolean(el.closest(SELECTEUR_IGNORE));
+}
+
+function extraireCitationPropre(range: Range): string {
+  const clone = range.cloneContents();
+  clone.querySelectorAll(SELECTEUR_CLONE_IGNORE).forEach((el) => el.remove());
+  return normaliserCitation(clone.textContent ?? "");
 }
 
 function collecterTexte(root: HTMLElement): { full: string; segments: { node: Text; start: number; end: number }[] } {
@@ -218,6 +233,10 @@ function appliquerSurlignages(
         ? `Annotation (${labelCouleur(ann.couleur)}) : ${ann.note}`
         : `Surlignage ${labelCouleur(ann.couleur)} — cliquer pour annoter`;
       mark.addEventListener("click", (e) => {
+        // Ne pas ouvrir la fenêtre d'édition si le lecteur vient de glisser pour sélectionner du texte.
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) return;
+        e.preventDefault();
         e.stopPropagation();
         onClickAnnotation(ann);
       });
@@ -244,7 +263,7 @@ function appliquerSurlignages(
 function creerDialogueAnnotation(
   onSave: (data: { id?: string; couleur: CouleurSurlignage; note: string }) => void,
   onDelete: (id: string) => void,
-  onCopyLink: (ann?: Annotation) => void,
+  onCopyLink: (ann?: Annotation) => Promise<boolean>,
 ) {
   const dialog = document.createElement("dialog");
   dialog.className = "ann-dialog";
@@ -282,24 +301,40 @@ function creerDialogueAnnotation(
   let currentColor: CouleurSurlignage = "ambre";
   let editingAnn: Annotation | null = null;
 
-  const renderColors = () => {
+  const renderColors = (focusSelected = false) => {
     colorsWrap.innerHTML = "";
-    for (const c of COULEURS_SURLIGNAGE) {
+    COULEURS_SURLIGNAGE.forEach((c, idx) => {
+      const actif = c.id === currentColor;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ann-color-choice";
       btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", String(c.id === currentColor));
+      btn.setAttribute("aria-checked", String(actif));
+      btn.tabIndex = actif ? 0 : -1;
       const dot = document.createElement("span");
       dot.className = "ann-color-dot";
       dot.style.background = c.hex;
       btn.append(dot, c.label);
       btn.addEventListener("click", () => {
         currentColor = c.id;
-        renderColors();
+        renderColors(true);
+      });
+      btn.addEventListener("keydown", (e) => {
+        const delta =
+          e.key === "ArrowRight" || e.key === "ArrowDown"
+            ? 1
+            : e.key === "ArrowLeft" || e.key === "ArrowUp"
+              ? -1
+              : 0;
+        if (!delta) return;
+        e.preventDefault();
+        const nextIdx = (idx + delta + COULEURS_SURLIGNAGE.length) % COULEURS_SURLIGNAGE.length;
+        currentColor = COULEURS_SURLIGNAGE[nextIdx].id;
+        renderColors(true);
       });
       colorsWrap.appendChild(btn);
-    }
+      if (focusSelected && actif) btn.focus();
+    });
   };
 
   closeBtn.addEventListener("click", () => dialog.close());
@@ -317,10 +352,10 @@ function creerDialogueAnnotation(
     dialog.close();
   });
 
-  linkBtn.addEventListener("click", () => {
+  linkBtn.addEventListener("click", async () => {
     if (editingAnn) {
-      onCopyLink(editingAnn);
-      linkBtn.textContent = "Lien copié !";
+      const ok = await onCopyLink(editingAnn);
+      linkBtn.textContent = ok ? "Lien copié !" : "Copie impossible";
       window.setTimeout(() => (linkBtn.textContent = "Copier le lien"), 1200);
     }
   });
@@ -363,7 +398,7 @@ function rendreListeNotes(
   handlers: {
     onEdit: (ann: Annotation) => void;
     onDelete: (id: string) => void;
-    onCopyLink: (ann: Annotation) => Promise<void>;
+    onCopyLink: (ann: Annotation) => Promise<boolean>;
     emptyMessage: string;
   },
 ): void {
@@ -427,8 +462,8 @@ function rendreListeNotes(
     copy.className = "btn btn-secondary btn-small";
     copy.textContent = "Copier le lien";
     copy.addEventListener("click", async () => {
-      await handlers.onCopyLink(ann);
-      copy.textContent = "Lien copié !";
+      const ok = await handlers.onCopyLink(ann);
+      copy.textContent = ok ? "Lien copié !" : "Copie impossible";
       window.setTimeout(() => (copy.textContent = "Copier le lien"), 1200);
     });
 
@@ -461,13 +496,13 @@ function lierActionsExport(
 
   root.querySelector("[data-nb-copy-md]")?.addEventListener("click", async () => {
     const notes = getNotes();
-    const meta = metaPlateforme();
+    const meta = metaMoteur();
     const ok = await copierTexte(exporterMarkdown(notes, meta));
     say(ok ? "Notes copiées en Markdown." : "Copie impossible dans ce navigateur.");
   });
 
   root.querySelector("[data-nb-dl-md]")?.addEventListener("click", () => {
-    const meta = metaPlateforme();
+    const meta = metaMoteur();
     telechargerFichier(
       `oree-notes-${meta.edition}.md`,
       exporterMarkdown(getNotes(), meta),
@@ -477,7 +512,7 @@ function lierActionsExport(
   });
 
   root.querySelector("[data-nb-dl-json]")?.addEventListener("click", () => {
-    const meta = metaPlateforme();
+    const meta = metaMoteur();
     telechargerFichier(
       `oree-notes-${meta.edition}.json`,
       exporterJson(getNotes(), meta),
@@ -511,7 +546,7 @@ function lierActionsExport(
   });
 
   root.querySelector("[data-nb-email]")?.addEventListener("click", () => {
-    const meta = metaPlateforme();
+    const meta = metaMoteur();
     const notes = getNotes();
     if (notes.length === 0) {
       say("Ajoutez au moins un surlignage avant de partager.");
@@ -526,7 +561,7 @@ function lierActionsExport(
   });
 
   root.querySelector("[data-nb-github]")?.addEventListener("click", () => {
-    const meta = metaPlateforme();
+    const meta = metaMoteur();
     const notes = getNotes();
     if (notes.length === 0) {
       say("Ajoutez au moins un surlignage avant de partager.");
@@ -551,7 +586,7 @@ function initChapitre(): void {
 
   const slug = article.dataset.chapterSlug || window.location.pathname;
   const titreChapitre = article.dataset.chapterTitle || document.title;
-  const edition = article.dataset.chapterEdition || metaPlateforme().edition;
+  const edition = article.dataset.chapterEdition || metaMoteur().edition;
   const urlChapitre = `${window.location.origin}${window.location.pathname}`;
 
   let pendingSelection: { citation: string; avant: string; apres: string } | null = null;
@@ -594,6 +629,7 @@ function initChapitre(): void {
           note,
         });
         ecrireAnnotations(trierAnnotations([nouvelle, ...toutes]));
+        pendingSelection = null;
         window.getSelection()?.removeAllRanges();
         fermerBarre();
       }
@@ -603,9 +639,7 @@ function initChapitre(): void {
       ecrireAnnotations(lireAnnotations().filter((a) => a.id !== id));
       rafraichir();
     },
-    (ann) => {
-      void copierLienPassage(ann);
-    },
+    (ann) => copierLienPassage(ann),
   );
 
   // Carnet drawer accessible depuis la pastille flottante
@@ -628,6 +662,7 @@ function initChapitre(): void {
       Stockés uniquement dans ce navigateur (<code>localStorage</code>). Zéro compte, zéro serveur,
       zéro traceur. Sauvegardez en JSON ou partagez directement ci-dessous.
     </p>
+    <p class="notes-summary" data-nb-scope-info style="margin:0 0 0.75rem;"></p>
     <div class="nb-toolbar">
       <button type="button" class="btn btn-small" data-nb-copy-md>Copier Markdown</button>
       <button type="button" class="btn btn-secondary btn-small" data-nb-dl-md>Export .md</button>
@@ -644,6 +679,7 @@ function initChapitre(): void {
   document.body.appendChild(nbDialog);
 
   const nbList = nbDialog.querySelector<HTMLElement>("[data-nb-list]")!;
+  const scopeInfo = nbDialog.querySelector<HTMLElement>("[data-nb-scope-info]")!;
   nbDialog.querySelector("[data-nb-close]")?.addEventListener("click", () => nbDialog.close());
   nbDialog.addEventListener("click", (e) => {
     if (e.target === nbDialog) nbDialog.close();
@@ -653,6 +689,10 @@ function initChapitre(): void {
     const toutes = lireAnnotations();
     const duChapitre = filtrerAnnotationsParChapitre(toutes, slug);
     synchroniserCompteurs(toutes.length);
+    scopeInfo.textContent =
+      toutes.length === 0
+        ? "Aucune note enregistrée dans le livre pour l’instant."
+        : `${duChapitre.length} note${duChapitre.length > 1 ? "s" : ""} sur ce chapitre · ${toutes.length} au total dans le livre (les exports incluent tout le livre).`;
     appliquerSurlignages(article, duChapitre, (ann) => dlg.ouvrirPourEdition(ann));
     rendreListeNotes(nbList, duChapitre, {
       emptyMessage:
@@ -665,9 +705,7 @@ function initChapitre(): void {
         ecrireAnnotations(lireAnnotations().filter((a) => a.id !== id));
         rafraichir();
       },
-      onCopyLink: async (ann) => {
-        await copierLienPassage(ann);
-      },
+      onCopyLink: (ann) => copierLienPassage(ann),
     });
   };
 
@@ -686,19 +724,18 @@ function initChapitre(): void {
   let selTimer: number | undefined;
   const lireSelection = () => {
     const sel = window.getSelection();
-    const raw = sel?.toString() ?? "";
-    const citation = normaliserCitation(raw);
-    if (!citation || citation.length < 10 || citation.length > 500) {
+    if (!sel || sel.rangeCount === 0 || !sel.anchorNode || !article.contains(sel.anchorNode)) {
       fermerBarre();
       return;
     }
-    if (!sel || sel.rangeCount === 0 || !sel.anchorNode || !article.contains(sel.anchorNode)) {
+    const citation = extraireCitationPropre(sel.getRangeAt(0));
+    if (!citation || citation.length < 10 || citation.length > 500) {
       fermerBarre();
       return;
     }
     if (
       sel.anchorNode.parentElement?.closest(
-        "input, textarea, select, button, .terme-popover, .no-print",
+        "input, textarea, select, button:not(.terme-btn), .terme-popover, .no-print",
       )
     ) {
       fermerBarre();
@@ -739,6 +776,7 @@ function initChapitre(): void {
             couleur: c.id,
           });
           ecrireAnnotations(trierAnnotations([nouvelle, ...lireAnnotations()]));
+          pendingSelection = null;
           window.getSelection()?.removeAllRanges();
           fermerBarre();
           rafraichir();
@@ -794,6 +832,10 @@ function initChapitre(): void {
     selTimer = window.setTimeout(lireSelection, 140);
   });
 
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY || e.key === null) rafraichir();
+  });
+
   rafraichir();
 }
 
@@ -824,8 +866,8 @@ function initPageMesNotes(): void {
       rafraichir();
     },
     (ann) => {
-      if (!ann) return;
-      void copierTexte(
+      if (!ann) return Promise.resolve(false);
+      return copierTexte(
         genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres),
       );
     },
@@ -866,11 +908,10 @@ function initPageMesNotes(): void {
         ecrireAnnotations(lireAnnotations().filter((a) => a.id !== id));
         rafraichir();
       },
-      onCopyLink: async (ann) => {
-        await copierTexte(
+      onCopyLink: (ann) =>
+        copierTexte(
           genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres),
-        );
-      },
+        ),
     });
   };
 
@@ -889,6 +930,10 @@ function initPageMesNotes(): void {
 
   filterColor?.addEventListener("change", rafraichir);
   filterQuery?.addEventListener("input", rafraichir);
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY || e.key === null) rafraichir();
+  });
 
   rafraichir();
 }

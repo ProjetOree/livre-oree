@@ -1,7 +1,7 @@
 /**
  * Script d'export PDF unique multi-documents (Étage 1 — Agile).
  *
- * Lance un serveur statique local temporaire sur dist/, ouvre /imprimer dans
+ * Lance un serveur statique local temporaire sur dist/, ouvre /livre/imprimer/ dans
  * Playwright Chromium, attend le chargement complet des polices et génère
  * exports/oree-livre-v021.pdf avec signets navigables (outline: true, tagged: true).
  */
@@ -85,6 +85,10 @@ async function main() {
   if (!existsSync(DIST_DIR)) {
     throw new Error("dist/ introuvable. Lancez d'abord `npm run build`.");
   }
+  const imprimerHtml = join(DIST_DIR, "livre", "imprimer", "index.html");
+  if (!existsSync(imprimerHtml)) {
+    throw new Error("dist/livre/imprimer/index.html introuvable. Vérifiez la route /imprimer.");
+  }
   mkdirSync(OUT_DIR, { recursive: true });
 
   const { server, port } = await demarrerServeurStatique();
@@ -119,6 +123,9 @@ async function main() {
     });
 
     const tailleKo = Math.round(statSync(OUT_PDF).size / 1024);
+    if (tailleKo < 100) {
+      throw new Error(`PDF généré anormalement léger (${tailleKo} Ko < 100 Ko) : ${OUT_PDF}`);
+    }
     console.log(`✓ PDF généré : ${OUT_PDF} (${tailleKo} Ko, outline + tagged actifs)`);
   } finally {
     await browser.close();

@@ -63,11 +63,15 @@
     max-width: none !important;
   }
 
-  .prose {
+  .notes-page {
+    padding: 0 !important;
     max-width: none !important;
   }
 
   .print-chapter {
+    border-top: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
     break-before: page;
     page-break-before: always;
   }
@@ -99,6 +103,7 @@
   .widget-card,
   .encart-profil,
   .approfondir,
+  .nb-item,
   blockquote {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -161,9 +166,20 @@
     color: #51473f;
   }
 
-  mark.oree-hl {
+  mark.oree-hl,
+  .stack-bar,
+  .seg,
+  .dot,
+  .highlight-row,
+  .kpi--creator,
+  .nb-item,
+  .encart-profil,
+  .print-cover {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  mark.oree-hl {
     border-radius: 2pt;
     padding: 0 1pt;
   }

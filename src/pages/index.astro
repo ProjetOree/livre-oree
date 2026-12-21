@@ -66,7 +66,7 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
     </div>
   </section>
 
-    <section class="section" aria-labelledby="toc-title">
+  <section class="section" aria-labelledby="toc-title">
     <div class="section-inner">
       <p class="eyebrow">Sommaire</p>
       <h2 id="toc-title" style="margin-top:0;">Parcourir les chapitres</h2>
@@ -100,9 +100,9 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
           <div class="widget-kicker">Couche 1 · Domaine</div>
           <h3>Modèles TS purs &amp; données YAML/JSON</h3>
           <p>
-            <code>src/models/remuneration.ts</code> et <code>src/data/*</code> ne dépendent ni
-            d’Astro ni de Svelte. Testés par Vitest, ils alimentent le web, le SSR sans JS et
-            l’export PDF/Typst.
+            <code>src/models/</code> (<code>remuneration.ts</code>, <code>annotations.ts</code>)
+            et <code>src/data/*</code> ne dépendent ni d’Astro ni de Svelte. Testés par Vitest,
+            ils alimentent le web, le SSR sans JS et l’export PDF/Typst.
           </p>
         </div>
         <div class="layer-card">

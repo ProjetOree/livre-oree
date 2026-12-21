@@ -182,7 +182,7 @@
             y="16"
             text-anchor="middle"
             fill={n.estCentre || actif ? "#e8ded0" : "#5d5148"}
-            font-size="10.5"
+            font-size="11.5"
             font-family="Hanken Grotesk Variable, Arial, sans-serif"
           >
             {n.estCentre ? "SCIC · cible" : n.roleCourt}

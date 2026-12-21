@@ -16,14 +16,7 @@ Projet autonome séparé du hub principal `Construire Orée`, implémentant l’
 ## Convention de double versioning
 
 - **Édition du livre** (`src/data/livre.json`, tags Git `livre-v*`) : suit le contenu éditorial (ex. `v0.21` → `v0.22` → `v1.0`), archivé sur Zenodo / DOI.
-- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit le système qui affiche et exporte le livre (Astro, Svelte 5, Pagefind, scripts PDF/EPUB — ex. `v0.2.0`), sans rapport avec la future marketplace Orée.
-
-Les deux historiques sont affichés séparément dans `/livre/changelog/` (`src/data/changelog.json`).
-
-## Convention de double versioning
-
-- **Édition du livre** (`src/data/livre.json`, tags Git `livre-v*`) : suit le contenu éditorial (ex. `v0.21` → `v0.22` → `v1.0`), archivé sur Zenodo / DOI.
-- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit le système qui affiche et exporte le livre (Astro, Svelte 5, Pagefind, scripts PDF/EPUB — ex. `v0.2.0`), sans rapport avec la future marketplace Orée.
+- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit le système qui affiche et exporte le livre (Astro, Svelte 5, Pagefind, scripts PDF/EPUB — ex. `v0.4.0`), sans rapport avec la future marketplace Orée.
 
 Les deux historiques sont affichés séparément dans `/livre/changelog/` (`src/data/changelog.json`).
 
@@ -31,23 +24,25 @@ Les deux historiques sont affichés séparément dans `/livre/changelog/` (`src/
 
 1. **Couche Domaine** (`src/models/` et `src/data/`) — zéro dépendance Astro, Svelte ou DOM.
    - `src/models/remuneration.ts` : modèle économique pur Flux 1 (aligné sur le *Blueprint Technique & Fiscal d’Orée*, §3), testé par Vitest.
+   - `src/models/annotations.ts` : modèle pur des surlignages, liens W3C Text Fragment, exports `.md`/`.json` et fusion sans doublon, testé par Vitest.
    - `src/data/glossaire.yaml` : définitions canoniques (source unique des popovers, de `/glossaire` et de l’annexe PDF).
    - `src/data/ecosysteme.json` : graphe déclaratif de la Canopée et des collèges SCIC.
    - `src/data/comparateur.json` : comparateur des circuits de vente.
    - `src/data/parcours-roles.yaml` : arbre de décision « Quel rôle pour moi ? ».
 2. **Couche Éditoriale** (`src/content/livre/*.mdx`) — prose Markdown propre ponctuée de balises déclaratives stables.
-3. **Couche Rendu** (`src/components/web/`, `src/components/print/`, `src/layouts/`, `src/styles/`).
+3. **Couche Rendu** (`src/components/web/`, `src/layouts/`, `src/styles/`).
 
 ## Commandes
 
 ```bash
 npm install
-npm test                  # Tests unitaires Vitest du modèle économique pur
+npm test                  # Tests unitaires Vitest des modèles Domaine (remuneration, annotations)
 npm run dev               # Serveur local de développement
 npm run build             # Build Astro + index Pagefind + garde-fou confidentialité
 npm run preview           # Tester le site compilé (incl. recherche Pagefind)
 npm run pdf               # Générer exports/oree-livre-v021.pdf via Playwright Chromium
 npm run export:manuscript # Préparer exports/manuscrit-oree-v021.md (Pandoc/Typst/EPUB3)
+npm run verify            # Audit automatisé (liens, IDs, CSP, E2E annotations, mobile/tablette/desktop)
 ```
 
 ## Routage sous `construire-oree.litique.net/livre/`

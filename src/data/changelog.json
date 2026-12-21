@@ -15,6 +15,20 @@
   ],
   "moteur": [
     {
+      "version": "0.4.0",
+      "date": "2026-12-21",
+      "statut": "En production",
+      "resume": "Relecture et polissage intégral du moteur de lecture : ré-ancrage d’annotations immunisé contre les appels de notes, encodage W3C Text Fragment strict, raccourcis clavier, synchronisation inter-onglets, CSS print et garde-fou CI renforcé.",
+      "changements": [
+        "Encodage conforme W3C Text Fragment (- encodé en %2D) dans src/models/annotations.ts pour ne pas casser les mots composés français (ex. artiste-auteur).",
+        "Extraction de citation propre ignorant les appels de notes marginales (.sidenote-mark, .sidenote-btn) et aperçus de renvois (.renvoi-info), protection contre l’ouverture accidentelle lors d’une sélection sur un surlignage existant, navigation clavier fléchée sur le choix de couleur et retour d’erreur explicite si la copie presse-papiers échoue.",
+        "Synchronisation inter-onglets via l’événement storage (préférences de thème, taille, profil, compteur et carnet de notes) et portée explicite dans le tiroir rapide de chapitre.",
+        "Raccourcis clavier / et Ctrl/Cmd+K pour ouvrir la recherche Pagefind sans empiler de modales, info-bulle dynamique sur le bouton Aa et contour :focus-visible restauré sur l’arbre de décision.",
+        "En-tête HTTP X-Robots-Tag: noindex, nofollow ajouté sur /livre/mes-notes/, garde-fou CI étendu à /livre/mes-notes/ et aux fichiers racine _headers/_redirects, assertions ajoutées à build-pdf.mjs et suppression du composant inutilisé SimulateurPrintFallback.astro.",
+        "Polissage print.css (déduplication .prose, print-color-adjust exact sur barres/KPI/cartes de notes, sauts propres sans bordure supérieure sur .print-chapter) et lisibilité accrue des sous-titres SVG de la carte La Canopée."
+      ]
+    },
+    {
       "version": "0.3.0",
       "date": "2026-12-21",
       "statut": "En production",

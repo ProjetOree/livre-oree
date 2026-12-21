@@ -54,15 +54,26 @@ for (const fichier of fichiers) {
   }
 }
 
-// Vérifie que /livre/imprimer porte bien noindex et data-pagefind-ignore
-const imprimerPath = join(DIST_DIR, "livre", "imprimer", "index.html");
-if (existsSync(imprimerPath)) {
-  const html = readFileSync(imprimerPath, "utf-8");
+// Vérifie que les routes privées/techniques portent bien noindex et data-pagefind-ignore
+for (const route of ["imprimer", "mes-notes"]) {
+  const htmlPath = join(DIST_DIR, "livre", route, "index.html");
+  if (!existsSync(htmlPath)) {
+    alertes.push(`Route attendue absente : dist/livre/${route}/index.html`);
+    continue;
+  }
+  const html = readFileSync(htmlPath, "utf-8");
   if (!html.includes('content="noindex, nofollow"')) {
-    alertes.push("La route /livre/imprimer/ doit contenir <meta name=\"robots\" content=\"noindex, nofollow\">.");
+    alertes.push(`La route /livre/${route}/ doit contenir <meta name="robots" content="noindex, nofollow">.`);
   }
   if (!html.includes("data-pagefind-ignore")) {
-    alertes.push("La route /livre/imprimer/ doit porter l'attribut data-pagefind-ignore.");
+    alertes.push(`La route /livre/${route}/ doit porter l'attribut data-pagefind-ignore.`);
+  }
+}
+
+// Vérifie que _headers et _redirects sont bien placés à la racine de dist/
+for (const rootFile of ["_headers", "_redirects"]) {
+  if (!existsSync(join(DIST_DIR, rootFile))) {
+    alertes.push(`Fichier racine Cloudflare Pages manquant : dist/${rootFile}`);
   }
 }
 

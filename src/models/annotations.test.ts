@@ -42,13 +42,15 @@ describe("Modèle pur des surlignages et annotations", () => {
   it("génère des liens W3C Text Fragment courts et longs", () => {
     const court = genererLienTextFragment(
       "https://construire-oree.litique.net/livre/chapitres/00-manifeste/#section",
-      "Le système repère le créateur",
+      "Le statut artiste-auteur reste préservé",
       "postulat inverse :",
       "lui ouvre la porte",
     );
     expect(court).toContain("#:~:text=");
     expect(court).not.toContain("#section#");
     expect(court).toContain("-,");
+    // `-` à l'intérieur du passage doit être encodé en %2D selon la spec W3C
+    expect(court).toContain("artiste%2Dauteur");
 
     const tresLong =
       "Un paragraphe vraiment long ".repeat(10).trim();

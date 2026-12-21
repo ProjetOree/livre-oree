@@ -141,9 +141,16 @@
     background: var(--bg-surface);
   }
 
-  .arbre-question:focus,
-  .arbre-result:focus {
+  .arbre-question:focus:not(:focus-visible),
+  .arbre-result:focus:not(:focus-visible) {
     outline: none;
+  }
+
+  .arbre-question:focus-visible,
+  .arbre-result:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .arbre-nav {
