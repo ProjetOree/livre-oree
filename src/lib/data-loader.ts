@@ -122,7 +122,12 @@ export interface EntreeChangelog {
   changements: string[];
 }
 
-export function chargerChangelog(): EntreeChangelog[] {
+export interface DonneesChangelog {
+  editions: EntreeChangelog[];
+  moteur: EntreeChangelog[];
+}
+
+export function chargerChangelog(): DonneesChangelog {
   const raw = readFileSync(join(DATA_DIR, "changelog.json"), "utf-8");
-  return JSON.parse(raw) as EntreeChangelog[];
+  return JSON.parse(raw) as DonneesChangelog;
 }

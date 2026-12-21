@@ -1,27 +1,75 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { chargerChangelog } from "../lib/data-loader";
+import { chargerVersions } from "../lib/versions";
 
-const entrees = chargerChangelog();
+const { editions, moteur } = chargerChangelog();
+const versions = chargerVersions();
 ---
 
 <BaseLayout
   title="Journal des versions — Livre fondateur d’Orée"
-  description="Historique sémantique des éditions du livre interactif d’Orée."
+  description="Suivi séparé des éditions éditoriales du livre d’Orée et des versions du moteur de lecture."
 >
   <div class="doc-wrap prose" data-pagefind-body>
-    <p class="eyebrow">Versioning sémantique · Source unique : Git</p>
+    <p class="eyebrow">Double versioning · Source unique : Git</p>
     <h1>Journal des versions</h1>
     <p class="lead">
-      Chaque édition publiée est étiquetée dans Git. Notion reste cantonné aux brouillons et à
-      la coordination amont.
+      L’édition du <strong>livre</strong> (contenu éditorial) et la version du{" "}
+      <strong>moteur de lecture</strong> (système qui affiche et exporte le livre —
+      indépendant de la future marketplace Orée) évoluent séparément.
     </p>
 
+    <div class="version-strip">
+      <div>
+        <span class="widget-kicker">Édition du livre</span>
+        <strong>{versions.livre.edition}</strong>
+        <span class="version-meta">Tags Git&nbsp;: <code>livre-v*</code></span>
+      </div>
+      <div>
+        <span class="widget-kicker">Moteur de lecture</span>
+        <strong>v{versions.moteur}</strong>
+        <span class="version-meta">Tags Git&nbsp;: <code>moteur-v*</code></span>
+      </div>
+    </div>
+
+    <h2>Éditions du livre (contenu éditorial)</h2>
+    <p style="color:var(--fg-muted); font-size:0.94rem;">
+      Ces éditions correspondent au texte, aux définitions du glossaire et aux hypothèses
+      publiées — celles qui seront archivées avec DOI sur Zenodo.
+    </p>
     {
-      entrees.map((e) => (
+      editions.map((e) => (
         <section class="cl-card">
           <div class="cl-head">
             <strong style="font-family:var(--font-display); font-size:1.38rem;">
+              {e.version}
+            </strong>
+            <span class="brand-badge">{e.statut}</span>
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--fg-muted);">
+              {e.date}
+            </span>
+          </div>
+          <p>{e.resume}</p>
+          <ul>
+            {e.changements.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <h2>Versions du moteur de lecture (système d’affichage)</h2>
+    <p style="color:var(--fg-muted); font-size:0.94rem;">
+      Ces versions suivent uniquement l’outillage qui affiche et exporte le livre (Astro,
+      îlots Svelte&nbsp;5, accessibilité, recherche Pagefind, scripts PDF/EPUB).
+    </p>
+    {
+      moteur.map((e) => (
+        <section class="cl-card">
+          <div class="cl-head">
+            <strong style="font-family:var(--font-display); font-size:1.32rem;">
               v{e.version}
             </strong>
             <span class="brand-badge">{e.statut}</span>
@@ -48,8 +96,37 @@ const entrees = chargerChangelog();
     padding: var(--space-8) var(--gutter) var(--space-16);
   }
 
+  .version-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-6) var(--space-8);
+  }
+
+  .version-strip > div {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .version-strip strong {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    color: var(--fg-heading);
+    line-height: 1.2;
+  }
+
+  .version-meta {
+    font-size: 0.84rem;
+    color: var(--fg-muted);
+  }
+
   .cl-card {
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
     padding: var(--space-5);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);

@@ -16,8 +16,10 @@ import {
 const LIVRE_DIR = resolve("src/content/livre");
 const DATA_DIR = resolve("src/data");
 const OUT_DIR = resolve("exports");
-const OUT_MD = join(OUT_DIR, "manuscrit-oree-v021.md");
 const PKG = JSON.parse(readFileSync(resolve("package.json"), "utf-8"));
+const LIVRE_META = JSON.parse(readFileSync(join(DATA_DIR, "livre.json"), "utf-8"));
+const EDITION_SLUG = LIVRE_META.edition.replace(/[^a-zA-Z0-9]/g, "");
+const OUT_MD = join(OUT_DIR, `manuscrit-oree-${EDITION_SLUG}.md`);
 
 function chargerGlossaireMd() {
   const parsed = yaml.load(readFileSync(join(DATA_DIR, "glossaire.yaml"), "utf-8"));
@@ -143,7 +145,9 @@ function main() {
     "---",
     'title: "Le livre fondateur d’Orée"',
     'lang: "fr-FR"',
-    `version: "${PKG.version}"`,
+    `edition: "${LIVRE_META.editionSemver}"`,
+    `date: "${LIVRE_META.dateEdition}"`,
+    `moteur: "${PKG.version}"`,
     "---",
     "",
     ...sections,

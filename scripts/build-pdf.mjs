@@ -12,7 +12,9 @@ import { chromium } from "playwright-core";
 
 const DIST_DIR = resolve("dist");
 const OUT_DIR = resolve("exports");
-const OUT_PDF = join(OUT_DIR, "oree-livre-v021.pdf");
+const LIVRE_META = JSON.parse(readFileSync(resolve("src/data/livre.json"), "utf-8"));
+const EDITION_SLUG = LIVRE_META.edition.replace(/[^a-zA-Z0-9]/g, "");
+const OUT_PDF = join(OUT_DIR, `oree-livre-${EDITION_SLUG}.pdf`);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

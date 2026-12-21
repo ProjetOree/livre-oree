@@ -3,6 +3,9 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SealMark from "../components/brand/SealMark.astro";
 import { withBase } from "../config/site";
+import { chargerVersions } from "../lib/versions";
+
+const { livre, moteur } = chargerVersions();
 
 const chapitres = (await getCollection("livre")).sort(
   (a, b) => a.data.numero - b.data.numero,
@@ -18,7 +21,9 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
     <div class="hero-inner">
       <div class="hero-mark">
         <SealMark size={64} title="Le Sceau d’Orée" />
-        <p class="eyebrow" style="margin:0;">Édition v0.21 · Prototype d’architecture autonome</p>
+        <p class="eyebrow" style="margin:0;">
+          Édition {livre.edition} · {livre.statutEditorial}
+        </p>
       </div>
 
       <h1>Le livre fondateur d’Orée</h1>
@@ -42,8 +47,12 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
 
       <dl class="hero-stats">
         <div>
-          <dt>Architecture</dt>
-          <dd>Astro&nbsp;7 natif + Svelte&nbsp;5</dd>
+          <dt>Édition du livre</dt>
+          <dd>{livre.edition} ({livre.dateEdition})</dd>
+        </div>
+        <div>
+          <dt>Moteur de lecture</dt>
+          <dd>v{moteur} (Astro&nbsp;7 + Svelte&nbsp;5)</dd>
         </div>
         <div>
           <dt>Chapitres prototypes</dt>
@@ -52,10 +61,6 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
         <div>
           <dt>Hébergement cible</dt>
           <dd>0&nbsp;€ à ~0,93&nbsp;€/mois</dd>
-        </div>
-        <div>
-          <dt>Statut</dt>
-          <dd>Point Zéro (document vivant)</dd>
         </div>
       </dl>
     </div>

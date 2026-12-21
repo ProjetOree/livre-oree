@@ -15,6 +15,27 @@ import { withBase } from "../config/site";
       figées, lisibles hors-ligne et citables sur dix ans.
     </p>
 
+    <h2>Convention de double versioning</h2>
+    <p>
+      Le numéro d’édition du livre et la version du système qui l’affiche sont strictement
+      séparés afin qu’une mise à jour technique (CSS, Astro, scripts) ne fausse jamais
+      l’édition citable — et sans confusion avec la future marketplace Orée, qui n’existe
+      pas encore au Point Zéro&nbsp;:
+    </p>
+    <ul>
+      <li>
+        <strong>Éditions du livre</strong> (<code>src/data/livre.json</code>, tags Git{" "}
+        <code>livre-v*</code>)&nbsp;: manuscrit, chapitres, glossaire et hypothèses
+        économiques (ex. <code>livre-v0.21.0</code>, archivées avec DOI sur Zenodo).
+      </li>
+      <li>
+        <strong>Versions du moteur de lecture</strong> (<code>package.json</code>, tags Git{" "}
+        <code>moteur-v*</code>)&nbsp;: système d’affichage et d’export (Astro, îlots
+        Svelte&nbsp;5, accessibilité, recherche Pagefind, scripts PDF/EPUB — ex.{" "}
+        <code>moteur-v0.2.0</code>).
+      </li>
+    </ul>
+
     <h2>Étage 1 — Itérations agiles (disponible dès le prototype)</h2>
     <p>
       La route <a href={withBase("/imprimer")}><code>/livre/imprimer</code></a> assemble l’intégralité des

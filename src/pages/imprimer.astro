@@ -8,6 +8,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SealMark from "../components/brand/SealMark.astro";
 import { SITE_CONFIG } from "../config/site";
 import { chargerGlossaire } from "../lib/data-loader";
+import { chargerVersions } from "../lib/versions";
+
+const { livre, moteur } = chargerVersions();
 
 const chapitres = (await getCollection("livre")).sort(
   (a, b) => a.data.numero - b.data.numero,
@@ -44,7 +47,9 @@ const termes = chargerGlossaire();
     <section class="print-cover">
       <div>
         <SealMark size={76} title="Le Sceau d’Orée" />
-        <p class="eyebrow" style="margin-top:1.5rem;">Orée · Édition v0.21 · Prototype</p>
+        <p class="eyebrow" style="margin-top:1.5rem;">
+          Orée · Édition {livre.edition} · {livre.statutEditorial}
+        </p>
         <h1 style="font-size:2.9rem;">Le livre fondateur d’Orée</h1>
         <p class="lead">
           Manifeste, modèle économique manipulable, écosystème et horizon coopératif
@@ -52,7 +57,13 @@ const termes = chargerGlossaire();
         </p>
       </div>
       <div style="border-top:1px solid var(--border-strong); padding-top:1rem; font-size:0.9rem;">
-        <p style="margin:0;"><strong>Édition&nbsp;:</strong> {SITE_CONFIG.versionSemver} (21 décembre 2026)</p>
+        <p style="margin:0;">
+          <strong>Édition du livre&nbsp;:</strong> {livre.edition} ({livre.dateEdition}) —{" "}
+          {livre.statutEditorial}
+        </p>
+        <p style="margin:0.2rem 0 0;">
+          <strong>Moteur de lecture &amp; d’export&nbsp;:</strong> v{moteur}
+        </p>
         <p style="margin:0.2rem 0 0;">
           <strong>Source vivante&nbsp;:</strong> {SITE_CONFIG.siteUrl}
         </p>

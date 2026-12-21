@@ -1,13 +1,12 @@
 /**
- * Configuration centralisée du livre fondateur d'Orée.
- * Le livre est monté sous `/livre` sur `https://construire-oree.litique.net/livre`.
+ * Configuration navigateur-compatible du livre fondateur d'Orée.
+ * Les versions (édition du livre vs moteur de lecture) vivent côté serveur
+ * dans `src/lib/versions.ts` afin de ne jamais embarquer `package.json` côté client.
  */
 export const BASE_PATH = "/livre";
 
 export const SITE_CONFIG = {
   title: "Livre fondateur d’Orée",
-  version: "v0.21",
-  versionSemver: "0.21.0-poc.2",
   basePath: BASE_PATH,
   originUrl: "https://construire-oree.litique.net",
   siteUrl: "https://construire-oree.litique.net/livre",

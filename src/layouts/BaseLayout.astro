@@ -3,6 +3,7 @@ import "../styles/book.css";
 import "../styles/print.css";
 import BarreLecture from "../components/web/BarreLecture.astro";
 import { SITE_CONFIG, withBase } from "../config/site";
+import { chargerVersions } from "../lib/versions";
 
 interface Props {
   title: string;
@@ -23,6 +24,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = `${SITE_CONFIG.originUrl}${Astro.url.pathname}`;
+const { livre, moteur } = chargerVersions();
 ---
 
 <!doctype html>
@@ -92,8 +94,9 @@ const canonicalUrl = `${SITE_CONFIG.originUrl}${Astro.url.pathname}`;
             Livre fondateur d’Orée
           </strong>
           <p style="margin:0.35rem 0 0; max-width:46ch;">
-            Prototype d’architecture autonome — Astro&nbsp;7 natif, MDX, îlots
-            Svelte&nbsp;5, modèles TypeScript purs, Pagefind et export PDF/Typst.
+            Édition du livre <strong>{livre.edition}</strong> ({livre.dateEdition}) · Moteur de
+            lecture <code>v{moteur}</code> — Astro&nbsp;7 natif, MDX, îlots Svelte&nbsp;5,
+            Pagefind et export PDF/Typst.
           </p>
         </div>
         <div class="footer-links" aria-label="Liens utiles">

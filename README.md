@@ -12,6 +12,20 @@ Projet autonome séparé du hub principal `Construire Orée`, implémentant l’
   1. Agile : route `/imprimer` (`noindex`, `data-pagefind-ignore`) + Playwright Chromium (`outline: true, tagged: true`)
   2. Édition majeure v1.0 : `scripts/export-manuscript.mjs` → Pandoc 3.15 → Typst 0.15.1 (PDF/A + PDF/UA-1) et EPUB3
 
+## Convention de double versioning
+
+- **Édition du livre** (`src/data/livre.json`, tags Git `livre-v*`) : suit le contenu éditorial (ex. `v0.21` → `v0.22` → `v1.0`), archivé sur Zenodo / DOI.
+- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit le système qui affiche et exporte le livre (Astro, Svelte 5, Pagefind, scripts PDF/EPUB — ex. `v0.2.0`), sans rapport avec la future marketplace Orée.
+
+Les deux historiques sont affichés séparément dans `/livre/changelog/` (`src/data/changelog.json`).
+
+## Convention de double versioning
+
+- **Édition du livre** (`src/data/livre.json`, tags Git `livre-v*`) : suit le contenu éditorial (ex. `v0.21` → `v0.22` → `v1.0`), archivé sur Zenodo / DOI.
+- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit le système qui affiche et exporte le livre (Astro, Svelte 5, Pagefind, scripts PDF/EPUB — ex. `v0.2.0`), sans rapport avec la future marketplace Orée.
+
+Les deux historiques sont affichés séparément dans `/livre/changelog/` (`src/data/changelog.json`).
+
 ## Architecture en trois couches strictement cloisonnées
 
 1. **Couche Domaine** (`src/models/` et `src/data/`) — zéro dépendance Astro, Svelte ou DOM.
