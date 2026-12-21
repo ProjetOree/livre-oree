@@ -141,7 +141,7 @@ function main() {
     sections.push(`# ${meta.numero}. ${meta.titre}\n\n*${meta.sousTitre}*\n\n${body}`);
   }
 
-  const out = [
+  const frontmatter = [
     "---",
     'title: "Le livre fondateur d’Orée"',
     'lang: "fr-FR"',
@@ -149,11 +149,12 @@ function main() {
     `date: "${LIVRE_META.dateEdition}"`,
     `moteur: "${PKG.version}"`,
     "---",
-    "",
+  ].join("\n");
+
+  const out = [
+    frontmatter,
     ...sections,
-    "",
     "# Annexe — Glossaire d’Orée",
-    "",
     chargerGlossaireMd(),
     "",
   ].join("\n\n");
