@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../config/site";
 ---
 
 <BaseLayout
@@ -16,7 +17,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
     <h2>Étage 1 — Itérations agiles (disponible dès le prototype)</h2>
     <p>
-      La route <a href="/imprimer"><code>/imprimer</code></a> assemble l’intégralité des
+      La route <a href={withBase("/imprimer")}><code>/livre/imprimer</code></a> assemble l’intégralité des
       chapitres et du glossaire dans un seul document HTML imprimable. Le script
       <code>npm run pdf</code> exécute Playwright Chromium pour produire un PDF A4 avec signets
       navigables (<code>outline: true, tagged: true</code>).

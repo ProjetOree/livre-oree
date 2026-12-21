@@ -1,4 +1,4 @@
-# En-têtes HTTP de sécurité — compatible Cloudflare Pages / Workers Static Assets / statichost.eu / Codeberg Pages
+# En-têtes HTTP de sécurité — Cloudflare Pages / Worker proxy / statichost.eu
 # Note : frame-ancestors doit être envoyé en en-tête HTTP (ignoré dans une balise <meta> CSP).
 # La directive script-src / default-src avec empreintes SHA-256 est injectée au build par security.csp d'Astro 7.
 
@@ -11,14 +11,14 @@
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
-/_astro/*
+/livre/imprimer
+  X-Robots-Tag: noindex, nofollow
+
+/livre/imprimer/*
+  X-Robots-Tag: noindex, nofollow
+
+/livre/_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-/imprimer
-  X-Robots-Tag: noindex, nofollow
-
-/imprimer/*
-  X-Robots-Tag: noindex, nofollow
-
-/pagefind/*
+/livre/pagefind/*
   Cache-Control: public, max-age=86400

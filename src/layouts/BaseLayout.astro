@@ -2,6 +2,7 @@
 import "../styles/book.css";
 import "../styles/print.css";
 import BarreLecture from "../components/web/BarreLecture.astro";
+import { withBase } from "../config/site";
 
 interface Props {
   title: string;
@@ -30,7 +31,7 @@ const {
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <title>{title}</title>
     <script>
       // Applique immédiatement les préférences locales (thème, taille, profil) pour éviter tout décalage visuel (CLS).
@@ -79,11 +80,11 @@ const {
           </p>
         </div>
         <div class="footer-links" aria-label="Liens utiles">
-          <a href="/">Sommaire</a>
-          <a href="/glossaire">Glossaire</a>
-          <a href="/editions">Éditions &amp; DOI</a>
-          <a href="/changelog">Journal des versions</a>
-          <a href="/imprimer">Version imprimable</a>
+          <a href={withBase("/")}>Sommaire</a>
+          <a href={withBase("/glossaire")}>Glossaire</a>
+          <a href={withBase("/editions")}>Éditions &amp; DOI</a>
+          <a href={withBase("/changelog")}>Journal des versions</a>
+          <a href={withBase("/imprimer")}>Version imprimable</a>
         </div>
       </div>
     </footer>

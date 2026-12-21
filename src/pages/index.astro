@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SealMark from "../components/brand/SealMark.astro";
+import { withBase } from "../config/site";
 
 const chapitres = (await getCollection("livre")).sort(
   (a, b) => a.data.numero - b.data.numero,
@@ -28,13 +29,13 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
       </p>
 
       <div class="hero-actions">
-        <a href={`/livre/${chapitres[0].id}`} class="btn">
+        <a href={withBase(`/chapitres/${chapitres[0].id}`)} class="btn">
           Commencer la lecture →
         </a>
-        <a href="/livre/01-modele-economique#simulateur" class="btn btn-secondary">
+        <a href={withBase("/chapitres/01-modele-economique#simulateur")} class="btn btn-secondary">
           Ouvrir le simulateur
         </a>
-        <a href="/imprimer" class="btn btn-secondary">
+        <a href={withBase("/imprimer")} class="btn btn-secondary">
           Version imprimable / PDF
         </a>
       </div>
@@ -71,7 +72,7 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
             <li class="chapter-card">
               <div class="chapter-card-num">Chapitre {chap.data.numero}</div>
               <h3>
-                <a href={`/livre/${chap.id}`}>{chap.data.titre}</a>
+                <a href={withBase(`/chapitres/${chap.id}`)}>{chap.data.titre}</a>
               </h3>
               <p>{chap.data.resume}</p>
               <div class="chapter-card-meta">

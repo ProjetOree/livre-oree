@@ -54,15 +54,15 @@ for (const fichier of fichiers) {
   }
 }
 
-// Vérifie que /imprimer porte bien noindex et data-pagefind-ignore
-const imprimerPath = join(DIST_DIR, "imprimer", "index.html");
+// Vérifie que /livre/imprimer porte bien noindex et data-pagefind-ignore
+const imprimerPath = join(DIST_DIR, "livre", "imprimer", "index.html");
 if (existsSync(imprimerPath)) {
   const html = readFileSync(imprimerPath, "utf-8");
   if (!html.includes('content="noindex, nofollow"')) {
-    alertes.push("La route /imprimer/ doit contenir <meta name=\"robots\" content=\"noindex, nofollow\">.");
+    alertes.push("La route /livre/imprimer/ doit contenir <meta name=\"robots\" content=\"noindex, nofollow\">.");
   }
   if (!html.includes("data-pagefind-ignore")) {
-    alertes.push("La route /imprimer/ doit porter l'attribut data-pagefind-ignore.");
+    alertes.push("La route /livre/imprimer/ doit porter l'attribut data-pagefind-ignore.");
   }
 }
 

@@ -101,7 +101,7 @@ async function main() {
 
   try {
     const page = await browser.newPage();
-    await page.goto(`http://127.0.0.1:${port}/imprimer/`, {
+    await page.goto(`http://127.0.0.1:${port}/livre/imprimer/`, {
       waitUntil: "networkidle",
     });
     await page.emulateMedia({ media: "print" });

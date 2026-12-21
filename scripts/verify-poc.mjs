@@ -53,9 +53,9 @@ function demarrerServeur() {
 function auditerHtml() {
   console.log("=== 1. AUDIT TYPOGRAPHIE FR, CSP & ÎLOTS ===");
   for (const p of [
-    "dist/livre/00-manifeste/index.html",
-    "dist/livre/01-modele-economique/index.html",
-    "dist/livre/02-ecosysteme-canopee/index.html",
+    "dist/livre/chapitres/00-manifeste/index.html",
+    "dist/livre/chapitres/01-modele-economique/index.html",
+    "dist/livre/chapitres/02-ecosysteme-canopee/index.html",
   ]) {
     const html = readFileSync(p, "utf8");
     const nbsp = (html.match(/\u00a0/g) || []).length;
@@ -76,7 +76,7 @@ function auditerHtml() {
   }
 
   console.log("\n=== 2. POIDS DES BUNDLES JS (GZIP) ===");
-  const astroDir = "dist/_astro";
+  const astroDir = "dist/livre/_astro";
   for (const f of readdirSync(astroDir).filter((x) => x.endsWith(".js")).sort()) {
     const buf = readFileSync(join(astroDir, f));
     const gz = zlib.gzipSync(buf).length;
@@ -106,7 +106,7 @@ async function auditerNavigateur() {
       });
     });
 
-    for (const route of ["/", "/livre/00-manifeste/", "/livre/01-modele-economique/", "/livre/02-ecosysteme-canopee/", "/glossaire/"]) {
+    for (const route of ["/livre/", "/livre/chapitres/00-manifeste/", "/livre/chapitres/01-modele-economique/", "/livre/chapitres/02-ecosysteme-canopee/", "/livre/glossaire/"]) {
       await page.goto(`http://127.0.0.1:${port}${route}`, { waitUntil: "networkidle" });
       await page.waitForTimeout(250);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -116,7 +116,7 @@ async function auditerNavigateur() {
     }
 
     // Test interactif : simulateur sur chapitre 2 (invariance du revenu créateur)
-    await page.goto(`http://127.0.0.1:${port}/livre/01-modele-economique/`, { waitUntil: "networkidle" });
+    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/01-modele-economique/`, { waitUntil: "networkidle" });
     await page.locator("#simulateur").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     const avant = await page.locator(".kpi--creator .kpi-value").textContent();
@@ -126,7 +126,7 @@ async function auditerNavigateur() {
     console.log(`  Simulateur invariance créateur: avant="${avant?.trim()}" | après="${apres?.trim()}" | identique=${avant === apres}`);
 
     // Test Popover glossaire + Échap
-    await page.goto(`http://127.0.0.1:${port}/livre/00-manifeste/`, { waitUntil: "networkidle" });
+    await page.goto(`http://127.0.0.1:${port}/livre/chapitres/00-manifeste/`, { waitUntil: "networkidle" });
     const termBtn = page.locator(".terme-btn").first();
     await termBtn.click();
     await page.waitForTimeout(150);
@@ -150,7 +150,7 @@ async function auditerNavigateur() {
     // Test mode sans JavaScript
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
     const noJsPage = await noJsCtx.newPage();
-    await noJsPage.goto(`http://127.0.0.1:${port}/livre/01-modele-economique/`, { waitUntil: "domcontentloaded" });
+    await noJsPage.goto(`http://127.0.0.1:${port}/livre/chapitres/01-modele-economique/`, { waitUntil: "domcontentloaded" });
     const fallbackRows = await noJsPage.locator("#simulateur table tbody tr").count();
     console.log(`  Mode sans JS (/livre/01-modele-economique/): ${fallbackRows} scénarios SSR affichés`);
     await noJsCtx.close();

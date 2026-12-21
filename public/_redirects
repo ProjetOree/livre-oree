@@ -1,0 +1,3 @@
+# Redirige la racine de livre-oree.pages.dev vers /livre/ (base path Astro)
+/ /livre/ 302
+/livre /livre/ 301

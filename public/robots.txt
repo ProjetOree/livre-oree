@@ -1,4 +1,4 @@
 User-agent: *
-Allow: /
-Disallow: /imprimer/
-Disallow: /imprimer
+Allow: /livre/
+Disallow: /livre/imprimer/
+Disallow: /livre/imprimer

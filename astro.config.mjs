@@ -8,17 +8,15 @@ import remarkPolytypo from "remark-polytypo";
 /**
  * Configuration Astro 7 natif pour le livre fondateur interactif d'Orée.
  *
- * Points clés issus de l'architecture validée :
- * - Pas de Starlight : liberté typographique « beau livre » + notes marginales.
- * - Astro 7 utilisant Sätteri (Rust) par défaut, on réactive explicitement
- *   le processeur JavaScript unified() via @astrojs/markdown-remark afin
- *   d'exécuter remark-polytypo (typographie française : guillemets, espaces fines).
- * - security.csp génère automatiquement les empreintes SHA-256 des îlots Svelte 5
- *   sans recourir à 'strict-dynamic' (incompatible avec l'hydratation Astro).
- *   La directive frame-ancestors 'none' est servie en en-tête HTTP dans public/_headers.
+ * Déployé en projet Cloudflare Pages séparé (`livre-oree.pages.dev`) et monté
+ * sous `https://construire-oree.litique.net/livre/` via un Worker proxy dédié.
+ * `outDir: "./dist/livre"` permet au même build de fonctionner nativement sur
+ * `/livre/` à la fois sur Pages (et previews PR) et derrière le domaine principal.
  */
 export default defineConfig({
-  site: "https://livre-oree.pages.dev",
+  site: "https://construire-oree.litique.net/livre",
+  base: "/livre",
+  outDir: "./dist/livre",
   vite: {
     build: {
       // Évite l'inlining des petits sous-ensembles .woff2 en data: URI afin de conserver font-src 'self' strict.
@@ -58,9 +56,7 @@ export default defineConfig({
       ],
       scriptDirective: {
         resources: ["'self'"],
-        hashes: [
-          // Permet le micro-script synchrone d'initialisation de thème/profil (CLS nul) si haché automatiquement par Astro
-        ],
+        hashes: [],
       },
       styleDirective: {
         resources: ["'self'", "'unsafe-inline'"],

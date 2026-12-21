@@ -1,5 +1,5 @@
 ---
-import { SITE_CONFIG } from "../../config/site";
+import { SITE_CONFIG, withBase } from "../../config/site";
 
 interface NavChapitre {
   slug: string;
@@ -17,7 +17,7 @@ interface Props {
 
 const { precedent, suivant, titreChapitre, slugChapitre, edition } = Astro.props;
 
-const urlCanonique = `${SITE_CONFIG.siteUrl}/livre/${slugChapitre}`;
+const urlCanonique = `${SITE_CONFIG.siteUrl}/chapitres/${slugChapitre}/`;
 const issueTitle = encodeURIComponent(`[Livre ${edition}] ${titreChapitre}`);
 const issueBody = encodeURIComponent(
   `Chapitre concerné : ${urlCanonique}\n\nNature du retour (coquille, nuance juridique/économique, question) :\n\n`,
@@ -30,7 +30,7 @@ const mailtoUrl = `mailto:${SITE_CONFIG.feedbackEmail}?subject=${issueTitle}&bod
   <div class="chapter-nav-grid">
     {
       precedent ? (
-        <a href={`/livre/${precedent.slug}`} class="chapter-nav-card">
+        <a href={withBase(`/chapitres/${precedent.slug}`)} class="chapter-nav-card">
           <span class="chapter-nav-label">← Chapitre précédent</span>
           <strong>
             {precedent.numero}. {precedent.titre}
@@ -43,7 +43,7 @@ const mailtoUrl = `mailto:${SITE_CONFIG.feedbackEmail}?subject=${issueTitle}&bod
     {
       suivant ? (
         <a
-          href={`/livre/${suivant.slug}`}
+          href={withBase(`/chapitres/${suivant.slug}`)}
           class="chapter-nav-card chapter-nav-card--next"
         >
           <span class="chapter-nav-label">Chapitre suivant →</span>
@@ -52,7 +52,7 @@ const mailtoUrl = `mailto:${SITE_CONFIG.feedbackEmail}?subject=${issueTitle}&bod
           </strong>
         </a>
       ) : (
-        <a href="/glossaire" class="chapter-nav-card chapter-nav-card--next">
+        <a href={withBase("/glossaire")} class="chapter-nav-card chapter-nav-card--next">
           <span class="chapter-nav-label">Suite de la lecture →</span>
           <strong>Glossaire complet d’Orée</strong>
         </a>

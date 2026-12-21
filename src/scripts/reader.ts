@@ -73,12 +73,12 @@ function initPagefind(): void {
     try {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "/pagefind/pagefind-ui.css";
+      link.href = "/livre/pagefind/pagefind-ui.css";
       document.head.appendChild(link);
 
       await new Promise<void>((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = "/pagefind/pagefind-ui.js";
+        script.src = "/livre/pagefind/pagefind-ui.js";
         script.onload = () => resolve();
         script.onerror = () => reject(new Error("Pagefind indisponible en mode dev"));
         document.head.appendChild(script);
@@ -90,6 +90,7 @@ function initPagefind(): void {
         // @ts-expect-error PagefindUI global
         new window.PagefindUI({
           element: "#pagefind-container",
+          bundlePath: "/livre/pagefind/",
           showSubResults: true,
           translations: {
             placeholder: "Rechercher : Éclaireurs, SCIC, TVA, Flux 1…",

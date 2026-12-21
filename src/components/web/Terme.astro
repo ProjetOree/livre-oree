@@ -5,6 +5,7 @@
  * fermeture native via Échap ou tap extérieur, lien de secours vers /glossaire#<id>.
  */
 import { trouverTerme } from "../../lib/data-loader";
+import { withBase } from "../../config/site";
 
 interface Props {
   id: string;
@@ -27,7 +28,7 @@ const uid = `pop-${id}-${Math.random().toString(36).slice(2, 7)}`;
         <slot>{entree.terme}</slot>
       </button>
       <a
-        href={`/glossaire#${entree.id}`}
+        href={withBase(`/glossaire#${entree.id}`)}
         class="terme-fallback"
         title={entree.resume}
       >
@@ -39,12 +40,12 @@ const uid = `pop-${id}-${Math.random().toString(36).slice(2, 7)}`;
         <span>{entree.definition}</span>
         <span class="terme-popover-foot">
           <span class="terme-popover-cat">{entree.ref}</span>
-          <a href={`/glossaire#${entree.id}`}>Voir au glossaire</a>
+          <a href={withBase(`/glossaire#${entree.id}`)}>Voir au glossaire</a>
         </span>
       </span>
     </span>
   ) : (
-    <a href={`/glossaire#${id}`}>
+    <a href={withBase(`/glossaire#${id}`)}>
       <slot>{id}</slot>
     </a>
   )

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SealMark from "../components/brand/SealMark.astro";
+import { withBase } from "../config/site";
 ---
 
 <BaseLayout
@@ -17,8 +18,8 @@ import SealMark from "../components/brand/SealMark.astro";
       Le lien suivi semble cassé ou correspond à un chapitre qui a changé d’adresse.
     </p>
     <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center;">
-      <a href="/" class="btn">Retour au sommaire</a>
-      <a href="/glossaire" class="btn btn-secondary">Consulter le glossaire</a>
+      <a href={withBase("/")} class="btn">Retour au sommaire</a>
+      <a href={withBase("/glossaire")} class="btn btn-secondary">Consulter le glossaire</a>
     </div>
   </section>
 </BaseLayout>

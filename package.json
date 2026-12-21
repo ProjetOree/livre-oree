@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && npx pagefind --site dist && node scripts/check-privacy-guard.mjs",
+    "build": "astro build && npx pagefind --site dist/livre && node scripts/prepare-dist.mjs && node scripts/check-privacy-guard.mjs",
     "build:astro": "astro build",
     "preview": "astro preview",
     "check": "astro check",

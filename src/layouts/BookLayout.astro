@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import PiedChapitre from "../components/web/PiedChapitre.astro";
+import { withBase } from "../config/site";
 
 interface Heading {
   depth: number;
@@ -62,7 +63,7 @@ const sections = headings.filter((h) => h.depth === 2);
           tousChapitres.map((chap) => (
             <li>
               <a
-                href={`/livre/${chap.slug}`}
+                href={withBase(`/chapitres/${chap.slug}`)}
                 aria-current={chap.slug === slug ? "page" : undefined}
               >
                 {chap.numero}. {chap.titre}
