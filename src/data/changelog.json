@@ -27,6 +27,18 @@
   ],
   "moteur": [
     {
+      "version": "0.6.0",
+      "date": "2026-12-21",
+      "statut": "En production",
+      "resume": "Mise en mouvement éditoriale sobre sur les trois niveaux : micro-interactions CSS pures (0 Ko JS sur le Manifeste), animations fluides dans les 4 îlots Svelte 5 et 6 micro-schémas pédagogiques interactifs dédiés à l’édition v0.23.",
+      "changements": [
+        "Niveau 1 (CSS pur, prefers-reduced-motion respecté) : transitions inter-pages @view-transition, dépliage fluide <details> (::details-content), popovers @starting-style, halo :target sur les ancres, indicateur de section active dans le sommaire latéral (IntersectionObserver) et impulsion discrète à la création d’un surlignage.",
+        "Niveau 2 (îlots existants) : barres et chiffres interpolés (Tween Svelte 5) dans SimulateurOiseau et SimulateurAtelier (avec jauges d’équilibre et d’acompte), flux SVG actifs animés dans CarteCanopee et transition directionnelle avant/retour dans ArbreRole.",
+        "Niveau 3 (6 micro-schémas pédagogiques v0.23 avec tableaux statiques no-JS/PDF) : TrajetCommission, BasculeTempsMarc (4 h vs 7 h), FenetreEcho (30 j / 1 commande), FriseTransmission (Noé & Salomé), FriseCamille (32 h → 28 h & balance 12 h) et ComparateurRisque (23 000 € & devis de Sam).",
+        "Budget préservé : 0 <astro-island> sur le Manifeste et les fiches d’accord."
+      ]
+    },
+    {
       "version": "0.5.0",
       "date": "2026-12-21",
       "statut": "En production",

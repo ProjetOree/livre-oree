@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Tween, prefersReducedMotion } from "svelte/motion";
+  import { cubicOut } from "svelte/easing";
   import {
     OISEAU_DEFAUT_V023,
     SCENARIOS_OISEAU_V023,
@@ -18,6 +20,12 @@
     tauxCommissionInitial = 20,
   }: Props = $props();
 
+  const init = simulerOiseau({
+    ...OISEAU_DEFAUT_V023,
+    prixVente: prixInitial,
+    tauxCommission: tauxCommissionInitial / 100,
+  });
+
   let prixVente = $state(prixInitial);
   let commissionPct = $state(tauxCommissionInitial);
   let fraisPhotos = $state(OISEAU_DEFAUT_V023.fraisPhotos);
@@ -36,6 +44,22 @@
       partEchoFixe,
     }),
   );
+
+  const opts = () => ({
+    duration: prefersReducedMotion.current ? 0 : 260,
+    easing: cubicOut,
+  });
+  const tCreateur = new Tween(init.disponibleCreateur, opts());
+  const tSeul = new Tween(init.disponibleSiPhotosSeul, opts());
+  const tEcho = new Tween(init.partEcho, opts());
+  const tOree = new Tween(init.disponibleOree, opts());
+
+  $effect(() => {
+    void tCreateur.set(resultat.disponibleCreateur, opts());
+    void tSeul.set(resultat.disponibleSiPhotosSeul, opts());
+    void tEcho.set(resultat.partEcho, opts());
+    void tOree.set(resultat.disponibleOree, opts());
+  });
 
   const partCreateurPct = $derived(
     Math.max(0, (resultat.disponibleCreateur / resultat.prixVente) * 100),
@@ -135,7 +159,7 @@
     <div class="kpi-grid">
       <div class="kpi kpi--creator">
         <span class="kpi-label">Disponible créateur (4&nbsp;h avec Thomas)</span>
-        <strong class="kpi-value">{formatEuro(resultat.disponibleCreateur)}</strong>
+        <strong class="kpi-value">{formatEuro(tCreateur.current)}</strong>
         <span class="kpi-sub">
           {formatEuro(resultat.disponibleCreateurParHeure)}/h avant autres charges
         </span>
@@ -143,7 +167,7 @@
 
       <div class="kpi">
         <span class="kpi-label">Si photos faites seul ({resultat.heuresSiPhotosSeul}&nbsp;h)</span>
-        <strong class="kpi-value">{formatEuro(resultat.disponibleSiPhotosSeul)}</strong>
+        <strong class="kpi-value">{formatEuro(tSeul.current)}</strong>
         <span class="kpi-sub">
           {formatEuro(resultat.disponibleParHeureSiPhotosSeul)}/h · +3&nbsp;h mobilisées
         </span>
@@ -151,16 +175,16 @@
 
       <div class="kpi">
         <span class="kpi-label">Part d’Écho retenue</span>
-        <strong class="kpi-value">{formatEuro(resultat.partEcho)}</strong>
+        <strong class="kpi-value">{formatEuro(tEcho.current)}</strong>
         <span class="kpi-sub">
           Avant Écho&nbsp;: {formatEuro(resultat.disponibleOreeAvantEcho)} (HT {formatEuro(resultat.commissionHt)})
         </span>
       </div>
 
-      <div class="kpi">
+      <div class="kpi" class:kpi--alert={resultat.disponibleOree < 0}>
         <span class="kpi-label">Disponible Orée (avant autres coûts)</span>
         <strong class="kpi-value" class:is-neg={resultat.disponibleOree < 0}>
-          {formatEuro(resultat.disponibleOree)}
+          {formatEuro(tOree.current)}
         </strong>
         <span class="kpi-sub">
           TVA {formatEuro(resultat.tvaSurCommission)} · paiement {formatEuro(resultat.fraisPaiement)} · coord. {formatEuro(resultat.coutCoordination)}
@@ -172,12 +196,8 @@
       <div class="seg seg--creator" style={`width:${partCreateurPct.toFixed(1)}%`} title={`Créateur : ${formatEuro(resultat.disponibleCreateur)}`}></div>
       <div class="seg seg--direct" style={`width:${partFraisDirectsPct.toFixed(1)}%`} title={`Photos & matières : ${formatEuro(resultat.fraisDirectsCreateur)}`}></div>
       <div class="seg seg--costs" style={`width:${partCoutsOreePct.toFixed(1)}%`} title={`TVA, paiement & coordination`}></div>
-      {#if partEchoPct > 0}
-        <div class="seg seg--interm" style={`width:${partEchoPct.toFixed(1)}%`} title={`Part d’Écho : ${formatEuro(resultat.partEcho)}`}></div>
-      {/if}
-      {#if partOreePct > 0}
-        <div class="seg seg--oree" style={`width:${partOreePct.toFixed(1)}%`} title={`Disponible Orée : ${formatEuro(resultat.disponibleOree)}`}></div>
-      {/if}
+      <div class="seg seg--interm" style={`width:${partEchoPct.toFixed(1)}%`} title={`Part d’Écho : ${formatEuro(resultat.partEcho)}`}></div>
+      <div class="seg seg--oree" style={`width:${partOreePct.toFixed(1)}%`} title={`Disponible Orée : ${formatEuro(resultat.disponibleOree)}`}></div>
     </div>
 
     <ul class="bar-legend">
@@ -240,6 +260,7 @@
   .preset-btn {
     min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--border-strong);
     border-radius: var(--radius-md); background: var(--bg-surface-alt); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
   }
   .preset-btn:hover { border-color: var(--accent-action); background: var(--color-terracotta-light); }
   .preset-btn--active { background: var(--color-canopy); border-color: var(--color-canopy); color: var(--color-linen); }
@@ -254,14 +275,20 @@
   }
   .kpi-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-3); margin-bottom: var(--space-4); }
   @media (min-width: 32rem) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .kpi { padding: var(--space-3) var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface-alt); }
+  .kpi {
+    padding: var(--space-3) var(--space-4); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md); background: var(--bg-surface-alt);
+    transition: border-color 200ms ease, background 200ms ease;
+  }
   .kpi--creator { border-color: var(--accent-action); background: var(--color-terracotta-light); }
+  .kpi--alert { border-color: var(--accent-burgundy); }
   .kpi-label { display: block; font-size: 0.8rem; color: var(--fg-muted); margin-bottom: 0.25rem; }
   .kpi-value { display: block; font-family: var(--font-display); font-size: 1.42rem; font-weight: 600; color: var(--fg-heading); line-height: 1.2; font-variant-numeric: tabular-nums; }
   .kpi-value.is-neg { color: var(--accent-burgundy); }
   .kpi-sub { display: block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--fg-muted); margin-top: 0.3rem; line-height: 1.45; }
   .fallback-caption { font-size: 0.84rem; color: var(--fg-muted); margin-bottom: 0.45rem; }
   .stack-bar { display: flex; height: 1.35rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--border-subtle); margin-bottom: var(--space-2); }
+  .seg { transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
   .seg--creator { background: var(--seg-creator); }
   .seg--direct { background: #8c7a6b; }
   .seg--costs { background: var(--seg-costs); }
@@ -279,5 +306,7 @@
     margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4);
     border-left: 3px solid var(--accent-burgundy); background: var(--bg-surface);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.88rem;
+    animation: alert-in 180ms ease-out;
   }
+  @keyframes alert-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 </style>

@@ -136,8 +136,15 @@ async function auditerNavigateur() {
       "/livre/chapitres/manifeste/01-manifeste/",
       "/livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/",
       "/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/",
+      "/livre/chapitres/livre-fondateur/06-transmettre-proteger-et-durer/",
+      "/livre/chapitres/fonctionnement/02-ventes-commissions-et-echo/",
+      "/livre/chapitres/fonctionnement/03-releves-travail-et-moyens/",
+      "/livre/chapitres/fonctionnement/04-transmettre-decider-et-sortir/",
       "/livre/chapitres/fonctionnement/05-fiches-et-essais/",
+      "/livre/chapitres/cahier-de-recherche/01-revenus-oiseau-et-commissions/",
       "/livre/chapitres/cahier-de-recherche/02-cout-du-travail-et-atelier/",
+      "/livre/chapitres/cahier-de-recherche/03-cadres-depart-et-risque/",
+      "/livre/chapitres/cahier-de-recherche/04-transmission-temps-et-essais/",
       "/livre/glossaire/",
       "/livre/mes-notes/",
       "/livre/editions/",
@@ -170,16 +177,28 @@ async function auditerNavigateur() {
       if (overflow) process.exitCode = 1;
     }
 
-    // Simulateur Oiseau (300 €) — changement de preset vers "Plafond 50 % TTC"
+    // Simulateur Oiseau (300 €) — changement de preset vers "Plafond 50 % TTC" (attendre la fin du Tween 260ms)
     await page.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/`, { waitUntil: "networkidle" });
     await page.locator("#simulateur-oiseau").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
     const oiseauAvant = (await page.locator("#simulateur-oiseau .kpi").nth(3).locator(".kpi-value").textContent())?.trim();
     await page.locator("#simulateur-oiseau .preset-btn", { hasText: "Plafond 50 % TTC" }).click();
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(450);
     const oiseauApres = (await page.locator("#simulateur-oiseau .kpi").nth(3).locator(".kpi-value").textContent())?.trim();
     console.log(`  Simulateur Oiseau v0.23: Léa="${oiseauAvant}" | Plafond 50% TTC="${oiseauApres}"`);
     if (!oiseauAvant?.includes("12,50") || !oiseauApres?.includes("2,50")) process.exitCode = 1;
+
+    // Vérification interactive rapide des nouveaux micro-schémas (Niveau 3)
+    await page.locator("#trajet-commission").scrollIntoViewIfNeeded();
+    await page.locator("#trajet-commission button", { hasText: "Étape suivante" }).click();
+    await page.waitForTimeout(200);
+    const trajetTxt = (await page.locator("#trajet-commission .step-idx").textContent()) || "";
+    await page.locator("#bascule-temps-marc").scrollIntoViewIfNeeded();
+    await page.locator("#bascule-temps-marc .preset-btn", { hasText: "Photos de Marc" }).click();
+    await page.waitForTimeout(200);
+    const marcTxt = (await page.locator("#bascule-temps-marc .bars").textContent()) || "";
+    console.log(`  Schémas animés N3: trajet="${trajetTxt.trim()}" | marcSeul200=${marcTxt.includes("200,00")}`);
+    if (!trajetTxt.includes("2 / 5") || !marcTxt.includes("200,00")) process.exitCode = 1;
 
     // Popover glossaire + Échap
     await page.goto(`http://127.0.0.1:${port}/livre/chapitres/manifeste/01-manifeste/`, { waitUntil: "networkidle" });

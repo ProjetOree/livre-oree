@@ -79,6 +79,7 @@ function nettoyerMdx(source) {
   body = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
   body = body.replace(/<SimulateurOiseau[\s\S]*?\/>/g, tableauOiseauMd());
   body = body.replace(/<SimulateurAtelier[\s\S]*?\/>/g, tableauAtelierMd());
+  body = body.replace(/<(?:TrajetCommission|BasculeTempsMarc|FenetreEcho|FriseTransmission|FriseCamille|ComparateurRisque)[\s\S]*?\/>/g, "");
   body = body.replace(/<CarteCanopee[\s\S]*?\/>/g, () => {
     const eco = JSON.parse(readFileSync(join(DATA_DIR, "ecosysteme.json"), "utf-8"));
     return eco.noeuds

@@ -236,6 +236,44 @@ function initHeadingAnchors(): void {
     a.textContent = "#";
     h.appendChild(a);
   });
+
+  // Indicateur discret de section active dans le sommaire latéral desktop
+  const tocLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.chapter-toc-desktop a[href^="#"]'),
+  );
+  if (tocLinks.length === 0 || typeof IntersectionObserver === "undefined") return;
+
+  const mapById = new Map<string, HTMLAnchorElement>();
+  for (const link of tocLinks) {
+    const id = link.getAttribute("href")?.slice(1);
+    if (id) mapById.set(id, link);
+  }
+  const sections = Array.from(article.querySelectorAll<HTMLHeadingElement>("h2[id]")).filter((h) =>
+    mapById.has(h.id),
+  );
+  if (sections.length === 0) return;
+
+  const marquer = (id: string) => {
+    for (const [key, link] of mapById) {
+      if (key === id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+
+  marquer(sections[0].id);
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length > 0) {
+        marquer(visible[0].target.id);
+      }
+    },
+    { rootMargin: "-15% 0px -70% 0px", threshold: 0 },
+  );
+  sections.forEach((h) => observer.observe(h));
 }
 
 function syncNotesBadgeInitial(): void {

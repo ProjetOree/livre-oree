@@ -14,6 +14,7 @@ statut: "discussion"
 ---
 
 import Terme from "../../../components/web/Terme.astro";
+import TrajetCommission from "../../../components/web/TrajetCommission.svelte";
 
 ## Lire un relevé de vente
 
@@ -37,6 +38,8 @@ Simulation avec une commission de 20 % du prix public et une TVA hypothétique d
 Si Marc avait pris les photos en trois heures, il lui serait resté 200 € pour sept heures de travail, soit 28,57 € par heure. Avec Thomas, il lui reste 140 € pour quatre heures, soit 35 € par heure, avant ses autres charges.
 
 Marc peut consacrer les trois heures récupérées à un proche. S’il préfère augmenter son revenu total, il doit dégager plus de 60 € supplémentaires avec ce temps. À lui d’en décider.
+
+<TrajetCommission client:visible />
 
 ## Quand l’oiseau reste à l’atelier
 

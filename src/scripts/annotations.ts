@@ -201,6 +201,7 @@ function appliquerSurlignages(
   root: HTMLElement,
   annotations: readonly Annotation[],
   onClickAnnotation: (ann: Annotation) => void,
+  highlightNewId?: string,
 ): void {
   retirerSurlignages(root);
 
@@ -226,7 +227,7 @@ function appliquerSurlignages(
       range.setStart(slice.node, slice.from);
       range.setEnd(slice.node, slice.to);
       const mark = document.createElement("mark");
-      mark.className = "oree-hl";
+      mark.className = highlightNewId && ann.id === highlightNewId ? "oree-hl oree-hl--new" : "oree-hl";
       mark.dataset.hlColor = ann.couleur;
       mark.dataset.hlId = ann.id;
       mark.title = ann.note
@@ -632,6 +633,8 @@ function initChapitre(): void {
         pendingSelection = null;
         window.getSelection()?.removeAllRanges();
         fermerBarre();
+        rafraichir(nouvelle.id);
+        return;
       }
       rafraichir();
     },
@@ -685,7 +688,7 @@ function initChapitre(): void {
     if (e.target === nbDialog) nbDialog.close();
   });
 
-  const rafraichir = () => {
+  const rafraichir = (highlightNewId?: string) => {
     const toutes = lireAnnotations();
     const duChapitre = filtrerAnnotationsParChapitre(toutes, slug);
     synchroniserCompteurs(toutes.length);
@@ -693,7 +696,7 @@ function initChapitre(): void {
       toutes.length === 0
         ? "Aucune note enregistrée dans le livre pour l’instant."
         : `${duChapitre.length} note${duChapitre.length > 1 ? "s" : ""} sur ce chapitre · ${toutes.length} au total dans le livre (les exports incluent tout le livre).`;
-    appliquerSurlignages(article, duChapitre, (ann) => dlg.ouvrirPourEdition(ann));
+    appliquerSurlignages(article, duChapitre, (ann) => dlg.ouvrirPourEdition(ann), highlightNewId);
     rendreListeNotes(nbList, duChapitre, {
       emptyMessage:
         "Aucun surlignage sur ce chapitre pour l’instant. Sélectionnez une phrase pour la surligner ou ajouter une note.",
@@ -779,7 +782,7 @@ function initChapitre(): void {
           pendingSelection = null;
           window.getSelection()?.removeAllRanges();
           fermerBarre();
-          rafraichir();
+          rafraichir(nouvelle.id);
         });
         swatches.appendChild(sw);
       }

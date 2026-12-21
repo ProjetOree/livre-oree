@@ -127,10 +127,11 @@
         <path
           d={cheminFlux(f, fluxVisibles)}
           fill="none"
+          class:flux-actif={estLie}
           stroke={couleurFlux(f.type)}
           stroke-width={estLie ? 3 : 1.75}
-          stroke-dasharray={f.type === "decisions" ? "6 4" : undefined}
-          stroke-opacity={estLie ? 0.95 : 0.42}
+          stroke-dasharray={f.type === "decisions" ? "6 4" : estLie ? "8 5" : undefined}
+          stroke-opacity={estLie ? 0.95 : 0.34}
         />
       {/each}
 
@@ -201,23 +202,25 @@
   </figure>
 
   <!-- Fiche de détail sous le schéma (jamais au survol seul) -->
-  <div class="node-detail no-print" aria-live="polite">
-    <div class="node-detail-head">
-      <span class="node-dot" style={`background:${noeudActif.couleur}`}></span>
-      <div>
-        <strong style="font-family:var(--font-display); font-size:1.18rem; color:var(--fg-heading);">
-          {noeudActif.label}
-        </strong>
-        <span class="node-meta">
-          {noeudActif.roleCourt} · {noeudActif.persona} · {noeudActif.college}
-        </span>
+  {#key selectionId}
+    <div class="node-detail node-detail--anim no-print" aria-live="polite">
+      <div class="node-detail-head">
+        <span class="node-dot" style={`background:${noeudActif.couleur}`}></span>
+        <div>
+          <strong style="font-family:var(--font-display); font-size:1.18rem; color:var(--fg-heading);">
+            {noeudActif.label}
+          </strong>
+          <span class="node-meta">
+            {noeudActif.roleCourt} · {noeudActif.persona} · {noeudActif.college}
+          </span>
+        </div>
       </div>
+      <p style="margin:0.65rem 0 0.45rem;">{noeudActif.description}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--fg-muted);">
+        <strong>Engagement&nbsp;:</strong> {noeudActif.engagement}
+      </p>
     </div>
-    <p style="margin:0.65rem 0 0.45rem;">{noeudActif.description}</p>
-    <p style="margin:0; font-size:0.86rem; color:var(--fg-muted);">
-      <strong>Engagement&nbsp;:</strong> {noeudActif.engagement}
-    </p>
-  </div>
+  {/key}
 
   <!-- Liste descriptive sémantique (lecteurs d'écran, sans JS et export PDF/EPUB) -->
   <dl class="ecosystem-dl">
@@ -276,6 +279,33 @@
   .ecosystem-svg {
     width: 100%;
     display: block;
+  }
+
+  .ecosystem-svg path {
+    transition: stroke-opacity 220ms ease, stroke-width 220ms ease;
+  }
+
+  .ecosystem-svg path.flux-actif {
+    animation: flux-flow 2.4s linear infinite;
+  }
+
+  @keyframes flux-flow {
+    from { stroke-dashoffset: 26; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .node-detail--anim {
+    animation: detail-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes detail-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .map-node rect,
+  .map-node circle {
+    transition: fill 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
   }
 
   .map-node {

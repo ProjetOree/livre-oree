@@ -15,6 +15,8 @@ statut: "discussion"
 
 import Terme from "../../../components/web/Terme.astro";
 import SimulateurOiseau from "../../../components/web/SimulateurOiseau.svelte";
+import TrajetCommission from "../../../components/web/TrajetCommission.svelte";
+import BasculeTempsMarc from "../../../components/web/BasculeTempsMarc.svelte";
 
 ## Trois façons de faire vivre Orée
 
@@ -91,6 +93,8 @@ Les 12,50 € restants doivent encore participer aux frais communs. Les 140 € 
 
 <SimulateurOiseau client:visible />
 
+<TrajetCommission client:visible />
+
 ## Trois heures rendues à Marc
 
 Sur les 100 € de frais directs de l’oiseau vendu, le bois et les fournitures ont coûté 40 €. La séance de Thomas a coûté 60 €. Marc a passé quatre heures à sculpter. Il pense qu’il en aurait passé trois de plus à prendre les photos.
@@ -106,6 +110,8 @@ Marc gagne davantage par heure et il lui reste moins d’argent au total. Ces de
 S’il veut retrouver les 60 € qu’il a confiés à Thomas, il faut qu’il puisse dégager cette somme pendant les trois heures récupérées. Cela suppose un autre travail disponible, payé et compatible avec son emploi du temps.
 
 Il peut préférer passer l’après-midi avec un proche. Dans ce cas, le temps libre a du prix même si aucune nouvelle commande ne le prouve. Et pour Thomas, ces heures de photographie font peut-être partie du métier qu’il essaie de construire.
+
+<BasculeTempsMarc client:visible />
 
 ## Quand rien ne se vend
 

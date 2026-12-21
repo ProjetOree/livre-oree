@@ -14,6 +14,7 @@ statut: "discussion"
 ---
 
 import Terme from "../../../components/web/Terme.astro";
+import FenetreEcho from "../../../components/web/FenetreEcho.svelte";
 
 ## Qui vend, qui facture ?
 
@@ -84,6 +85,8 @@ Léa peut donc toucher la part d’Écho lorsqu’elle apporte l’acheteur de s
 À préciser avant application. Le consentement au suivi, les liens concurrents, le panier de plusieurs vendeurs, les retours et la date de paiement. Sans attribution, aucune part d’Écho individuelle n’est due.
 
 Le relevé indique la commande, le bénéficiaire, la base et la part, puis la date du versement ou la correction motivée. Garder la trace des contestations.
+
+<FenetreEcho client:visible />
 
 ## Du panier à la livraison
 

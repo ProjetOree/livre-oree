@@ -15,6 +15,7 @@ statut: "discussion"
 
 import Terme from "../../../components/web/Terme.astro";
 import SimulateurOiseau from "../../../components/web/SimulateurOiseau.svelte";
+import BasculeTempsMarc from "../../../components/web/BasculeTempsMarc.svelte";
 
 ## Qui paiera mercredi prochain ?
 
@@ -74,6 +75,8 @@ Commission de 20 % du prix public, taxe sur la valeur ajoutée (TVA) de 20 % sur
 Si Marc avait pris les photos en trois heures, il lui serait resté 200 € pour sept heures de travail, soit 28,57 € par heure. Avec Thomas, il lui reste 140 € pour quatre heures, soit 35 € par heure, avant ses autres charges.
 
 Marc peut consacrer les trois heures récupérées à un proche. S’il préfère augmenter son revenu total, il doit dégager plus de 60 € supplémentaires avec ce temps. À lui d’en décider.
+
+<BasculeTempsMarc client:visible />
 
 ## Que reste-t-il de la commission ?
 
