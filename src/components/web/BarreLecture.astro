@@ -86,6 +86,13 @@ const estActif = (target: string) =>
         Glossaire
       </a>
       <a
+        href={withBase("/reperes")}
+        class="nav-link"
+        aria-current={estActif("/reperes") ? "page" : undefined}
+      >
+        Repères
+      </a>
+      <a
         href={withBase("/mes-notes")}
         class="nav-link"
         aria-current={estActif("/mes-notes") ? "page" : undefined}
@@ -234,6 +241,21 @@ const estActif = (target: string) =>
     </div>
   </div>
 
+  <div class="prefs-group">
+    <span class="prefs-label">Lecture concentrée et repères</span>
+    <div class="prefs-row">
+      <button type="button" class="pref-chip" data-toggle-zen aria-pressed="false">Mode Zen</button>
+      <button type="button" class="pref-chip" data-toggle-focus aria-pressed="false">Focus paragraphe</button>
+      <button type="button" class="pref-chip" data-toggle-regle aria-pressed="false">Règle de lecture</button>
+      <button type="button" class="pref-chip" data-open-reperes>Repères du livre</button>
+      <button type="button" class="pref-chip" data-open-shortcuts>Raccourcis (?)</button>
+    </div>
+    <label class="pref-toggle-label" style="margin-top:0.55rem;">
+      <input type="checkbox" data-toggle-shortcuts checked />
+      <span>Activer les raccourcis clavier à une touche</span>
+    </label>
+  </div>
+
   <div class="prefs-footer">
     <button type="button" class="btn btn-secondary btn-small" data-prefs-reset>
       Réglages par défaut
@@ -262,3 +284,50 @@ const estActif = (target: string) =>
     </p>
   </div>
 </dialog>
+
+<dialog id="shortcuts-dialog" class="shortcuts-dialog" aria-labelledby="shortcuts-title">
+  <div class="search-header">
+    <h2 id="shortcuts-title">Raccourcis clavier</h2>
+    <button type="button" class="tool-btn" data-close-shortcuts aria-label="Fermer">Fermer</button>
+  </div>
+  <label class="pref-toggle-label" style="margin-bottom:0.5rem;">
+    <input type="checkbox" data-toggle-shortcuts checked />
+    <span>Activer les raccourcis à une touche</span>
+  </label>
+  <table class="shortcut-table">
+    <tbody>
+      <tr><td><kbd>/</kbd></td><td>Ouvrir la recherche</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Ouvrir la recherche (toujours actif)</td></tr>
+      <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td>Paragraphe suivant / précédent</td></tr>
+      <tr><td><kbd>m</kbd></td><td>Poser un marque-page sur le paragraphe actif</td></tr>
+      <tr><td><kbd>b</kbd></td><td>Revenir au passage précédent</td></tr>
+      <tr><td><kbd>z</kbd></td><td>Activer ou quitter le mode Zen</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Afficher cette aide</td></tr>
+    </tbody>
+  </table>
+</dialog>
+
+<dialog id="reperes-dialog" class="reperes-dialog" aria-labelledby="reperes-dlg-title">
+  <div class="search-header">
+    <h2 id="reperes-dlg-title">Repères du livre</h2>
+    <div style="display:flex; gap:0.4rem; align-items:center;">
+      <a class="btn btn-secondary btn-small" href={withBase("/reperes")}>Page complète →</a>
+      <button type="button" class="tool-btn" data-close-reperes aria-label="Fermer">Fermer</button>
+    </div>
+  </div>
+  <div class="rep-tabs" role="tablist" aria-label="Catégories de repères">
+    <button type="button" class="pref-chip" data-rep-tab="visuels" aria-pressed="true">Schémas &amp; simulateurs</button>
+    <button type="button" class="pref-chip" data-rep-tab="personnages" aria-pressed="false">Personnages</button>
+    <button type="button" class="pref-chip" data-rep-tab="notions" aria-pressed="false">Notions</button>
+    <button type="button" class="pref-chip" data-rep-tab="tableaux" aria-pressed="false">Tableaux</button>
+  </div>
+  <div data-reperes-dlg-body>
+    <p style="font-size:0.9rem; color:var(--fg-muted);">Chargement de l’index…</p>
+  </div>
+</dialog>
+
+<div class="reading-ruler no-print" aria-hidden="true" data-reading-ruler></div>
+<div class="zen-bar no-print" role="region" aria-label="Contrôles du mode Zen">
+  <button type="button" data-zen-fullscreen hidden>Plein écran</button>
+  <button type="button" data-toggle-zen>Quitter le mode Zen</button>
+</div>

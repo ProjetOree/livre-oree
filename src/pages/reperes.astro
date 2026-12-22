@@ -1,0 +1,239 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../config/site";
+import { construireIndexReperes } from "../lib/reperes-loader";
+import { chargerVersions } from "../lib/versions";
+
+const { livre } = chargerVersions();
+const entries = (await getCollection("livre")).sort(
+  (a, b) => a.data.ordreGlobal - b.data.ordreGlobal,
+);
+const index = construireIndexReperes(
+  entries.map((e) => ({ slug: e.id, titre: e.data.titre, volume: e.data.volume })),
+);
+const schemas = index.visuels.filter((v) => v.type === "schema");
+const simulateurs = index.visuels.filter((v) => v.type === "simulateur");
+---
+
+<BaseLayout
+  title="Repères du livre · Orée"
+  description="Index éditorial complet d’Orée : personnages récurrents, notions clés, schémas interactifs, simulateurs, tableaux et parcours thématiques."
+>
+  <div class="reperes-wrap" data-reperes-page>
+    <p class="eyebrow">Index éditorial · Édition {livre.edition}</p>
+    <h1>Repères du livre</h1>
+    <p class="lead">
+      Retrouvez en un coup d’œil les personnages, les notions, les schémas, les simulateurs et les
+      tableaux des quatre volumes, ainsi que trois parcours de lecture thématiques.
+    </p>
+
+    <section class="rep-section" aria-labelledby="rep-parcours">
+      <h2 id="rep-parcours">Parcours thématiques</h2>
+      <div class="rep-grid">
+        {
+          index.parcours.map((p) => (
+            <article class="rep-card">
+              <span class="widget-kicker">{p.etapes.length} étapes</span>
+              <h3>{p.titre}</h3>
+              <p>{p.description}</p>
+              <ol class="rep-steps">
+                {p.etapes.map((e) => (
+                  <li>
+                    <a href={withBase(`/chapitres/${e.slug}`)}>{e.titre}</a>
+                  </li>
+                ))}
+              </ol>
+              <button
+                type="button"
+                class="btn btn-secondary btn-small no-print"
+                style="margin-top:auto;"
+                data-start-parcours={JSON.stringify(p)}
+              >
+                Lancer ce parcours →
+              </button>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="rep-section" aria-labelledby="rep-visuels">
+      <h2 id="rep-visuels">Simulateurs et schémas ({index.visuels.length})</h2>
+      <div class="rep-grid">
+        {
+          [...simulateurs, ...schemas].map((v) => (
+            <article class="rep-card">
+              <span class="widget-kicker">{v.type === "simulateur" ? "Simulateur" : "Schéma"}</span>
+              <h3>
+                <a href={withBase(`/chapitres/${v.slug}#${v.ancre}`)}>{v.titre}</a>
+              </h3>
+              <p>{v.resume}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="rep-section" aria-labelledby="rep-persos">
+      <h2 id="rep-persos">Personnages et situations ({index.personnages.length})</h2>
+      <div class="rep-grid">
+        {
+          index.personnages.map((p) => (
+            <article class="rep-card" id={`perso-${p.id}`}>
+              <span class="widget-kicker">{p.role} · {p.total} mentions</span>
+              <h3>{p.nom}</h3>
+              <p>{p.description}</p>
+              <ul class="rep-occ-list">
+                {p.chapitres.slice(0, 5).map((c) => (
+                  <li>
+                    <a href={withBase(`/chapitres/${c.slug}`)}>{c.titre}</a>
+                    <span class="rep-count">{c.count}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="rep-section" aria-labelledby="rep-notions">
+      <h2 id="rep-notions">Notions du glossaire ({index.notions.length})</h2>
+      <div class="rep-grid">
+        {
+          index.notions.map((n) => (
+            <article class="rep-card">
+              <span class="widget-kicker">{n.categorie} · {n.total} mentions</span>
+              <h3>
+                <a href={withBase(`/glossaire#${n.id}`)}>{n.terme}</a>
+              </h3>
+              <p>{n.resume}</p>
+              {n.chapitres.length > 0 && (
+                <ul class="rep-occ-list">
+                  {n.chapitres.slice(0, 4).map((c) => (
+                    <li>
+                      <a href={withBase(`/chapitres/${c.slug}`)}>{c.titre}</a>
+                      <span class="rep-count">{c.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="rep-section" aria-labelledby="rep-tableaux">
+      <h2 id="rep-tableaux">Tableaux de référence ({index.tableaux.length})</h2>
+      <ul class="rep-table-list">
+        {
+          index.tableaux.map((t) => (
+            <li>
+              <a href={withBase(`/chapitres/${t.slug}#${t.ancre}`)}>
+                <strong>{t.titre}</strong>
+              </a>
+              <span class="rep-table-meta">
+                {t.chapitreTitre} · {t.lignes} ligne{t.lignes > 1 ? "s" : ""}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .reperes-wrap {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter) var(--space-16);
+  }
+  .rep-section {
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .rep-section h2 {
+    margin-top: 0;
+  }
+  .rep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: var(--space-4);
+  }
+  .rep-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+  }
+  .rep-card h3 {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1.15rem;
+  }
+  .rep-card h3 a {
+    color: var(--fg-heading);
+    text-decoration: none;
+  }
+  .rep-card h3 a:hover {
+    color: var(--accent-action);
+    text-decoration: underline;
+  }
+  .rep-card p {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    margin: 0 0 var(--space-3);
+  }
+  .rep-steps {
+    margin: 0 0 var(--space-4);
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+  }
+  .rep-occ-list {
+    list-style: none;
+    padding: 0;
+    margin: auto 0 0;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: var(--space-2);
+    font-size: 0.84rem;
+    display: grid;
+    gap: 0.22rem;
+  }
+  .rep-occ-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .rep-count {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--fg-muted);
+  }
+  .rep-table-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .rep-table-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+  }
+  .rep-table-meta {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--fg-muted);
+  }
+</style>

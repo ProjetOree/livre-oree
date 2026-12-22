@@ -35,6 +35,11 @@
     hyphens: auto !important;
   }
 
+  :root[data-focus="true"] [data-chapter-article] [data-b] {
+    opacity: 1 !important;
+    outline: none !important;
+  }
+
   .topbar,
   .reading-progress,
   .chapter-toc,
@@ -50,6 +55,13 @@
   .read-badge,
   .global-progress,
   .vol-progress,
+  .zen-bar,
+  .reading-ruler,
+  .parcours-bar,
+  .reperes-dialog,
+  .concordance-dialog,
+  .shortcuts-dialog,
+  .share-pack-banner,
   [data-reading-remaining],
   .search-dialog,
   .no-print,

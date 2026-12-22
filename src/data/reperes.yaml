@@ -1,0 +1,153 @@
+personnages:
+  - id: marc
+    nom: Marc
+    role: "Sculpteur sur bois (exemple central)"
+    description: "Sculpte un oiseau en bois. Sert de fil rouge pour réfléchir à la liberté de vendre ou de garder, au temps photographié et à la commission de 20 à 30 %."
+    mots: ["Marc"]
+  - id: camille
+    nom: Camille
+    role: "Accompagnante et Éclaireuse (exemple)"
+    description: "Passe deux heures avec Marc, accompagne sans prendre de droit permanent sur les ventes, et teste le passage de 32 h à 28 h."
+    mots: ["Camille"]
+  - id: lea
+    nom: Léa
+    role: "Écho et relais (exemple)"
+    description: "Raconte le travail de Marc et peut percevoir une part d’Écho éventuelle commande par commande sur une fenêtre de 30 jours."
+    mots: ["Léa"]
+  - id: ines
+    nom: Inès
+    role: "Créatrice et atelier (exemple)"
+    description: "Intervient dans les exemples d’atelier, de risque partagé et de création collective."
+    mots: ["Inès"]
+  - id: thomas
+    nom: Thomas
+    role: "Bâtisseur et coordination (exemple)"
+    description: "Assure la continuité, la coordination et la préparation des outils communs."
+    mots: ["Thomas"]
+  - id: noe
+    nom: Noé
+    role: "Semeur à l’origine d’un projet (exemple)"
+    description: "Conçoit une activité transmissible avant de passer le relais à Salomé."
+    mots: ["Noé"]
+  - id: salome
+    nom: Salomé
+    role: "Repreneuse (exemple)"
+    description: "Reprend l’activité conçue par Noé grâce à une transmission préparée et rémunérée des deux côtés."
+    mots: ["Salomé"]
+  - id: nora
+    nom: Nora
+    role: "Apport en argent et en travail (exemple)"
+    description: "Illustre le risque financier et l’engagement sur un projet partagé (23 000 €)."
+    mots: ["Nora"]
+  - id: sam
+    nom: Sam
+    role: "Devis et cadre de sortie (exemple)"
+    description: "Illustre l’importance d’un devis borné et d’une sortie propre avant les premiers frais."
+    mots: ["Sam"]
+  - id: paul
+    nom: Paul
+    role: "Acheteur (exemple)"
+    description: "Représente l’acheteur informé du prix réel et du bénéficiaire éventuel d’une part d’Écho."
+    mots: ["Paul"]
+
+visuels:
+  - id: simulateur-oiseau
+    type: simulateur
+    titre: "Simulateur : Un autre oiseau vendu 300 €"
+    resume: "Tester la commission (20 à 30 %), la part d’Écho et le temps de Marc (4 h ou 7 h)."
+    slug: livre-fondateur/04-economie-et-temps-de-marc
+    ancre: simulateur-oiseau
+  - id: simulateur-atelier
+    type: simulateur
+    titre: "Simulateur : Atelier de douze personnes"
+    resume: "Comparer 45 €/h et 55,30 €/h, mesurer l’avance avec acompte de 625 € et le prix d’équilibre."
+    slug: cahier-de-recherche/02-cout-du-travail-et-atelier
+    ancre: simulateur-atelier
+  - id: carte-canopee
+    type: schema
+    titre: "Carte de l’écosystème La Canopée"
+    resume: "Les huit rôles et lieux envisagés autour de la coopérative."
+    slug: livre-fondateur/02-ouvrir-la-porte-et-roles
+    ancre: canopee
+  - id: arbre-roles
+    type: schema
+    titre: "Parcours des rôles selon la saison"
+    resume: "Comment une même personne passe d’un rôle à l’autre sans étiquette figée."
+    slug: livre-fondateur/02-ouvrir-la-porte-et-roles
+    ancre: roles
+  - id: trajet-commission
+    type: schema
+    titre: "Trajet de la commission (pas à pas)"
+    resume: "Cinq étapes pour suivre chaque euro sur un oiseau vendu 300 €."
+    slug: fonctionnement/03-releves-travail-et-moyens
+    ancre: trajet-commission
+  - id: bascule-temps-marc
+    type: schema
+    titre: "Trois heures rendues à Marc"
+    resume: "Comparer le disponible total et le disponible horaire selon qui prend les photos."
+    slug: livre-fondateur/04-economie-et-temps-de-marc
+    ancre: bascule-temps-marc
+  - id: fenetre-echo
+    type: schema
+    titre: "Fenêtre de la part d’Écho"
+    resume: "30 jours et première commande attribuée, sans lien permanent à une personne."
+    slug: fonctionnement/02-ventes-commissions-et-echo
+    ancre: fenetre-echo
+  - id: frise-transmission
+    type: schema
+    titre: "Rémunérer les deux côtés de la transmission"
+    resume: "Conception, mise en service et passation documentée entre Noé et Salomé."
+    slug: livre-fondateur/06-transmettre-proteger-et-durer
+    ancre: frise-transmission
+  - id: frise-camille
+    type: schema
+    titre: "Le vendredi de Camille et les 12 h d’essai"
+    resume: "Visualiser le passage de 32 h à 28 h et les heures reprises en relais."
+    slug: cahier-de-recherche/04-transmission-temps-et-essais
+    ancre: frise-camille
+  - id: comparateur-risque
+    type: schema
+    titre: "Visualiser qui supporte la perte"
+    resume: "Mettre en regard le risque de Nora (23 000 €) et le devis borné de Sam."
+    slug: cahier-de-recherche/03-cadres-depart-et-risque
+    ancre: comparateur-risque
+
+parcours:
+  - id: decouverte
+    titre: "Découverte rapide (20 min)"
+    description: "L’intention d’Orée, les rôles proposés et l’économie de l’oiseau vendu."
+    etapes:
+      - slug: manifeste/01-manifeste
+        titre: "Manifeste"
+      - slug: livre-fondateur/01-intention-et-engagements
+        titre: "Intention et engagements"
+      - slug: livre-fondateur/02-ouvrir-la-porte-et-roles
+        titre: "Rôles et La Canopée"
+      - slug: livre-fondateur/04-economie-et-temps-de-marc
+        titre: "Économie de Marc"
+  - id: chiffres
+    titre: "Parcours chiffré et risques"
+    description: "Commission, coût horaire réel, acompte et cadre juridique français."
+    etapes:
+      - slug: fonctionnement/02-ventes-commissions-et-echo
+        titre: "Ventes et Écho"
+      - slug: fonctionnement/03-releves-travail-et-moyens
+        titre: "Relevés et moyens"
+      - slug: cahier-de-recherche/01-revenus-oiseau-et-commissions
+        titre: "Revenus de l’oiseau"
+      - slug: cahier-de-recherche/02-cout-du-travail-et-atelier
+        titre: "Coût de l’atelier"
+      - slug: cahier-de-recherche/03-cadres-depart-et-risque
+        titre: "Cadres et risque"
+  - id: gouvernance
+    titre: "Coopérer, transmettre et partir"
+    description: "Décisions collectives, fiches d’accord, essais sans engagement et passation."
+    etapes:
+      - slug: livre-fondateur/03-cooperer-decider-et-partir
+        titre: "Coopérer et partir"
+      - slug: livre-fondateur/06-transmettre-proteger-et-durer
+        titre: "Transmettre et durer"
+      - slug: fonctionnement/04-transmettre-decider-et-sortir
+        titre: "Règles de passation"
+      - slug: fonctionnement/05-fiches-et-essais
+        titre: "Fiches et essais"

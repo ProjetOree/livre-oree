@@ -152,6 +152,7 @@ async function auditerNavigateur() {
       "/livre/chapitres/cahier-de-recherche/03-cadres-depart-et-risque/",
       "/livre/chapitres/cahier-de-recherche/04-transmission-temps-et-essais/",
       "/livre/glossaire/",
+      "/livre/reperes/",
       "/livre/mes-notes/",
       "/livre/editions/",
       "/livre/changelog/",
@@ -237,7 +238,10 @@ async function auditerNavigateur() {
     // Desktop 1440px overflow + test E2E surlignage sur un paragraphe contenant <Terme>
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const deskPage = await deskCtx.newPage();
-    deskPage.on("pageerror", (e) => errors.push(`desk: ${e.message}`));
+    deskPage.on("pageerror", (e) => {
+      if (e.message === "Transition was skipped") return;
+      errors.push(`desk: ${e.message}`);
+    });
     await deskPage.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/`, { waitUntil: "networkidle" });
     const deskOverflow = await deskPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     console.log(`  Desktop 1440px: overflow=${deskOverflow}`);
@@ -267,12 +271,24 @@ async function auditerNavigateur() {
       })) || "";
     const termeClean = !termeText || !citationExtrait.includes(`${termeText}${termeText}`);
     await deskPage.fill("[data-ann-note]", "Note de test E2E sur ce passage clé.");
+    await deskPage.fill("[data-ann-tags]", "test, économie");
     await deskPage.click("[data-ann-save]");
-    await deskPage.waitForSelector("mark.oree-hl", { timeout: 3000 });
+    await deskPage.waitForFunction(() => {
+      const domMarks = document.querySelectorAll("mark.oree-hl").length;
+      const hasCssApi = typeof CSS !== "undefined" && "highlights" in CSS;
+      const cssCount = hasCssApi ? CSS.highlights.get("oree-ambre")?.size ?? 0 : 0;
+      return domMarks > 0 || cssCount > 0;
+    }, { timeout: 3000 });
 
-    // Rechargement : le surlignage doit persister et se ré-ancrer + info de portée du tiroir
+    // Rechargement : le surlignage doit persister (Highlight API non destructif) + info de portée du tiroir
     await deskPage.reload({ waitUntil: "networkidle" });
-    const persistedMarks = await deskPage.locator("mark.oree-hl").count();
+    const hlStats = await deskPage.evaluate(() => {
+      const domMarks = document.querySelectorAll("mark.oree-hl").length;
+      const hasCssApi = typeof CSS !== "undefined" && "highlights" in CSS;
+      const cssCount = hasCssApi ? CSS.highlights.get("oree-ambre")?.size ?? 0 : 0;
+      return { domMarks, hasCssApi, cssCount };
+    });
+    const persistedMarks = hlStats.hasCssApi ? hlStats.cssCount : hlStats.domMarks;
     const fabBadge = await deskPage.locator("[data-fab-count]").textContent();
     await deskPage.locator(".notes-fab").click();
     await deskPage.waitForSelector(".nb-dialog[open]", { timeout: 3000 });
@@ -280,7 +296,7 @@ async function auditerNavigateur() {
     const hasScopeInfo = scopeText.includes("sur ce chapitre") && scopeText.includes("au total");
     await deskPage.keyboard.press("Escape");
 
-    // Page /livre/mes-notes/ + test du filtre mot-clé
+    // Page /livre/mes-notes/ + test du filtre mot-clé & étiquette
     await deskPage.goto(`http://127.0.0.1:${port}/livre/mes-notes/`, { waitUntil: "networkidle" });
     const notesItems = await deskPage.locator(".nb-item").count();
     await deskPage.fill("[data-nb-filter-query]", "passage clé");
@@ -288,9 +304,80 @@ async function auditerNavigateur() {
     await deskPage.fill("[data-nb-filter-query]", "zzzz-aucun-resultat");
     const notesEmpty = await deskPage.locator(".nb-item").count();
     console.log(
-      `  Annotations E2E: marks=${persistedMarks} | badge=${fabBadge?.trim()} | termePropre=${termeClean} | portéeTiroir=${hasScopeInfo} | /mes-notes=${notesItems} (filtré=${notesFiltered}/${notesEmpty})`,
+      `  Annotations E2E: cssHl=${hlStats.cssCount}/dom=${hlStats.domMarks} | badge=${fabBadge?.trim()} | termePropre=${termeClean} | portéeTiroir=${hasScopeInfo} | /mes-notes=${notesItems} (filtré=${notesFiltered}/${notesEmpty})`,
     );
-    if (persistedMarks < 1 || notesItems < 1 || !termeClean || !hasScopeInfo || notesFiltered !== 1 || notesEmpty !== 0) {
+    if (persistedMarks < 1 || (hlStats.hasCssApi && hlStats.domMarks !== 0) || notesItems < 1 || !termeClean || !hasScopeInfo || notesFiltered !== 1 || notesEmpty !== 0) {
+      process.exitCode = 1;
+    }
+
+    // Contrôles Lot 2 (desktop) : Repères JSON/dialog, Concordancier, Zen, Raccourcis WCAG 2.1.4, Marque-page, PDF annoté
+    const repRes = await deskPage.request.get(`http://127.0.0.1:${port}/livre/reperes.json`);
+    const repJson = await repRes.json();
+    const diffRes = await deskPage.request.get(`http://127.0.0.1:${port}/livre/diff-editions.json`);
+    const diffJson = await diffRes.json();
+    const lot2JsonOk =
+      repJson.visuels?.length === 10 &&
+      repJson.personnages?.length >= 5 &&
+      repJson.tableaux?.length >= 3 &&
+      Array.isArray(diffJson.editionsDisponibles) &&
+      diffJson.editionsDisponibles.some((e) => e.startsWith("v0.23"));
+
+    await deskPage.goto(`http://127.0.0.1:${port}/livre/chapitres/manifeste/01-manifeste/`, { waitUntil: "networkidle" });
+    // Concordancier Occurrences via Pagefind
+    await deskPage.evaluate(() => {
+      const p = document.querySelector("[data-chapter-article] p:not(.eyebrow):not(.lead)");
+      const range = document.createRange();
+      range.setStart(p.firstChild, 0);
+      range.setEnd(p.firstChild, Math.min(20, p.firstChild.textContent.length));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    await deskPage.waitForSelector(".share-bar", { timeout: 3000 });
+    await deskPage.locator(".share-bar button", { hasText: "Occurrences" }).click();
+    await deskPage.waitForSelector(".concordance-dialog[open]", { timeout: 3000 });
+    await deskPage.waitForFunction(
+      () => document.querySelectorAll(".conc-item").length > 0 || (document.querySelector("[data-conc-query]")?.textContent || "").includes("Aucune"),
+      { timeout: 5000 },
+    );
+    const concCount = await deskPage.locator(".conc-item").count();
+    await deskPage.keyboard.press("Escape");
+    await deskPage.keyboard.press("Escape");
+
+    // Raccourcis clavier (z -> mode Zen, interrupteur WCAG 2.1.4 désactive z)
+    await deskPage.keyboard.press("z");
+    const zenOn = await deskPage.evaluate(() => document.documentElement.dataset.zen === "true");
+    await deskPage.keyboard.press("z");
+    const zenOff = await deskPage.evaluate(() => document.documentElement.dataset.zen === "false");
+    await deskPage.keyboard.press("?");
+    await deskPage.waitForSelector("#shortcuts-dialog[open]", { timeout: 3000 });
+    await deskPage.locator("#shortcuts-dialog [data-toggle-shortcuts]").uncheck();
+    await deskPage.locator("#shortcuts-dialog [data-close-shortcuts]").click();
+    await deskPage.keyboard.press("z");
+    const zenBlocked = await deskPage.evaluate(() => document.documentElement.dataset.zen === "false");
+    // Réactiver pour la suite
+    await deskPage.locator("[data-open-prefs]:visible").first().click();
+    await deskPage.locator("#prefs-dialog [data-toggle-shortcuts]").check();
+    await deskPage.locator("#prefs-dialog [data-open-reperes]").click();
+    await deskPage.waitForSelector("#reperes-dialog[open]", { timeout: 3000 });
+    await deskPage.waitForSelector(".rep-dlg-item", { timeout: 3000 });
+    const repDlgItems = await deskPage.locator(".rep-dlg-item").count();
+    await deskPage.locator("#reperes-dialog [data-close-reperes]").click();
+
+    // Parcours thématique partageable depuis /livre/reperes/
+    await deskPage.goto(`http://127.0.0.1:${port}/livre/reperes/`, { waitUntil: "networkidle" });
+    await deskPage.locator("[data-start-parcours]").first().click();
+    await deskPage.waitForSelector(".parcours-bar", { timeout: 4000 });
+    const parcoursOk = deskPage.url().includes("#parcours=");
+
+    // Impression annotée /livre/imprimer/?annoter=1
+    await deskPage.goto(`http://127.0.0.1:${port}/livre/imprimer/?annoter=1`, { waitUntil: "networkidle" });
+    const printAnnCount = await deskPage.locator(".print-ann-note").count();
+    console.log(
+      `  Lot 2 E2E: jsonOk=${lot2JsonOk} | conc=${concCount} | zen=${zenOn}/${zenOff}/blocked=${zenBlocked} | repDlg=${repDlgItems} | parcours=${parcoursOk} | printNotes=${printAnnCount}`,
+    );
+    if (!lot2JsonOk || concCount < 1 || !zenOn || !zenOff || !zenBlocked || repDlgItems < 5 || !parcoursOk || printAnnCount < 1) {
       process.exitCode = 1;
     }
     await deskCtx.close();

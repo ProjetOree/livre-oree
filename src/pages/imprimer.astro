@@ -40,11 +40,15 @@ const termes = chargerGlossaire();
         Les contrôles interactifs sont masqués à l’impression et les tableaux des simulations
         restent lisibles.
       </p>
+      <label class="pref-toggle-label" style="margin-top:0.5rem;">
+        <input type="checkbox" data-print-include-notes />
+        <span>Inclure mes surlignages et notes personnelles</span>
+      </label>
     </div>
     <button type="button" class="btn" id="btn-print-now">Imprimer / Enregistrer en PDF</button>
   </div>
 
-  <div class="print-container prose">
+  <div class="print-container prose" data-print-root>
     <section class="print-cover">
       <div>
         <SealMark size={76} title="Le Sceau d’Orée" />
@@ -115,7 +119,7 @@ const termes = chargerGlossaire();
               <p class="lead" style="margin:0;">{v.sousTitre}</p>
             </div>
             {duVol.map(({ entry, Content }) => (
-              <article class="print-chapter" id={`chap-${entry.data.ordreGlobal}`}>
+              <article class="print-chapter" id={`chap-${entry.data.ordreGlobal}`} data-print-chapter={entry.id}>
                 <p class="eyebrow">
                   {v.badge} · Chapitre {entry.data.numero} · {entry.data.edition}
                 </p>
@@ -152,6 +156,7 @@ const termes = chargerGlossaire();
   </div>
 
   <script>
+    import "../scripts/annotations";
     document.querySelector("#btn-print-now")?.addEventListener("click", () => {
       window.print();
     });

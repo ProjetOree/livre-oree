@@ -7,6 +7,7 @@
  * - Chargement différé de la recherche et ancres permanentes sur les titres.
  */
 import { BASE_PATH } from "../config/site";
+import { compresserPaquet, decompresserPaquet, lireHashParam } from "../lib/share-codec";
 
 type PrefKey =
   | "theme"
@@ -70,7 +71,70 @@ const PREFS: Record<PrefKey, PrefDef> = {
 const PROGRESSION_KEY = "oree-progression-v1";
 const RETOUR_STACK_KEY = "oree-retour-v1";
 const RETOUR_TARGET_KEY = "oree-retour-target";
+const PARCOURS_KEY = "oree-parcours-v1";
+const FOCUS_KEY = "oree-focus";
+const REGLE_KEY = "oree-regle";
+const SHORTCUTS_KEY = "oree-raccourcis";
+const LAST_EDITION_KEY = "oree-last-edition";
 const MAX_RETOUR = 20;
+
+let shortcutsEnabled = true;
+let activeFocusIdx = 0;
+
+function getArticleBlocks(): HTMLElement[] {
+  const article = document.querySelector<HTMLElement>("[data-chapter-article]");
+  if (!article) return [];
+  return Array.from(article.querySelectorAll<HTMLElement>("[data-b]"));
+}
+
+function setFocusedBlock(idx: number, scroll = false): void {
+  const blocks = getArticleBlocks();
+  if (blocks.length === 0) return;
+  const clamped = Math.max(0, Math.min(blocks.length - 1, idx));
+  activeFocusIdx = clamped;
+  blocks.forEach((b, i) => {
+    if (i === clamped) b.setAttribute("data-focused", "true");
+    else b.removeAttribute("data-focused");
+  });
+  const target = blocks[clamped];
+  if (scroll) {
+    target.scrollIntoView({
+      block: "center",
+      behavior: estMouvementReduit() ? "instant" : "smooth",
+    });
+  }
+  const ruler = document.querySelector<HTMLElement>("[data-reading-ruler]");
+  if (ruler && document.documentElement.dataset.regle === "true") {
+    const rect = target.getBoundingClientRect();
+    const center = Math.max(60, Math.min(window.innerHeight - 60, rect.top + Math.min(rect.height / 2, 48)));
+    ruler.style.top = `${center}px`;
+  }
+}
+
+function estSaisieUtilisateur(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return Boolean(
+    el &&
+      (el.tagName === "INPUT" ||
+        el.tagName === "TEXTAREA" ||
+        el.tagName === "SELECT" ||
+        el.isContentEditable),
+  );
+}
+
+function lireRaccourcisPref(): boolean {
+  try {
+    return localStorage.getItem(SHORTCUTS_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+function syncRaccourcisCheckboxes(): void {
+  document.querySelectorAll<HTMLInputElement>("[data-toggle-shortcuts]").forEach((cb) => {
+    cb.checked = shortcutsEnabled;
+  });
+}
 
 interface ProgressionEntry {
   slug: string;
@@ -383,12 +447,179 @@ function initPreferences(): void {
     });
     if (prefTouched) syncAll();
 
+    if (e.key === FOCUS_KEY || e.key === null) {
+      root.dataset.focus = lireFocusRegle(FOCUS_KEY);
+      syncAssistBtns();
+    }
+    if (e.key === REGLE_KEY || e.key === null) {
+      root.dataset.regle = lireFocusRegle(REGLE_KEY);
+      syncAssistBtns();
+    }
+    if (e.key === SHORTCUTS_KEY || e.key === null) {
+      shortcutsEnabled = lireRaccourcisPref();
+      syncRaccourcisCheckboxes();
+    }
+
     if (e.key === "oree-annotations-v1" || e.key === null) {
       syncNotesBadgeInitial();
     }
     if (e.key === PROGRESSION_KEY || e.key === null) {
       rafraichirVuesProgression();
       remainingUpdater?.();
+    }
+  });
+
+  // Assistance cognitive : Mode Zen, Focus paragraphe, Règle de lecture, Raccourcis (WCAG 2.1.4)
+  const lireFocusRegle = (k: string): "true" | "false" => {
+    try {
+      return localStorage.getItem(k) === "true" ? "true" : "false";
+    } catch {
+      return "false";
+    }
+  };
+  const zenBtns = document.querySelectorAll<HTMLButtonElement>("[data-toggle-zen]");
+  const focusBtns = document.querySelectorAll<HTMLButtonElement>("[data-toggle-focus]");
+  const regleBtns = document.querySelectorAll<HTMLButtonElement>("[data-toggle-regle]");
+  const fsBtn = document.querySelector<HTMLButtonElement>("[data-zen-fullscreen]");
+  const shortcutsDlg = document.querySelector<HTMLDialogElement>("#shortcuts-dialog");
+  const openShortcutsBtns = document.querySelectorAll<HTMLButtonElement>("[data-open-shortcuts]");
+  const closeShortcutsBtn = document.querySelector<HTMLButtonElement>("[data-close-shortcuts]");
+
+  shortcutsEnabled = lireRaccourcisPref();
+  syncRaccourcisCheckboxes();
+
+  const syncAssistBtns = () => {
+    const zen = root.dataset.zen === "true";
+    const foc = root.dataset.focus === "true";
+    const reg = root.dataset.regle === "true";
+    zenBtns.forEach((b) => b.setAttribute("aria-pressed", String(zen)));
+    focusBtns.forEach((b) => b.setAttribute("aria-pressed", String(foc)));
+    regleBtns.forEach((b) => b.setAttribute("aria-pressed", String(reg)));
+    if (foc) setFocusedBlock(activeFocusIdx, false);
+  };
+  syncAssistBtns();
+
+  if (fsBtn && typeof document.fullscreenEnabled === "boolean" && document.fullscreenEnabled) {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        void document.documentElement.requestFullscreen?.().catch(() => {});
+        fsBtn.textContent = "Quitter plein écran";
+      } else {
+        void document.exitFullscreen?.().catch(() => {});
+        fsBtn.textContent = "Plein écran";
+      }
+    });
+  }
+
+  zenBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      root.dataset.zen = root.dataset.zen === "true" ? "false" : "true";
+      if (root.dataset.zen === "true" && prefsDialog?.open) prefsDialog.close();
+      if (root.dataset.zen === "false" && document.fullscreenElement) {
+        void document.exitFullscreen?.().catch(() => {});
+      }
+      syncAssistBtns();
+    });
+  });
+
+  focusBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = root.dataset.focus === "true" ? "false" : "true";
+      root.dataset.focus = next;
+      try {
+        localStorage.setItem(FOCUS_KEY, next);
+      } catch {
+        // ignore
+      }
+      syncAssistBtns();
+    });
+  });
+
+  regleBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = root.dataset.regle === "true" ? "false" : "true";
+      root.dataset.regle = next;
+      try {
+        localStorage.setItem(REGLE_KEY, next);
+      } catch {
+        // ignore
+      }
+      syncAssistBtns();
+    });
+  });
+
+  // Clic sur un paragraphe déplace le focus quand le mode est actif
+  document.querySelector<HTMLElement>("[data-chapter-article]")?.addEventListener("click", (e) => {
+    if (root.dataset.focus !== "true") return;
+    const block = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-b]");
+    if (!block) return;
+    const idx = getArticleBlocks().indexOf(block);
+    if (idx >= 0) setFocusedBlock(idx, false);
+  });
+
+  // La règle de lecture suit discrètement le pointeur sur desktop/tablette
+  const ruler = document.querySelector<HTMLElement>("[data-reading-ruler]");
+  if (ruler) {
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (root.dataset.regle !== "true") return;
+        const y = Math.max(40, Math.min(window.innerHeight - 40, e.clientY));
+        ruler.style.top = `${y}px`;
+      },
+      { passive: true },
+    );
+  }
+
+  document.querySelectorAll<HTMLInputElement>("[data-toggle-shortcuts]").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      shortcutsEnabled = cb.checked;
+      try {
+        localStorage.setItem(SHORTCUTS_KEY, String(shortcutsEnabled));
+      } catch {
+        // ignore
+      }
+      syncRaccourcisCheckboxes();
+    });
+  });
+
+  openShortcutsBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (prefsDialog?.open) prefsDialog.close();
+      shortcutsDlg?.showModal();
+    });
+  });
+  closeShortcutsBtn?.addEventListener("click", () => shortcutsDlg?.close());
+  shortcutsDlg?.addEventListener("click", (e) => {
+    if (e.target === shortcutsDlg) shortcutsDlg.close();
+  });
+
+  // Raccourcis étendus : j/k, m, z, ? (respectent strictement l'interrupteur WCAG 2.1.4)
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!shortcutsEnabled || estSaisieUtilisateur(e.target)) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    const k = e.key;
+    if (k === "?") {
+      e.preventDefault();
+      shortcutsDlg?.showModal();
+    } else if (k.toLowerCase() === "z") {
+      e.preventDefault();
+      root.dataset.zen = root.dataset.zen === "true" ? "false" : "true";
+      syncAssistBtns();
+    } else if (k.toLowerCase() === "j" && getArticleBlocks().length > 0) {
+      e.preventDefault();
+      setFocusedBlock(activeFocusIdx + 1, true);
+    } else if (k.toLowerCase() === "k" && getArticleBlocks().length > 0) {
+      e.preventDefault();
+      setFocusedBlock(activeFocusIdx - 1, true);
+    } else if (k.toLowerCase() === "m" && getArticleBlocks().length > 0) {
+      e.preventDefault();
+      const blocks = getArticleBlocks();
+      const b = blocks[Math.max(0, Math.min(blocks.length - 1, activeFocusIdx))];
+      document.dispatchEvent(new CustomEvent("oree:add-bookmark", { detail: { block: b } }));
     }
   });
 }
@@ -856,15 +1087,8 @@ function initPileRetour(): void {
 
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== "b") return;
-    const target = e.target as HTMLElement | null;
-    const estSaisie = Boolean(
-      target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable),
-    );
-    if (estSaisie || document.querySelector("dialog[open]")) return;
+    if (!shortcutsEnabled || estSaisieUtilisateur(e.target)) return;
+    if (document.querySelector("dialog[open]")) return;
     if (lirePileRetour().length === 0) return;
     e.preventDefault();
     executerRetour();
@@ -947,17 +1171,9 @@ function initPagefind(): void {
   });
 
   document.addEventListener("keydown", (e) => {
-    const target = e.target as HTMLElement | null;
-    const estSaisie = Boolean(
-      target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable),
-    );
-    if (estSaisie) return;
+    if (estSaisieUtilisateur(e.target)) return;
     const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
-    const isSlash = e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey;
+    const isSlash = shortcutsEnabled && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey;
     if (isCmdK || isSlash) {
       if (document.querySelector("dialog[open]")) return;
       e.preventDefault();
@@ -1019,9 +1235,355 @@ function initHeadingAnchors(): void {
   sections.forEach((h) => observer.observe(h));
 }
 
+interface RepereItem {
+  visuels: { id: string; type: string; titre: string; resume: string; slug: string; ancre: string }[];
+  personnages: { id: string; nom: string; role: string; description: string; total: number; chapitres: { slug: string; titre: string; count: number }[] }[];
+  notions: { id: string; terme: string; categorie: string; resume: string; total: number; chapitres: { slug: string; titre: string; count: number }[] }[];
+  tableaux: { slug: string; chapitreTitre: string; titre: string; ancre: string; lignes: number }[];
+}
+
+function initReperesDialog(): void {
+  const dlg = document.querySelector<HTMLDialogElement>("#reperes-dialog");
+  const openBtns = document.querySelectorAll<HTMLButtonElement>("[data-open-reperes]");
+  const closeBtn = document.querySelector<HTMLButtonElement>("[data-close-reperes]");
+  const body = document.querySelector<HTMLElement>("[data-reperes-dlg-body]");
+  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-rep-tab]");
+  if (!dlg || !body || openBtns.length === 0) return;
+
+  let data: RepereItem | null = null;
+  let activeTab = "visuels";
+
+  const apercuRapide = async (slug: string, ancre: string, box: HTMLElement) => {
+    box.innerHTML = "<p style='font-size:0.86rem;color:var(--fg-muted);margin:0;'>Chargement de l’aperçu…</p>";
+    try {
+      const res = await fetch(`${BASE_PATH}/chapitres/${slug}/`);
+      if (!res.ok) throw new Error("fetch");
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const cible = doc.getElementById(ancre);
+      if (!cible) {
+        box.textContent = "Aperçu indisponible pour cet élément.";
+        return;
+      }
+      box.innerHTML = "";
+      const wrapper = document.createElement("div");
+      const titre = cible.querySelector("h2, h3, .widget-title")?.textContent?.trim() || cible.textContent?.trim() || "";
+      if (titre) {
+        const h = document.createElement("strong");
+        h.style.display = "block";
+        h.style.marginBottom = "0.4rem";
+        h.textContent = titre;
+        wrapper.appendChild(h);
+      }
+      const tbl = cible.tagName === "TABLE" ? cible : cible.querySelector("table") ?? cible.nextElementSibling;
+      if (tbl && tbl.tagName === "TABLE") {
+        const clone = document.importNode(tbl, true) as HTMLElement;
+        clone.querySelectorAll("script").forEach((s) => s.remove());
+        wrapper.appendChild(clone);
+      } else {
+        const sub = cible.querySelector(".widget-subtitle, p")?.textContent?.trim();
+        if (sub) {
+          const p = document.createElement("p");
+          p.style.fontSize = "0.88rem";
+          p.textContent = sub;
+          wrapper.appendChild(p);
+        }
+      }
+      const go = document.createElement("a");
+      go.className = "btn btn-small";
+      go.style.marginTop = "0.6rem";
+      go.href = `${BASE_PATH}/chapitres/${slug}/#${ancre}`;
+      go.textContent = "Ouvrir dans le chapitre →";
+      go.addEventListener("click", () => {
+        const stack = lirePileRetour();
+        stack.push({
+          url: `${window.location.pathname}${window.location.search}`,
+          blockId: currentBlockIdGetter(),
+          titre: titreCourtPage(),
+        });
+        ecrirePileRetour(stack);
+      });
+      wrapper.appendChild(go);
+      box.appendChild(wrapper);
+    } catch {
+      box.textContent = "Impossible de charger l’aperçu.";
+    }
+  };
+
+  const render = () => {
+    if (!data) return;
+    tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.repTab === activeTab)));
+    body.innerHTML = "";
+    const ul = document.createElement("ul");
+    ul.className = "rep-dlg-list";
+
+    if (activeTab === "visuels") {
+      for (const v of data.visuels) {
+        const li = document.createElement("li");
+        li.className = "rep-dlg-item";
+        const h3 = document.createElement("h3");
+        h3.textContent = v.titre;
+        const p = document.createElement("p");
+        p.textContent = v.resume;
+        const acts = document.createElement("div");
+        acts.style.display = "flex";
+        acts.style.flexWrap = "wrap";
+        acts.style.gap = "0.4rem";
+        const previewBtn = document.createElement("button");
+        previewBtn.type = "button";
+        previewBtn.className = "btn btn-secondary btn-small";
+        previewBtn.textContent = "Aperçu rapide";
+        const go = document.createElement("a");
+        go.className = "btn btn-small";
+        go.href = `${BASE_PATH}/chapitres/${v.slug}/#${v.ancre}`;
+        go.textContent = "Aller voir →";
+        const box = document.createElement("div");
+        box.className = "rep-glimpse-box";
+        box.hidden = true;
+        previewBtn.addEventListener("click", () => {
+          box.hidden = !box.hidden;
+          if (!box.hidden && !box.hasChildNodes()) void apercuRapide(v.slug, v.ancre, box);
+        });
+        acts.append(previewBtn, go);
+        li.append(h3, p, acts, box);
+        ul.appendChild(li);
+      }
+    } else if (activeTab === "personnages") {
+      for (const p of data.personnages) {
+        const li = document.createElement("li");
+        li.className = "rep-dlg-item";
+        const h3 = document.createElement("h3");
+        h3.textContent = `${p.nom} (${p.total})`;
+        const desc = document.createElement("p");
+        desc.textContent = `${p.role}. ${p.description}`;
+        const links = document.createElement("div");
+        links.style.display = "flex";
+        links.style.flexWrap = "wrap";
+        links.style.gap = "0.35rem";
+        for (const c of p.chapitres.slice(0, 4)) {
+          const a = document.createElement("a");
+          a.className = "btn btn-secondary btn-small";
+          a.href = `${BASE_PATH}/chapitres/${c.slug}/`;
+          a.textContent = `${c.titre} (${c.count})`;
+          links.appendChild(a);
+        }
+        li.append(h3, desc, links);
+        ul.appendChild(li);
+      }
+    } else if (activeTab === "notions") {
+      for (const n of data.notions) {
+        const li = document.createElement("li");
+        li.className = "rep-dlg-item";
+        const h3 = document.createElement("h3");
+        h3.textContent = `${n.terme} (${n.total})`;
+        const desc = document.createElement("p");
+        desc.textContent = n.resume;
+        const a = document.createElement("a");
+        a.className = "btn btn-secondary btn-small";
+        a.href = `${BASE_PATH}/glossaire/#${n.id}`;
+        a.textContent = "Voir la définition →";
+        li.append(h3, desc, a);
+        ul.appendChild(li);
+      }
+    } else {
+      for (const t of data.tableaux) {
+        const li = document.createElement("li");
+        li.className = "rep-dlg-item";
+        const h3 = document.createElement("h3");
+        h3.textContent = t.titre;
+        const desc = document.createElement("p");
+        desc.textContent = `${t.chapitreTitre} · ${t.lignes} ligne${t.lignes > 1 ? "s" : ""}`;
+        const acts = document.createElement("div");
+        acts.style.display = "flex";
+        acts.style.flexWrap = "wrap";
+        acts.style.gap = "0.4rem";
+        const previewBtn = document.createElement("button");
+        previewBtn.type = "button";
+        previewBtn.className = "btn btn-secondary btn-small";
+        previewBtn.textContent = "Aperçu rapide";
+        const go = document.createElement("a");
+        go.className = "btn btn-small";
+        go.href = `${BASE_PATH}/chapitres/${t.slug}/#${t.ancre}`;
+        go.textContent = "Ouvrir →";
+        const box = document.createElement("div");
+        box.className = "rep-glimpse-box";
+        box.hidden = true;
+        previewBtn.addEventListener("click", () => {
+          box.hidden = !box.hidden;
+          if (!box.hidden && !box.hasChildNodes()) void apercuRapide(t.slug, t.ancre, box);
+        });
+        acts.append(previewBtn, go);
+        li.append(h3, desc, acts, box);
+        ul.appendChild(li);
+      }
+    }
+    body.appendChild(ul);
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeTab = tab.dataset.repTab || "visuels";
+      render();
+    });
+  });
+
+  openBtns.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const prefs = document.querySelector<HTMLDialogElement>("#prefs-dialog");
+      if (prefs?.open) prefs.close();
+      dlg.showModal();
+      if (!data) {
+        try {
+          const res = await fetch(`${BASE_PATH}/reperes.json`);
+          if (res.ok) data = (await res.json()) as RepereItem;
+        } catch {
+          body.textContent = "Index des repères indisponible.";
+          return;
+        }
+      }
+      render();
+    });
+  });
+
+  closeBtn?.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
+interface ParcoursState {
+  titre: string;
+  etapes: { slug: string; titre: string }[];
+}
+
+function initParcoursThematique(): void {
+  // Boutons sur /livre/reperes/ pour démarrer un parcours partageable
+  document.querySelectorAll<HTMLButtonElement>("[data-start-parcours]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const raw = btn.dataset.startParcours || "";
+        const parsed = JSON.parse(raw) as ParcoursState;
+        if (!parsed.etapes?.length) return;
+        const { token } = await compresserPaquet(parsed);
+        sessionStorage.setItem(PARCOURS_KEY, JSON.stringify(parsed));
+        window.location.href = `${BASE_PATH}/chapitres/${parsed.etapes[0].slug}/#parcours=${token}`;
+      } catch {
+        // ignore
+      }
+    });
+  });
+
+  const checkAndRender = async () => {
+    const token = lireHashParam("parcours");
+    let state: ParcoursState | null = null;
+    if (token) {
+      const decoded = await decompresserPaquet<ParcoursState>(token);
+      if (decoded && Array.isArray(decoded.etapes) && decoded.etapes.length > 0) {
+        state = decoded;
+        try {
+          sessionStorage.setItem(PARCOURS_KEY, JSON.stringify(state));
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      try {
+        const saved = sessionStorage.getItem(PARCOURS_KEY);
+        if (saved) state = JSON.parse(saved) as ParcoursState;
+      } catch {
+        state = null;
+      }
+    }
+
+    if (!state || !state.etapes?.length) return;
+    const article = document.querySelector<HTMLElement>("[data-chapter-article]");
+    const curSlug = article?.dataset.chapterSlug || "";
+    const idx = state.etapes.findIndex((e) => e.slug === curSlug);
+    if (idx < 0) return;
+
+    const existing = document.querySelector<HTMLElement>(".parcours-bar");
+    existing?.remove();
+
+    const bar = document.createElement("div");
+    bar.className = "parcours-bar no-print";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Parcours de lecture thématique");
+
+    const info = document.createElement("span");
+    info.textContent = `${state.titre} : étape ${idx + 1} sur ${state.etapes.length}`;
+
+    const actions = document.createElement("div");
+    actions.className = "parcours-bar-actions";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-secondary btn-small";
+    copyBtn.textContent = "Copier le lien";
+    copyBtn.addEventListener("click", async () => {
+      const { token: tk } = await compresserPaquet(state);
+      const url = `${window.location.origin}${BASE_PATH}/chapitres/${state!.etapes[0].slug}/#parcours=${tk}`;
+      await navigator.clipboard?.writeText(url).catch(() => {});
+      copyBtn.textContent = "Lien copié !";
+      window.setTimeout(() => (copyBtn.textContent = "Copier le lien"), 1200);
+    });
+    actions.appendChild(copyBtn);
+
+    if (idx + 1 < state.etapes.length) {
+      const next = state.etapes[idx + 1];
+      const nextLink = document.createElement("a");
+      nextLink.className = "btn btn-small";
+      nextLink.href = `${BASE_PATH}/chapitres/${next.slug}/`;
+      nextLink.textContent = `Suivant : ${next.titre} →`;
+      actions.appendChild(nextLink);
+    }
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "tool-btn tool-btn--compact";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Quitter le parcours");
+    closeBtn.addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(PARCOURS_KEY);
+      } catch {
+        // ignore
+      }
+      bar.remove();
+    });
+    actions.appendChild(closeBtn);
+
+    bar.append(info, actions);
+    const main = document.querySelector("main");
+    main?.prepend(bar);
+  };
+
+  void checkAndRender();
+}
+
+function initSuiviEdition(): void {
+  const current = document.body.dataset.edition || "";
+  if (!current) return;
+  try {
+    const prev = localStorage.getItem(LAST_EDITION_KEY);
+    if (prev && prev !== current) {
+      const notice = document.querySelector<HTMLElement>("[data-edition-changed]");
+      if (notice) {
+        notice.textContent = `Vous aviez consulté l’édition ${prev}. L’édition actuelle est ${current}.`;
+        notice.hidden = false;
+      }
+    }
+    localStorage.setItem(LAST_EDITION_KEY, current);
+  } catch {
+    // ignore
+  }
+}
+
 initPreferences();
 initPagefind();
 initHeadingAnchors();
 initProgressionLecture();
 initPileRetour();
+initReperesDialog();
+initParcoursThematique();
+initSuiviEdition();
 syncNotesBadgeInitial();

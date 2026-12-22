@@ -38,6 +38,9 @@ const { livre, moteur } = chargerVersions();
   data-largeur="normale"
   data-align="gauche"
   data-profil="integral"
+  data-zen="false"
+  data-focus="false"
+  data-regle="false"
 >
   <head>
     <meta charset="UTF-8" />
@@ -79,6 +82,8 @@ const { livre, moteur } = chargerVersions();
         const largeur = valider("oree-largeur", ["etroite", "normale", "large"]);
         const align = valider("oree-align", ["gauche", "justifie"]);
         const profil = valider("oree-profil", ["integral", "artisan", "communaute", "scic", "technique"]);
+        const focus = valider("oree-focus", ["true", "false"]);
+        const regle = valider("oree-regle", ["true", "false"]);
         if (theme) root.dataset.theme = theme;
         if (taille) root.dataset.taille = taille;
         if (police) root.dataset.police = police;
@@ -87,6 +92,8 @@ const { livre, moteur } = chargerVersions();
         if (largeur) root.dataset.largeur = largeur;
         if (align) root.dataset.align = align;
         if (profil) root.dataset.profil = profil;
+        if (focus) root.dataset.focus = focus;
+        if (regle) root.dataset.regle = regle;
       } catch {
         // valeurs par défaut conservées.
       }

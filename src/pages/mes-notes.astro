@@ -1,10 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../config/site";
 ---
 
 <BaseLayout
   title="Mes surlignages et notes · Orée"
-  description="Retrouvez, exportez, sauvegardez et partagez tous vos surlignages et annotations personnelles enregistrés dans votre navigateur."
+  description="Retrouvez, classez, exportez, sauvegardez et partagez tous vos surlignages, marque-pages et notes libres enregistrés dans votre navigateur."
   noindex={true}
   pagefindIgnore={true}
 >
@@ -12,9 +13,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <p class="eyebrow">Carnet de lecture local · Sans compte</p>
     <h1>Mes surlignages &amp; notes</h1>
     <p class="lead">
-      Sélectionnez n’importe quel passage dans un chapitre pour le surligner en couleur ou
-      ajouter une annotation. Tout est conservé uniquement dans ce navigateur.
+      Sélectionnez un passage dans un chapitre pour le surligner, appuyez sur <code>m</code> pour
+      poser un marque-page, ou rédigez une note libre. Tout reste enregistré dans ce navigateur.
     </p>
+
+    <div class="share-pack-banner no-print" data-share-pack-banner hidden></div>
 
     <p class="nb-privacy">
       <strong>Confidentialité&nbsp;:</strong> vos notes restent enregistrées sur votre navigateur.
@@ -23,9 +26,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </p>
 
     <div class="nb-toolbar no-print">
-      <button type="button" class="btn btn-small" data-nb-copy-md>Copier Markdown</button>
-      <button type="button" class="btn btn-secondary btn-small" data-nb-dl-md>
-        Télécharger .md
+      <button type="button" class="btn btn-small" data-nb-new-free>+ Note libre</button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-copy-md>
+        Copier Markdown
       </button>
       <button type="button" class="btn btn-secondary btn-small" data-nb-dl-json>
         Sauvegarder .json
@@ -34,12 +37,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         Importer .json
       </button>
       <input type="file" accept="application/json,.json" hidden data-nb-import-input />
+      <button type="button" class="btn btn-secondary btn-small" data-nb-share-pack>
+        Lien de relecture
+      </button>
       <button type="button" class="btn btn-secondary btn-small" data-nb-email>
         Envoyer par e-mail
       </button>
       <button type="button" class="btn btn-secondary btn-small" data-nb-github>
         Partager (Issue GitHub)
       </button>
+      <a class="btn btn-secondary btn-small" href={withBase("/imprimer?annoter=1")}>
+        PDF annoté →
+      </a>
       <button type="button" class="btn btn-secondary btn-small" data-nb-print>
         Imprimer
       </button>
@@ -48,15 +57,34 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </button>
     </div>
 
+    <details class="export-menu no-print" style="margin-bottom:var(--space-4);">
+      <summary class="btn btn-secondary btn-small">Autres formats d’export (Obsidian, Readwise, Zotero, HTML)</summary>
+      <div class="export-menu-body">
+        <button type="button" class="btn btn-secondary btn-small" data-nb-dl-md>Markdown (.md)</button>
+        <button type="button" class="btn btn-secondary btn-small" data-nb-dl-obsidian>Obsidian (.md)</button>
+        <button type="button" class="btn btn-secondary btn-small" data-nb-dl-csv>Readwise (.csv)</button>
+        <button type="button" class="btn btn-secondary btn-small" data-nb-dl-ris>Zotero (.ris)</button>
+        <button type="button" class="btn btn-secondary btn-small" data-nb-dl-csl>Zotero (CSL-JSON)</button>
+        <button type="button" class="btn btn-secondary btn-small" data-nb-dl-html>HTML autonome (.html)</button>
+      </div>
+    </details>
+
     <div class="notes-filters no-print">
       <label class="visually-hidden" for="nb-filter-query">Filtrer mes notes</label>
       <input
         id="nb-filter-query"
         type="search"
         class="notes-search"
-        placeholder="Filtrer par mot-clé, citation ou chapitre…"
+        placeholder="Filtrer mes notes…"
         data-nb-filter-query
       />
+      <label class="visually-hidden" for="nb-filter-type">Filtrer par type</label>
+      <select id="nb-filter-type" class="tool-select" data-nb-filter-type>
+        <option value="tous">Tous les types</option>
+        <option value="surlignage">Surlignages</option>
+        <option value="marque-page">Marque-pages</option>
+        <option value="note-libre">Notes libres</option>
+      </select>
       <label class="visually-hidden" for="nb-filter-color">Filtrer par couleur</label>
       <select id="nb-filter-color" class="tool-select" data-nb-filter-color>
         <option value="toutes">Toutes les couleurs</option>
@@ -64,6 +92,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <option value="sauge">Sauge</option>
         <option value="terracotta">Terre cuite</option>
         <option value="bordeaux">Bordeaux</option>
+      </select>
+      <label class="visually-hidden" for="nb-filter-tag">Filtrer par étiquette</label>
+      <select id="nb-filter-tag" class="tool-select" data-nb-filter-tag hidden>
+        <option value="tous">Toutes les étiquettes</option>
       </select>
     </div>
 
@@ -81,7 +113,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <style>
   .notes-page {
-    max-width: 56rem;
+    max-width: 58rem;
     margin-inline: auto;
     padding: var(--space-8) var(--gutter) var(--space-16);
   }
@@ -94,7 +126,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   }
 
   .notes-search {
-    flex: 1 1 16rem;
+    flex: 1 1 15rem;
     min-height: var(--touch-target);
     padding: 0 var(--space-4);
     border: 1px solid var(--border-strong);

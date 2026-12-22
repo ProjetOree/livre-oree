@@ -1,31 +1,48 @@
 /**
- * Moteur client des surlignages, annotations personnelles et partage / sauvegarde.
+ * Moteur client des surlignages, marque-pages nommés, notes libres, concordancier et partage.
  *
- * - 100 % local (localStorage `oree-annotations-v1`) : zéro compte, zéro serveur, zéro traceur.
- * - Zéro runtime Svelte : préserve le budget 0 Ko framework sur les chapitres narratifs.
- * - Compatible desktop, tablette, iOS Safari et Android Chrome (bottom sheet, safe-areas).
+ * - Rendu non destructif via CSS Custom Highlight API (zéro mutation du DOM / îlots Svelte),
+ *   avec repli automatique sur <mark class="oree-hl"> et sur l'impression annotée.
+ * - Ancrage résilient en 3 niveaux (exact, normalisé FR, approché Myers).
+ * - Conservation systématique des annotations orphelines après une réédition.
  */
 import {
   COULEURS_SURLIGNAGE,
+  collecterTags,
   construireUrlIssueGitHub,
   construireUrlMailto,
   creerAnnotation,
+  exporterHtmlAutonome,
   exporterJson,
   exporterMarkdown,
+  exporterObsidian,
+  exporterReadwiseCsv,
+  exporterZoteroCslJson,
+  exporterZoteroRis,
   filtrerAnnotationsParChapitre,
   formaterDateFr,
   fusionnerAnnotations,
   genererLienTextFragment,
   importerJson,
   labelCouleur,
+  labelType,
   normaliserCitation,
+  normaliserTags,
   trierAnnotations,
+  typeAnnotation,
   type Annotation,
   type CouleurSurlignage,
+  type TypeAnnotation,
 } from "../models/annotations";
-import { withBase } from "../config/site";
+import { trouverPositionResiliente } from "../lib/text-anchor";
+import { compresserPaquet, decompresserPaquet, lireHashParam } from "../lib/share-codec";
+import { BASE_PATH, withBase } from "../config/site";
 
 const STORAGE_KEY = "oree-annotations-v1";
+const HIGHLIGHT_API_DISPO =
+  typeof CSS !== "undefined" &&
+  "highlights" in CSS &&
+  typeof Highlight !== "undefined";
 
 function lireAnnotations(): Annotation[] {
   try {
@@ -107,7 +124,7 @@ function metaMoteur() {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Ré-ancrage DOM sûr (<mark class="oree-hl">) même à travers strong/em/a    */
+/*  Collecte DOM et ré-ancrage résilient                                       */
 /* -------------------------------------------------------------------------- */
 
 const POPOVER_NATIF =
@@ -116,12 +133,8 @@ const POPOVER_NATIF =
   CSS.supports("selector(:popover-open)");
 
 const SELECTEUR_TERME_CACHE = POPOVER_NATIF ? ".terme-fallback" : ".terme-btn";
-
-const SELECTEUR_CLONE_IGNORE =
-  `.sidenote-desktop, .sidenote-mark, .sidenote-btn, .renvoi-info, .terme-popover, .heading-anchor, .oree-hl-indicator, ${SELECTEUR_TERME_CACHE}`;
-
-const SELECTEUR_IGNORE =
-  `.terme-popover, .sidenote-desktop, .sidenote-mark, .sidenote-btn, .renvoi-info, .no-print, .chapter-nav, .feedback-box, script, style, textarea, input, button:not(.terme-btn), .heading-anchor, mark.oree-hl, ${SELECTEUR_TERME_CACHE}`;
+const SELECTEUR_CLONE_IGNORE = `.sidenote-desktop, .sidenote-mark, .sidenote-btn, .renvoi-info, .terme-popover, .heading-anchor, .oree-hl-indicator, .print-ann-note, ${SELECTEUR_TERME_CACHE}`;
+const SELECTEUR_IGNORE = `.terme-popover, .sidenote-desktop, .sidenote-mark, .sidenote-btn, .renvoi-info, .no-print, .chapter-nav, .feedback-box, .print-ann-note, script, style, textarea, input, button:not(.terme-btn), .heading-anchor, mark.oree-hl, ${SELECTEUR_TERME_CACHE}`;
 
 function estNoeudIgnorable(node: Node): boolean {
   const el = node.parentElement;
@@ -135,9 +148,15 @@ function extraireCitationPropre(range: Range): string {
   return normaliserCitation(clone.textContent ?? "");
 }
 
-function collecterTexte(root: HTMLElement): { full: string; segments: { node: Text; start: number; end: number }[] } {
+interface TextSegment {
+  node: Text;
+  start: number;
+  end: number;
+}
+
+function collecterTexte(root: HTMLElement): { full: string; segments: TextSegment[] } {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const segments: { node: Text; start: number; end: number }[] = [];
+  const segments: TextSegment[] = [];
   let full = "";
   let current: Node | null;
   while ((current = walker.nextNode())) {
@@ -150,43 +169,22 @@ function collecterTexte(root: HTMLElement): { full: string; segments: { node: Te
   return { full, segments };
 }
 
-function trouverPosition(full: string, ann: Annotation): { start: number; end: number } | null {
-  const needle = ann.citation;
-  if (!needle) return null;
-
-  // 1) Correspondance exacte avec contexte éventuel
-  if (ann.contexteAvant || ann.contexteApres) {
-    let idx = full.indexOf(needle);
-    while (idx !== -1) {
-      const before = full.slice(Math.max(0, idx - 45), idx);
-      const after = full.slice(idx + needle.length, idx + needle.length + 45);
-      const matchBefore = !ann.contexteAvant || before.includes(ann.contexteAvant.slice(-14));
-      const matchAfter = !ann.contexteApres || after.includes(ann.contexteApres.slice(0, 14));
-      if (matchBefore && matchAfter) return { start: idx, end: idx + needle.length };
-      idx = full.indexOf(needle, idx + 1);
-    }
+function construireRanges(
+  segments: TextSegment[],
+  start: number,
+  end: number,
+): { node: Text; from: number; to: number }[] {
+  const slices: { node: Text; from: number; to: number }[] = [];
+  for (const seg of segments) {
+    if (seg.end <= start || seg.start >= end) continue;
+    const from = Math.max(0, start - seg.start);
+    const to = Math.min(seg.node.nodeValue?.length ?? 0, end - seg.start);
+    if (to > from) slices.push({ node: seg.node, from, to });
   }
-
-  // 2) Correspondance exacte simple
-  const direct = full.indexOf(needle);
-  if (direct !== -1) return { start: direct, end: direct + needle.length };
-
-  // 3) Correspondance souple tolérant les espaces multiples / retours ligne
-  const escaped = needle
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    .replace(/\s+/g, "\\s+");
-  try {
-    const m = new RegExp(escaped).exec(full);
-    if (m && m.index !== undefined) {
-      return { start: m.index, end: m.index + m[0].length };
-    }
-  } catch {
-    // ignore
-  }
-  return null;
+  return slices;
 }
 
-function retirerSurlignages(root: HTMLElement): void {
+function retirerSurlignagesDom(root: HTMLElement): void {
   root.querySelectorAll(".oree-hl-indicator").forEach((el) => el.remove());
   root.querySelectorAll<HTMLElement>("mark.oree-hl").forEach((mark) => {
     const parent = mark.parentNode;
@@ -197,72 +195,162 @@ function retirerSurlignages(root: HTMLElement): void {
   });
 }
 
+function viderHighlightsCss(): void {
+  if (!HIGHLIGHT_API_DISPO) return;
+  for (const c of COULEURS_SURLIGNAGE) {
+    CSS.highlights.delete(`oree-${c.id}`);
+  }
+}
+
+interface HighlightHit {
+  range: Range;
+  ann: Annotation;
+}
+
 function appliquerSurlignages(
   root: HTMLElement,
   annotations: readonly Annotation[],
   onClickAnnotation: (ann: Annotation) => void,
-  highlightNewId?: string,
-): void {
-  retirerSurlignages(root);
+  opts: { forceDomMark?: boolean; highlightNewId?: string } = {},
+): { orphelines: Set<string>; hits: HighlightHit[] } {
+  retirerSurlignagesDom(root);
+  if (!opts.forceDomMark) viderHighlightsCss();
 
-  // Appliquer une par une afin de conserver des offsets valides
+  const orphelines = new Set<string>();
+  const hits: HighlightHit[] = [];
+  const utiliserCssApi = HIGHLIGHT_API_DISPO && !opts.forceDomMark;
+  const cssGroups = new Map<CouleurSurlignage, Range[]>();
+  if (utiliserCssApi) {
+    COULEURS_SURLIGNAGE.forEach((c) => cssGroups.set(c.id, []));
+  }
+
   for (const ann of annotations) {
-    const { full, segments } = collecterTexte(root);
-    const pos = trouverPosition(full, ann);
-    if (!pos) continue;
+    const t = typeAnnotation(ann);
+    if (t === "note-libre") continue;
 
-    const slices: { node: Text; from: number; to: number }[] = [];
-    for (const seg of segments) {
-      if (seg.end <= pos.start || seg.start >= pos.end) continue;
-      slices.push({
-        node: seg.node,
-        from: Math.max(0, pos.start - seg.start),
-        to: Math.min(seg.node.nodeValue?.length ?? 0, pos.end - seg.start),
+    // 1) Essayer dans le bloc d'origine s'il est encore présent, sinon dans tout le chapitre
+    const blocParent =
+      ann.blockId && typeof CSS !== "undefined"
+        ? root.querySelector<HTMLElement>(`[data-b="${CSS.escape ? CSS.escape(ann.blockId) : ann.blockId}"]`)
+        : null;
+
+    let pos: { start: number; end: number } | null = null;
+    let segments: TextSegment[] = [];
+
+    if (blocParent) {
+      const blocTxt = collecterTexte(blocParent);
+      const resBloc = trouverPositionResiliente(blocTxt.full, {
+        citation: ann.citation,
+        contexteAvant: ann.contexteAvant,
+        contexteApres: ann.contexteApres,
       });
+      if (resBloc) {
+        pos = resBloc;
+        segments = blocTxt.segments;
+      }
     }
 
-    slices.forEach((slice, i) => {
-      if (slice.to <= slice.from) return;
-      const range = document.createRange();
-      range.setStart(slice.node, slice.from);
-      range.setEnd(slice.node, slice.to);
-      const mark = document.createElement("mark");
-      mark.className = highlightNewId && ann.id === highlightNewId ? "oree-hl oree-hl--new" : "oree-hl";
-      mark.dataset.hlColor = ann.couleur;
-      mark.dataset.hlId = ann.id;
-      mark.title = ann.note
-        ? `Annotation (${labelCouleur(ann.couleur)}) : ${ann.note}`
-        : `Surlignage ${labelCouleur(ann.couleur)} (cliquer pour annoter)`;
-      mark.addEventListener("click", (e) => {
-        // Ne pas ouvrir la fenêtre d'édition si le lecteur vient de glisser pour sélectionner du texte.
-        const sel = window.getSelection();
-        if (sel && !sel.isCollapsed) return;
-        e.preventDefault();
-        e.stopPropagation();
-        onClickAnnotation(ann);
+    if (!pos) {
+      const docTxt = collecterTexte(root);
+      const resDoc = trouverPositionResiliente(docTxt.full, {
+        citation: ann.citation,
+        contexteAvant: ann.contexteAvant,
+        contexteApres: ann.contexteApres,
+        startOffset: ann.startOffset,
+        endOffset: ann.endOffset,
       });
-      try {
-        range.surroundContents(mark);
-        if (ann.note && i === slices.length - 1) {
-          const ind = document.createElement("span");
-          ind.className = "oree-hl-indicator";
-          ind.setAttribute("aria-hidden", "true");
-          ind.textContent = "✎";
-          mark.appendChild(ind);
-        }
-      } catch {
-        // Sélection traversant un élément bloquant : l'annotation reste accessible dans « Mes notes ».
+      if (resDoc) {
+        pos = resDoc;
+        segments = docTxt.segments;
       }
-    });
+    }
+
+    if (!pos) {
+      if (t !== "marque-page" || !blocParent) {
+        orphelines.add(ann.id);
+      }
+      continue;
+    }
+
+    if (t === "marque-page") {
+      // Les marque-pages ne colorient pas forcément la phrase
+      continue;
+    }
+
+    const slices = construireRanges(segments, pos.start, pos.end);
+    if (utiliserCssApi) {
+      for (const slice of slices) {
+        const range = document.createRange();
+        range.setStart(slice.node, slice.from);
+        range.setEnd(slice.node, slice.to);
+        cssGroups.get(ann.couleur)?.push(range);
+        hits.push({ range, ann });
+      }
+    } else {
+      slices.forEach((slice, i) => {
+        const range = document.createRange();
+        range.setStart(slice.node, slice.from);
+        range.setEnd(slice.node, slice.to);
+        const mark = document.createElement("mark");
+        mark.className =
+          opts.highlightNewId && ann.id === opts.highlightNewId
+            ? "oree-hl oree-hl--new"
+            : "oree-hl";
+        mark.dataset.hlColor = ann.couleur;
+        mark.dataset.hlId = ann.id;
+        mark.title = ann.note
+          ? `Annotation (${labelCouleur(ann.couleur)}) : ${ann.note}`
+          : `Surlignage ${labelCouleur(ann.couleur)} (cliquer pour annoter)`;
+        mark.addEventListener("click", (e) => {
+          const sel = window.getSelection();
+          if (sel && !sel.isCollapsed) return;
+          e.preventDefault();
+          e.stopPropagation();
+          onClickAnnotation(ann);
+        });
+        try {
+          range.surroundContents(mark);
+          if (ann.note && i === slices.length - 1) {
+            const ind = document.createElement("span");
+            ind.className = "oree-hl-indicator";
+            ind.setAttribute("aria-hidden", "true");
+            ind.textContent = "✎";
+            mark.appendChild(ind);
+          }
+        } catch {
+          // Sélection traversant un élément bloquant
+        }
+      });
+    }
   }
+
+  if (utiliserCssApi) {
+    for (const c of COULEURS_SURLIGNAGE) {
+      const list = cssGroups.get(c.id) ?? [];
+      if (list.length > 0) {
+        CSS.highlights.set(`oree-${c.id}`, new Highlight(...list));
+      }
+    }
+  }
+
+  return { orphelines, hits };
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Dialogue d'édition / création d'annotation (natif <dialog>)                */
+/*  Dialogue d'édition / création (surlignage, marque-page, note libre + tags) */
 /* -------------------------------------------------------------------------- */
 
+interface SavePayload {
+  id?: string;
+  type: TypeAnnotation;
+  titre: string;
+  tags: string[];
+  couleur: CouleurSurlignage;
+  note: string;
+}
+
 function creerDialogueAnnotation(
-  onSave: (data: { id?: string; couleur: CouleurSurlignage; note: string }) => void,
+  onSave: (data: SavePayload) => void,
   onDelete: (id: string) => void,
   onCopyLink: (ann?: Annotation) => Promise<boolean>,
 ) {
@@ -275,11 +363,23 @@ function creerDialogueAnnotation(
       <button type="button" class="tool-btn" data-ann-close aria-label="Fermer">Fermer</button>
     </div>
     <blockquote class="ann-quote" data-ann-quote></blockquote>
-    <div class="ann-colors" role="radiogroup" aria-label="Couleur du surlignage" data-ann-colors></div>
-    <label for="ann-note-input" style="display:block; font-size:0.86rem; font-weight:600; margin-bottom:0.35rem;">
-      Note personnelle (optionnelle, enregistrée dans ce navigateur)
+    <div data-ann-title-wrap style="margin-bottom:0.65rem;">
+      <label for="ann-title-input" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:0.25rem;">
+        Titre (facultatif)
+      </label>
+      <input id="ann-title-input" type="text" class="notes-search" style="width:100%;" placeholder="Ex. À relire avant comité, synthèse…" data-ann-title />
+    </div>
+    <div class="ann-colors" role="radiogroup" aria-label="Couleur du repère" data-ann-colors></div>
+    <label for="ann-note-input" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:0.25rem;">
+      Note personnelle (conservée dans ce navigateur)
     </label>
     <textarea id="ann-note-input" class="ann-textarea" placeholder="Votre réflexion, une nuance à vérifier, une question pour l’auteur…" data-ann-note></textarea>
+    <div style="margin-bottom:0.85rem;">
+      <label for="ann-tags-input" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:0.25rem;">
+        Étiquettes (séparées par des virgules)
+      </label>
+      <input id="ann-tags-input" type="text" class="notes-search" style="width:100%;" placeholder="Ex. économie, gouvernance, à vérifier" data-ann-tags />
+    </div>
     <div class="ann-actions">
       <button type="button" class="btn btn-danger btn-small" data-ann-delete hidden>Supprimer</button>
       <div class="ann-actions-right">
@@ -292,6 +392,8 @@ function creerDialogueAnnotation(
 
   const colorsWrap = dialog.querySelector<HTMLElement>("[data-ann-colors]")!;
   const quoteEl = dialog.querySelector<HTMLElement>("[data-ann-quote]")!;
+  const titreInput = dialog.querySelector<HTMLInputElement>("[data-ann-title]")!;
+  const tagsInput = dialog.querySelector<HTMLInputElement>("[data-ann-tags]")!;
   const noteEl = dialog.querySelector<HTMLTextAreaElement>("[data-ann-note]")!;
   const titleEl = dialog.querySelector<HTMLElement>("#ann-dialog-title")!;
   const deleteBtn = dialog.querySelector<HTMLButtonElement>("[data-ann-delete]")!;
@@ -300,6 +402,7 @@ function creerDialogueAnnotation(
   const closeBtn = dialog.querySelector<HTMLButtonElement>("[data-ann-close]")!;
 
   let currentColor: CouleurSurlignage = "ambre";
+  let currentType: TypeAnnotation = "surlignage";
   let editingAnn: Annotation | null = null;
 
   const renderColors = (focusSelected = false) => {
@@ -344,7 +447,14 @@ function creerDialogueAnnotation(
   });
 
   saveBtn.addEventListener("click", () => {
-    onSave({ id: editingAnn?.id, couleur: currentColor, note: noteEl.value.trim() });
+    onSave({
+      id: editingAnn?.id,
+      type: currentType,
+      titre: titreInput.value.trim(),
+      tags: normaliserTags(tagsInput.value),
+      couleur: currentColor,
+      note: noteEl.value.trim(),
+    });
     dialog.close();
   });
 
@@ -362,26 +472,39 @@ function creerDialogueAnnotation(
   });
 
   return {
-    ouvrirPourNouveau(citation: string, couleur: CouleurSurlignage = "ambre") {
+    ouvrirPourNouveau(citation: string, opts: { type?: TypeAnnotation; couleur?: CouleurSurlignage; titreDefaut?: string } = {}) {
       editingAnn = null;
-      currentColor = couleur;
-      titleEl.textContent = "Annoter le passage";
+      currentType = opts.type ?? "surlignage";
+      currentColor = opts.couleur ?? "ambre";
+      titleEl.textContent =
+        currentType === "marque-page"
+          ? "Ajouter un marque-page"
+          : currentType === "note-libre"
+            ? "Nouvelle note libre"
+            : "Annoter le passage";
       quoteEl.textContent = citation;
+      quoteEl.hidden = currentType === "note-libre";
+      titreInput.value = opts.titreDefaut ?? "";
+      tagsInput.value = "";
       noteEl.value = "";
       deleteBtn.hidden = true;
       linkBtn.hidden = true;
       renderColors();
       dialog.showModal();
-      window.setTimeout(() => noteEl.focus(), 40);
+      window.setTimeout(() => (currentType === "surlignage" ? noteEl : titreInput).focus(), 40);
     },
     ouvrirPourEdition(ann: Annotation) {
       editingAnn = ann;
+      currentType = typeAnnotation(ann);
       currentColor = ann.couleur;
-      titleEl.textContent = "Modifier le surlignage";
+      titleEl.textContent = `Modifier : ${labelType(currentType).toLowerCase()}`;
       quoteEl.textContent = ann.citation;
+      quoteEl.hidden = currentType === "note-libre" || !ann.citation;
+      titreInput.value = ann.titre ?? "";
+      tagsInput.value = (ann.tags ?? []).join(", ");
       noteEl.value = ann.note;
       deleteBtn.hidden = false;
-      linkBtn.hidden = false;
+      linkBtn.hidden = currentType === "note-libre";
       renderColors();
       dialog.showModal();
       window.setTimeout(() => noteEl.focus(), 40);
@@ -390,7 +513,7 @@ function creerDialogueAnnotation(
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Rendu réutilisable du carnet de notes (drawer chapitre + page /mes-notes)  */
+/*  Rendu du carnet de notes (tiroir chapitre + page /mes-notes/)              */
 /* -------------------------------------------------------------------------- */
 
 function rendreListeNotes(
@@ -400,6 +523,8 @@ function rendreListeNotes(
     onEdit: (ann: Annotation) => void;
     onDelete: (id: string) => void;
     onCopyLink: (ann: Annotation) => Promise<boolean>;
+    onTagClick?: (tag: string) => void;
+    orphelines?: Set<string>;
     emptyMessage: string;
   },
 ): void {
@@ -416,9 +541,24 @@ function rendreListeNotes(
   const ul = document.createElement("ul");
   ul.className = "nb-list";
   for (const ann of annotations) {
+    const t = typeAnnotation(ann);
     const li = document.createElement("li");
     li.className = "nb-item";
     li.dataset.hlColor = ann.couleur;
+
+    const badges = document.createElement("div");
+    badges.className = "nb-badges";
+    const typeBadge = document.createElement("span");
+    typeBadge.className = "nb-type-tag";
+    typeBadge.textContent = labelType(t);
+    badges.appendChild(typeBadge);
+
+    if (handlers.orphelines?.has(ann.id)) {
+      const orph = document.createElement("span");
+      orph.className = "nb-orphan-tag";
+      orph.textContent = `Passage modifié depuis votre lecture${ann.edition ? ` (éd. ${ann.edition})` : ""}`;
+      badges.appendChild(orph);
+    }
 
     const meta = document.createElement("div");
     meta.className = "nb-item-meta";
@@ -426,11 +566,21 @@ function rendreListeNotes(
     meta.children[0].textContent = `${ann.titreChapitre} · ${labelCouleur(ann.couleur)}`;
     meta.children[1].textContent = formaterDateFr(ann.modifieLe);
 
-    const quote = document.createElement("p");
-    quote.className = "nb-item-quote";
-    quote.textContent = `«\u00a0${ann.citation}\u00a0»`;
+    li.append(badges, meta);
 
-    li.append(meta, quote);
+    if (ann.titre) {
+      const heading = document.createElement("p");
+      heading.className = "nb-item-title";
+      heading.textContent = ann.titre;
+      li.appendChild(heading);
+    }
+
+    if (t !== "note-libre" && ann.citation) {
+      const quote = document.createElement("p");
+      quote.className = "nb-item-quote";
+      quote.textContent = `«\u00a0${ann.citation}\u00a0»`;
+      li.appendChild(quote);
+    }
 
     if (ann.note) {
       const note = document.createElement("p");
@@ -439,23 +589,38 @@ function rendreListeNotes(
       li.appendChild(note);
     }
 
+    if (ann.tags && ann.tags.length > 0) {
+      const tagsWrap = document.createElement("div");
+      tagsWrap.className = "nb-tags";
+      for (const tag of ann.tags) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "nb-tag-chip";
+        chip.textContent = `#${tag}`;
+        chip.addEventListener("click", () => handlers.onTagClick?.(tag));
+        tagsWrap.appendChild(chip);
+      }
+      li.appendChild(tagsWrap);
+    }
+
     const actions = document.createElement("div");
     actions.className = "nb-item-actions no-print";
 
-    const go = document.createElement("a");
-    go.className = "btn btn-secondary btn-small";
-    go.href = genererLienTextFragment(
-      ann.urlChapitre,
-      ann.citation,
-      ann.contexteAvant,
-      ann.contexteApres,
-    );
-    go.textContent = "Ouvrir le passage";
+    if (ann.urlChapitre) {
+      const go = document.createElement("a");
+      go.className = "btn btn-secondary btn-small";
+      go.href =
+        t === "note-libre"
+          ? ann.urlChapitre
+          : genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres);
+      go.textContent = t === "note-libre" ? "Ouvrir le chapitre" : "Ouvrir le passage";
+      actions.appendChild(go);
+    }
 
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "btn btn-secondary btn-small";
-    edit.textContent = ann.note ? "Modifier" : "Ajouter une note";
+    edit.textContent = ann.note || ann.titre ? "Modifier" : "Compléter";
     edit.addEventListener("click", () => handlers.onEdit(ann));
 
     const copy = document.createElement("button");
@@ -474,7 +639,7 @@ function rendreListeNotes(
     del.textContent = "Supprimer";
     del.addEventListener("click", () => handlers.onDelete(ann.id));
 
-    actions.append(go, edit, copy, del);
+    actions.append(edit, copy, del);
     li.appendChild(actions);
     ul.appendChild(li);
   }
@@ -492,34 +657,75 @@ function lierActionsExport(
     status.textContent = msg;
     window.setTimeout(() => {
       if (status.textContent === msg) status.textContent = "";
-    }, 3200);
+    }, 3600);
   };
 
   root.querySelector("[data-nb-copy-md]")?.addEventListener("click", async () => {
-    const notes = getNotes();
-    const meta = metaMoteur();
-    const ok = await copierTexte(exporterMarkdown(notes, meta));
+    const ok = await copierTexte(exporterMarkdown(getNotes(), metaMoteur()));
     say(ok ? "Notes copiées en Markdown." : "Copie impossible dans ce navigateur.");
   });
 
   root.querySelector("[data-nb-dl-md]")?.addEventListener("click", () => {
     const meta = metaMoteur();
-    telechargerFichier(
-      `oree-notes-${meta.edition}.md`,
-      exporterMarkdown(getNotes(), meta),
-      "text/markdown;charset=utf-8",
-    );
+    telechargerFichier(`oree-notes-${meta.edition}.md`, exporterMarkdown(getNotes(), meta), "text/markdown;charset=utf-8");
     say("Export Markdown téléchargé.");
+  });
+
+  root.querySelector("[data-nb-dl-obsidian]")?.addEventListener("click", () => {
+    const meta = metaMoteur();
+    telechargerFichier(`oree-obsidian-${meta.edition}.md`, exporterObsidian(getNotes(), meta), "text/markdown;charset=utf-8");
+    say("Export Obsidian téléchargé.");
+  });
+
+  root.querySelector("[data-nb-dl-csv]")?.addEventListener("click", () => {
+    const meta = metaMoteur();
+    telechargerFichier(`oree-readwise-${meta.edition}.csv`, exporterReadwiseCsv(getNotes(), meta), "text/csv;charset=utf-8");
+    say("Export Readwise CSV téléchargé.");
+  });
+
+  root.querySelector("[data-nb-dl-ris]")?.addEventListener("click", () => {
+    const meta = metaMoteur();
+    telechargerFichier(`oree-zotero-${meta.edition}.ris`, exporterZoteroRis(getNotes(), meta), "application/x-research-info-systems;charset=utf-8");
+    say("Export Zotero RIS téléchargé.");
+  });
+
+  root.querySelector("[data-nb-dl-csl]")?.addEventListener("click", () => {
+    const meta = metaMoteur();
+    telechargerFichier(`oree-zotero-${meta.edition}.csl.json`, exporterZoteroCslJson(getNotes(), meta), "application/json;charset=utf-8");
+    say("Export Zotero CSL-JSON téléchargé.");
+  });
+
+  root.querySelector("[data-nb-dl-html]")?.addEventListener("click", () => {
+    const meta = metaMoteur();
+    telechargerFichier(`oree-notes-${meta.edition}.html`, exporterHtmlAutonome(getNotes(), meta), "text/html;charset=utf-8");
+    say("Export HTML autonome téléchargé.");
   });
 
   root.querySelector("[data-nb-dl-json]")?.addEventListener("click", () => {
     const meta = metaMoteur();
-    telechargerFichier(
-      `oree-notes-${meta.edition}.json`,
-      exporterJson(getNotes(), meta),
-      "application/json;charset=utf-8",
-    );
-    say("Sauvegarde JSON téléchargée.");
+    telechargerFichier(`oree-notes-${meta.edition}.json`, exporterJson(getNotes(), meta), "application/json;charset=utf-8");
+    say("Sauvegarde téléchargée.");
+  });
+
+  root.querySelector("[data-nb-share-pack]")?.addEventListener("click", async () => {
+    const notes = getNotes();
+    const meta = metaMoteur();
+    if (notes.length === 0) {
+      say("Ajoutez au moins une note avant de partager.");
+      return;
+    }
+    const { token, tropLong } = await compresserPaquet({
+      edition: meta.edition,
+      annotations: notes,
+    });
+    if (tropLong) {
+      telechargerFichier(`oree-relecture-${meta.edition}.json`, exporterJson(notes, meta), "application/json;charset=utf-8");
+      say("Paquet trop long pour un lien : fichier de relecture téléchargé.");
+      return;
+    }
+    const url = `${window.location.origin}${withBase("/mes-notes")}#relecture=${token}`;
+    const ok = await copierTexte(url);
+    say(ok ? "Lien de relecture copié dans le presse-papiers." : "Impossible de copier le lien.");
   });
 
   const fileInput = root.querySelector<HTMLInputElement>("[data-nb-import-input]");
@@ -578,6 +784,107 @@ function lierActionsExport(
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Concordancier interne via l'index de recherche déjà généré                 */
+/* -------------------------------------------------------------------------- */
+
+interface PagefindInstance {
+  init?: () => Promise<void>;
+  search: (q: string) => Promise<{
+    results: { data: () => Promise<{ url: string; excerpt: string; meta?: { title?: string } }> }[];
+  }>;
+}
+
+let pagefindApi: PagefindInstance | null = null;
+
+async function chargerApiPagefind(): Promise<PagefindInstance | null> {
+  if (pagefindApi) return pagefindApi;
+  try {
+    const mod = (await import(/* @vite-ignore */ `${BASE_PATH}/pagefind/pagefind.js`)) as PagefindInstance;
+    if (typeof mod.init === "function") await mod.init();
+    pagefindApi = mod;
+    return mod;
+  } catch {
+    return null;
+  }
+}
+
+function creerDialogueConcordancier() {
+  const dlg = document.createElement("dialog");
+  dlg.className = "concordance-dialog";
+  dlg.setAttribute("aria-labelledby", "conc-title");
+  dlg.innerHTML = `
+    <div class="search-header">
+      <h2 id="conc-title">Occurrences dans le livre</h2>
+      <button type="button" class="tool-btn" data-conc-close aria-label="Fermer">Fermer</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--fg-muted); margin:0 0 0.75rem;" data-conc-query></p>
+    <div data-conc-results class="rep-dlg-list"></div>
+  `;
+  document.body.appendChild(dlg);
+
+  const qEl = dlg.querySelector<HTMLElement>("[data-conc-query]")!;
+  const resEl = dlg.querySelector<HTMLElement>("[data-conc-results]")!;
+  dlg.querySelector("[data-conc-close]")?.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+
+  const appendSafeExcerpt = (container: HTMLElement, rawHtml: string) => {
+    const parsed = new DOMParser().parseFromString(`<div>${rawHtml}</div>`, "text/html");
+    const walk = (src: Node, dst: Node) => {
+      src.childNodes.forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          dst.appendChild(document.createTextNode(child.textContent ?? ""));
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          const el = child as HTMLElement;
+          if (el.tagName === "MARK") {
+            const m = document.createElement("mark");
+            m.textContent = el.textContent ?? "";
+            dst.appendChild(m);
+          } else {
+            walk(el, dst);
+          }
+        }
+      });
+    };
+    const root = parsed.body.firstChild;
+    if (root) walk(root, container);
+  };
+
+  return {
+    async ouvrir(terme: string) {
+      const requete = terme.trim().split(/\s+/).slice(0, 6).join(" ");
+      qEl.textContent = `Recherche des passages mentionnant « ${requete} »…`;
+      resEl.innerHTML = "";
+      dlg.showModal();
+      const api = await chargerApiPagefind();
+      if (!api) {
+        qEl.textContent = "Index de recherche indisponible sur cette version.";
+        return;
+      }
+      const search = await api.search(requete);
+      const top = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+      if (top.length === 0) {
+        qEl.textContent = `Aucune autre occurrence trouvée pour « ${requete} ».`;
+        return;
+      }
+      qEl.textContent = `${search.results.length} page${search.results.length > 1 ? "s" : ""} mentionnant « ${requete} » :`;
+      for (const item of top) {
+        const card = document.createElement("div");
+        card.className = "conc-item";
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.textContent = item.meta?.title || item.url;
+        const p = document.createElement("p");
+        appendSafeExcerpt(p, item.excerpt || "");
+        card.append(a, p);
+        resEl.appendChild(card);
+      }
+    },
+  };
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Initialisation sur les chapitres                                           */
 /* -------------------------------------------------------------------------- */
 
@@ -590,8 +897,16 @@ function initChapitre(): void {
   const edition = article.dataset.chapterEdition || metaMoteur().edition;
   const urlChapitre = `${window.location.origin}${window.location.pathname}`;
 
-  let pendingSelection: { citation: string; avant: string; apres: string } | null = null;
+  let pendingSelection: {
+    citation: string;
+    avant: string;
+    apres: string;
+    blockId?: string;
+    startOffset?: number;
+    endOffset?: number;
+  } | null = null;
   let bar: HTMLDivElement | null = null;
+  let activeHits: HighlightHit[] = [];
 
   const fermerBarre = () => {
     bar?.remove();
@@ -608,7 +923,7 @@ function initChapitre(): void {
     return copierTexte(url);
   };
 
-  // Dialogue natif de signalement contextuel de coquille
+  // Dialogue signalement de coquille
   const typoDlg = (() => {
     const dialog = document.createElement("dialog");
     dialog.className = "typo-dialog";
@@ -633,7 +948,6 @@ function initChapitre(): void {
       </div>
     `;
     document.body.appendChild(dialog);
-
     const metaEl = dialog.querySelector<HTMLElement>("[data-typo-meta]")!;
     const quoteEl = dialog.querySelector<HTMLElement>("[data-typo-quote]")!;
     const noteEl = dialog.querySelector<HTMLTextAreaElement>("[data-typo-note]")!;
@@ -651,12 +965,9 @@ function initChapitre(): void {
         `Passage :`,
         `> ${extrait}`,
       ];
-      if (note) {
-        lignes.push("", `Remarque : ${note}`);
-      }
+      if (note) lignes.push("", `Remarque : ${note}`);
       const corpsBrut = lignes.join("\n");
-      const maxCorps = 1200;
-      const corps = corpsBrut.length > maxCorps ? `${corpsBrut.slice(0, maxCorps)}…` : corpsBrut;
+      const corps = corpsBrut.length > 1200 ? `${corpsBrut.slice(0, 1200)}…` : corpsBrut;
       const sujet = `[Coquille · ${edition}] ${titreChapitre}`;
       return { meta, sujet, corps };
     };
@@ -665,7 +976,6 @@ function initChapitre(): void {
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog) dialog.close();
     });
-
     dialog.querySelector("[data-typo-email]")?.addEventListener("click", () => {
       const { meta, sujet, corps } = construireMessage();
       let mailto = `mailto:${meta.feedbackEmail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
@@ -676,11 +986,9 @@ function initChapitre(): void {
       window.location.href = mailto;
       dialog.close();
     });
-
     dialog.querySelector("[data-typo-github]")?.addEventListener("click", () => {
       const { meta, sujet, corps } = construireMessage();
-      const issueUrl = `${meta.repoUrl}/issues/new?title=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
-      window.open(issueUrl, "_blank", "noopener,noreferrer");
+      window.open(`${meta.repoUrl}/issues/new?title=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`, "_blank", "noopener,noreferrer");
       dialog.close();
     });
 
@@ -696,17 +1004,40 @@ function initChapitre(): void {
     };
   })();
 
-  // Dialogue d'édition / création
+  const concDlg = creerDialogueConcordancier();
+
   const dlg = creerDialogueAnnotation(
-    ({ id, couleur, note }) => {
+    ({ id, type, titre, tags, couleur, note }) => {
       const toutes = lireAnnotations();
       if (id) {
         const maj = toutes.map((a) =>
-          a.id === id ? { ...a, couleur, note, modifieLe: new Date().toISOString() } : a,
+          a.id === id
+            ? { ...a, type, titre: titre || undefined, tags: tags.length ? tags : undefined, couleur, note, modifieLe: new Date().toISOString() }
+            : a,
         );
         ecrireAnnotations(trierAnnotations(maj));
+      } else if (type === "note-libre") {
+        const nouvelle = creerAnnotation({
+          type: "note-libre",
+          titre: titre || "Note du chapitre",
+          tags,
+          slug,
+          titreChapitre,
+          urlChapitre,
+          edition,
+          citation: "",
+          couleur,
+          note,
+        });
+        ecrireAnnotations(trierAnnotations([nouvelle, ...toutes]));
       } else if (pendingSelection) {
         const nouvelle = creerAnnotation({
+          type,
+          titre: titre || undefined,
+          tags,
+          blockId: pendingSelection.blockId,
+          startOffset: pendingSelection.startOffset,
+          endOffset: pendingSelection.endOffset,
           slug,
           titreChapitre,
           urlChapitre,
@@ -733,7 +1064,45 @@ function initChapitre(): void {
     (ann) => copierLienPassage(ann),
   );
 
-  // Carnet drawer accessible depuis la pastille flottante
+  // Clic géométrique pour ouvrir un surlignage peint via CSS Custom Highlight API
+  if (HIGHLIGHT_API_DISPO) {
+    article.addEventListener("click", (e) => {
+      if (activeHits.length === 0) return;
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("a, button, input, select, textarea, summary")) return;
+      const x = e.clientX;
+      const y = e.clientY;
+      for (const hit of activeHits) {
+        const rects = hit.range.getClientRects();
+        for (const r of rects) {
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+            dlg.ouvrirPourEdition(hit.ann);
+            return;
+          }
+        }
+      }
+    });
+  }
+
+  // Raccourci `m` : marque-page nommé sur le paragraphe actif
+  document.addEventListener("oree:add-bookmark", (e) => {
+    const block = (e as CustomEvent<{ block?: HTMLElement }>).detail?.block;
+    const cible = block ?? article.querySelector<HTMLElement>("[data-b]");
+    if (!cible) return;
+    const snippet = normaliserCitation(cible.textContent ?? "").slice(0, 120);
+    if (snippet.length < 3) return;
+    pendingSelection = {
+      citation: snippet,
+      avant: "",
+      apres: "",
+      blockId: cible.dataset.b,
+    };
+    dlg.ouvrirPourNouveau(snippet, { type: "marque-page", couleur: "sauge" });
+  });
+
+  // Pastille flottante + tiroir de notes du chapitre
   const fab = document.createElement("button");
   fab.type = "button";
   fab.className = "notes-fab no-print";
@@ -751,18 +1120,17 @@ function initChapitre(): void {
     </div>
     <p class="nb-privacy">
       Enregistrés uniquement dans ce navigateur, sans compte ni serveur. Vous pouvez les
-      sauvegarder ou les partager ci-dessous.
+      sauvegarder, les imprimer annotés ou les partager ci-dessous.
     </p>
     <p class="notes-summary" data-nb-scope-info style="margin:0 0 0.75rem;"></p>
     <div class="nb-toolbar">
-      <button type="button" class="btn btn-small" data-nb-copy-md>Copier Markdown</button>
-      <button type="button" class="btn btn-secondary btn-small" data-nb-dl-md>Export .md</button>
+      <button type="button" class="btn btn-small" data-nb-new-free>+ Note libre</button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-new-bm>Marque-page</button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-copy-md>Copier Markdown</button>
       <button type="button" class="btn btn-secondary btn-small" data-nb-dl-json>Sauver .json</button>
-      <button type="button" class="btn btn-secondary btn-small" data-nb-import-btn>Importer .json</button>
+      <button type="button" class="btn btn-secondary btn-small" data-nb-import-btn>Importer</button>
       <input type="file" accept="application/json,.json" hidden data-nb-import-input />
-      <button type="button" class="btn btn-secondary btn-small" data-nb-email>Envoyer par e-mail</button>
-      <button type="button" class="btn btn-secondary btn-small" data-nb-github>Issue GitHub</button>
-      <a class="btn btn-secondary btn-small" href="${withBase("/mes-notes")}">Tout voir →</a>
+      <a class="btn btn-secondary btn-small" href="${withBase("/mes-notes")}">Tout gérer →</a>
     </div>
     <p class="nb-status" data-nb-status aria-live="polite"></p>
     <div data-nb-list></div>
@@ -775,19 +1143,41 @@ function initChapitre(): void {
   nbDialog.addEventListener("click", (e) => {
     if (e.target === nbDialog) nbDialog.close();
   });
+  nbDialog.querySelector("[data-nb-new-free]")?.addEventListener("click", () => {
+    nbDialog.close();
+    dlg.ouvrirPourNouveau("", { type: "note-libre", couleur: "sauge" });
+  });
+  nbDialog.querySelector("[data-nb-new-bm]")?.addEventListener("click", () => {
+    nbDialog.close();
+    const bloc =
+      article.querySelector<HTMLElement>('[data-b][data-focused="true"]') ??
+      article.querySelector<HTMLElement>("[data-b]");
+    document.dispatchEvent(new CustomEvent("oree:add-bookmark", { detail: { block: bloc ?? undefined } }));
+  });
 
   const rafraichir = (highlightNewId?: string) => {
     const toutes = lireAnnotations();
     const duChapitre = filtrerAnnotationsParChapitre(toutes, slug);
     synchroniserCompteurs(toutes.length);
+    const { orphelines, hits } = appliquerSurlignages(
+      article,
+      duChapitre,
+      (ann) => dlg.ouvrirPourEdition(ann),
+      { highlightNewId },
+    );
+    activeHits = hits;
+    const orphTxt =
+      orphelines.size > 0
+        ? ` · ${orphelines.size} passage${orphelines.size > 1 ? "s" : ""} modifié${orphelines.size > 1 ? "s" : ""}`
+        : "";
     scopeInfo.textContent =
       toutes.length === 0
         ? "Aucune note enregistrée dans le livre pour l’instant."
-        : `${duChapitre.length} note${duChapitre.length > 1 ? "s" : ""} sur ce chapitre · ${toutes.length} au total dans le livre (les exports incluent tout le livre).`;
-    appliquerSurlignages(article, duChapitre, (ann) => dlg.ouvrirPourEdition(ann), highlightNewId);
+        : `${duChapitre.length} entrée${duChapitre.length > 1 ? "s" : ""} sur ce chapitre${orphTxt} · ${toutes.length} au total.`;
     rendreListeNotes(nbList, duChapitre, {
+      orphelines,
       emptyMessage:
-        "Aucun surlignage sur ce chapitre pour l’instant. Sélectionnez une phrase pour la surligner ou ajouter une note.",
+        "Aucun repère sur ce chapitre pour l’instant. Sélectionnez une phrase ou utilisez le bouton Marque-page.",
       onEdit: (ann) => {
         nbDialog.close();
         dlg.ouvrirPourEdition(ann);
@@ -801,7 +1191,6 @@ function initChapitre(): void {
   };
 
   lierActionsExport(nbDialog, () => lireAnnotations(), () => rafraichir());
-
   fab.addEventListener("click", () => {
     rafraichir();
     nbDialog.showModal();
@@ -811,7 +1200,6 @@ function initChapitre(): void {
     if (e.key === "Escape") fermerBarre();
   });
 
-  // Lecture fiable de la sélection (avec contexte avant/après)
   let selTimer: number | undefined;
   const lireSelection = () => {
     const sel = window.getSelection();
@@ -819,7 +1207,8 @@ function initChapitre(): void {
       fermerBarre();
       return;
     }
-    const citation = extraireCitationPropre(sel.getRangeAt(0));
+    const range = sel.getRangeAt(0);
+    const citation = extraireCitationPropre(range);
     if (!citation || citation.length < 10 || citation.length > 500) {
       fermerBarre();
       return;
@@ -833,17 +1222,29 @@ function initChapitre(): void {
       return;
     }
 
+    const blockEl =
+      (sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement)?.closest<HTMLElement>(
+        "[data-b]",
+      ) ?? null;
+
     const { full } = collecterTexte(article);
     const pos = full.indexOf(citation);
     const avant = pos > 0 ? full.slice(Math.max(0, pos - 40), pos) : "";
     const apres = pos !== -1 ? full.slice(pos + citation.length, pos + citation.length + 40) : "";
-    pendingSelection = { citation, avant, apres };
+    pendingSelection = {
+      citation,
+      avant,
+      apres,
+      blockId: blockEl?.dataset.b,
+      startOffset: pos >= 0 ? pos : undefined,
+      endOffset: pos >= 0 ? pos + citation.length : undefined,
+    };
 
     if (!bar) {
       bar = document.createElement("div");
       bar.className = "share-bar no-print";
       bar.setAttribute("role", "region");
-      bar.setAttribute("aria-label", "Surligner, annoter ou partager la sélection");
+      bar.setAttribute("aria-label", "Surligner, annoter, rechercher ou partager la sélection");
 
       const swatches = document.createElement("div");
       swatches.className = "hl-swatch-group";
@@ -857,6 +1258,10 @@ function initChapitre(): void {
         sw.addEventListener("click", () => {
           if (!pendingSelection) return;
           const nouvelle = creerAnnotation({
+            type: "surlignage",
+            blockId: pendingSelection.blockId,
+            startOffset: pendingSelection.startOffset,
+            endOffset: pendingSelection.endOffset,
             slug,
             titreChapitre,
             urlChapitre,
@@ -880,7 +1285,16 @@ function initChapitre(): void {
       annotateBtn.textContent = "+ Annoter";
       annotateBtn.addEventListener("click", () => {
         if (!pendingSelection) return;
-        dlg.ouvrirPourNouveau(pendingSelection.citation, "ambre");
+        dlg.ouvrirPourNouveau(pendingSelection.citation, { type: "surlignage", couleur: "ambre" });
+      });
+
+      const occBtn = document.createElement("button");
+      occBtn.type = "button";
+      occBtn.textContent = "Occurrences";
+      occBtn.title = "Voir toutes les occurrences dans les quatre volumes";
+      occBtn.addEventListener("click", () => {
+        if (!pendingSelection) return;
+        void concDlg.ouvrir(pendingSelection.citation);
       });
 
       const linkBtn = document.createElement("button");
@@ -921,7 +1335,7 @@ function initChapitre(): void {
       closeBtn.setAttribute("aria-label", "Fermer la barre de sélection");
       closeBtn.addEventListener("click", fermerBarre);
 
-      bar.append(swatches, annotateBtn, linkBtn, quoteBtn, typoBtn, closeBtn);
+      bar.append(swatches, annotateBtn, occBtn, linkBtn, quoteBtn, typoBtn, closeBtn);
       document.body.appendChild(bar);
       document.body.classList.add("has-selection-bar");
     }
@@ -949,16 +1363,37 @@ function initPageMesNotes(): void {
 
   const listEl = root.querySelector<HTMLElement>("[data-nb-list]")!;
   const filterColor = root.querySelector<HTMLSelectElement>("[data-nb-filter-color]");
+  const filterType = root.querySelector<HTMLSelectElement>("[data-nb-filter-type]");
+  const filterTag = root.querySelector<HTMLSelectElement>("[data-nb-filter-tag]");
   const filterQuery = root.querySelector<HTMLInputElement>("[data-nb-filter-query]");
   const summaryEl = root.querySelector<HTMLElement>("[data-nb-summary]");
+  const packBanner = root.querySelector<HTMLElement>("[data-share-pack-banner]");
 
   const dlg = creerDialogueAnnotation(
-    ({ id, couleur, note }) => {
-      if (!id) return;
-      const maj = lireAnnotations().map((a) =>
-        a.id === id ? { ...a, couleur, note, modifieLe: new Date().toISOString() } : a,
-      );
-      ecrireAnnotations(trierAnnotations(maj));
+    ({ id, type, titre, tags, couleur, note }) => {
+      const toutes = lireAnnotations();
+      if (id) {
+        const maj = toutes.map((a) =>
+          a.id === id
+            ? { ...a, type, titre: titre || undefined, tags: tags.length ? tags : undefined, couleur, note, modifieLe: new Date().toISOString() }
+            : a,
+        );
+        ecrireAnnotations(trierAnnotations(maj));
+      } else {
+        const nouvelle = creerAnnotation({
+          type: "note-libre",
+          titre: titre || "Note personnelle",
+          tags,
+          slug: "carnet",
+          titreChapitre: "Carnet libre",
+          urlChapitre: "",
+          edition: metaMoteur().edition,
+          citation: "",
+          couleur,
+          note,
+        });
+        ecrireAnnotations(trierAnnotations([nouvelle, ...toutes]));
+      }
       rafraichir();
     },
     (id) => {
@@ -968,60 +1403,95 @@ function initPageMesNotes(): void {
     (ann) => {
       if (!ann) return Promise.resolve(false);
       return copierTexte(
-        genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres),
+        ann.urlChapitre
+          ? genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres)
+          : ann.note,
       );
     },
   );
 
+  const syncTagFilter = (toutes: Annotation[]) => {
+    if (!filterTag) return;
+    const current = filterTag.value || "tous";
+    const tags = collecterTags(toutes);
+    filterTag.innerHTML = `<option value="tous">Toutes les étiquettes</option>`;
+    for (const tag of tags) {
+      const opt = document.createElement("option");
+      opt.value = tag;
+      opt.textContent = `#${tag}`;
+      filterTag.appendChild(opt);
+    }
+    filterTag.value = tags.includes(current) ? current : "tous";
+    filterTag.hidden = tags.length === 0;
+  };
+
   const filtrer = (): Annotation[] => {
     const toutes = lireAnnotations();
     const col = filterColor?.value || "toutes";
+    const typ = filterType?.value || "tous";
+    const tag = filterTag?.value || "tous";
     const q = (filterQuery?.value || "").trim().toLowerCase();
     return toutes.filter((a) => {
       if (col !== "toutes" && a.couleur !== col) return false;
+      if (typ !== "tous" && typeAnnotation(a) !== typ) return false;
+      if (tag !== "tous" && !(a.tags ?? []).some((x) => x.toLowerCase() === tag.toLowerCase())) return false;
       if (!q) return true;
       return (
         a.citation.toLowerCase().includes(q) ||
         a.note.toLowerCase().includes(q) ||
-        a.titreChapitre.toLowerCase().includes(q)
+        (a.titre ?? "").toLowerCase().includes(q) ||
+        a.titreChapitre.toLowerCase().includes(q) ||
+        (a.tags ?? []).some((x) => x.toLowerCase().includes(q))
       );
     });
   };
 
   const rafraichir = () => {
     const toutes = lireAnnotations();
+    syncTagFilter(toutes);
     const visibles = filtrer();
     synchroniserCompteurs(toutes.length);
     if (summaryEl) {
       summaryEl.textContent =
         toutes.length === 0
           ? "Aucune note enregistrée dans ce navigateur."
-          : `${visibles.length} affichée${visibles.length > 1 ? "s" : ""} sur ${toutes.length} note${toutes.length > 1 ? "s" : ""}.`;
+          : `${visibles.length} affichée${visibles.length > 1 ? "s" : ""} sur ${toutes.length} entrée${toutes.length > 1 ? "s" : ""}.`;
     }
     rendreListeNotes(listEl, visibles, {
       emptyMessage:
         toutes.length === 0
-          ? "Commencez à lire un chapitre et sélectionnez un passage pour le surligner, l’annoter et le retrouver ici."
-          : "Aucune note ne correspond à ce filtre.",
+          ? "Commencez à lire un chapitre pour surligner un passage, poser un marque-page ou ajouter une note libre."
+          : "Aucune note ne correspond à ces filtres.",
       onEdit: (ann) => dlg.ouvrirPourEdition(ann),
       onDelete: (id) => {
         ecrireAnnotations(lireAnnotations().filter((a) => a.id !== id));
         rafraichir();
       },
+      onTagClick: (tag) => {
+        if (filterTag) {
+          filterTag.value = tag;
+          rafraichir();
+        }
+      },
       onCopyLink: (ann) =>
         copierTexte(
-          genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres),
+          ann.urlChapitre
+            ? genererLienTextFragment(ann.urlChapitre, ann.citation, ann.contexteAvant, ann.contexteApres)
+            : ann.note,
         ),
     });
   };
 
   lierActionsExport(root, () => lireAnnotations(), () => rafraichir());
 
+  root.querySelector("[data-nb-new-free]")?.addEventListener("click", () => {
+    dlg.ouvrirPourNouveau("", { type: "note-libre", couleur: "sauge" });
+  });
   root.querySelector("[data-nb-print]")?.addEventListener("click", () => window.print());
   root.querySelector("[data-nb-clear]")?.addEventListener("click", () => {
     const count = lireAnnotations().length;
     if (count === 0) return;
-    if (!window.confirm(`Supprimer définitivement les ${count} note${count > 1 ? "s" : ""} enregistrée${count > 1 ? "s" : ""} dans ce navigateur ?`)) {
+    if (!window.confirm(`Supprimer définitivement les ${count} entrée${count > 1 ? "s" : ""} enregistrée${count > 1 ? "s" : ""} dans ce navigateur ?`)) {
       return;
     }
     ecrireAnnotations([]);
@@ -1029,7 +1499,55 @@ function initPageMesNotes(): void {
   });
 
   filterColor?.addEventListener("change", rafraichir);
+  filterType?.addEventListener("change", rafraichir);
+  filterTag?.addEventListener("change", rafraichir);
   filterQuery?.addEventListener("input", rafraichir);
+
+  // Import d'un paquet de relecture partagé via #relecture=... (toujours en aperçu avant fusion)
+  const checkSharePack = async () => {
+    const token = lireHashParam("relecture");
+    if (!token || !packBanner) return;
+    const decoded = await decompresserPaquet<{ edition?: string; annotations?: unknown }>(token);
+    if (!decoded || !Array.isArray(decoded.annotations)) return;
+    const parsed = importerJson(JSON.stringify(decoded.annotations));
+    if (!parsed.ok) return;
+
+    packBanner.innerHTML = "";
+    const msg = document.createElement("p");
+    msg.style.margin = "0 0 0.65rem";
+    msg.textContent = `Paquet de relecture détecté : ${parsed.annotations.length} note${parsed.annotations.length > 1 ? "s" : ""}${decoded.edition ? ` (édition ${decoded.edition})` : ""}. Rien n’a encore été ajouté.`;
+    const acts = document.createElement("div");
+    acts.style.display = "flex";
+    acts.style.flexWrap = "wrap";
+    acts.style.gap = "0.4rem";
+
+    const okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.className = "btn btn-small";
+    okBtn.textContent = "Importer ces notes";
+    okBtn.addEventListener("click", () => {
+      const { liste } = fusionnerAnnotations(lireAnnotations(), parsed.annotations);
+      ecrireAnnotations(liste);
+      packBanner.hidden = true;
+      window.history.replaceState(null, "", window.location.pathname);
+      rafraichir();
+    });
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn btn-secondary btn-small";
+    cancelBtn.textContent = "Ignorer";
+    cancelBtn.addEventListener("click", () => {
+      packBanner.hidden = true;
+      window.history.replaceState(null, "", window.location.pathname);
+    });
+
+    acts.append(okBtn, cancelBtn);
+    packBanner.append(msg, acts);
+    packBanner.hidden = false;
+  };
+
+  void checkSharePack();
 
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_KEY || e.key === null) rafraichir();
@@ -1038,6 +1556,44 @@ function initPageMesNotes(): void {
   rafraichir();
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Impression annotée sur /livre/imprimer/?annoter=1                          */
+/* -------------------------------------------------------------------------- */
+
+function initImpressionAnnotee(): void {
+  const container = document.querySelector<HTMLElement>("[data-print-root]");
+  const toggle = document.querySelector<HTMLInputElement>("[data-print-include-notes]");
+  if (!container || !toggle) return;
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("annoter") === "1") toggle.checked = true;
+
+  const appliquer = () => {
+    container.querySelectorAll(".print-ann-note").forEach((n) => n.remove());
+    container.querySelectorAll<HTMLElement>("[data-print-chapter]").forEach((ch) => {
+      retirerSurlignagesDom(ch);
+      if (!toggle.checked) return;
+      const slug = ch.dataset.printChapter || "";
+      const notes = filtrerAnnotationsParChapitre(lireAnnotations(), slug);
+      if (notes.length === 0) return;
+      appliquerSurlignages(ch, notes, () => {}, { forceDomMark: true });
+      for (const ann of notes) {
+        if (!ann.note && !ann.titre) continue;
+        const box = document.createElement("p");
+        box.className = "print-ann-note";
+        box.dataset.hlColor = ann.couleur;
+        const head = `${labelType(typeAnnotation(ann))}${ann.titre ? ` : ${ann.titre}` : ""}`;
+        box.textContent = ann.note ? `${head} : ${ann.note}` : head;
+        ch.appendChild(box);
+      }
+    });
+  };
+
+  toggle.addEventListener("change", appliquer);
+  appliquer();
+}
+
 synchroniserCompteurs();
 initChapitre();
 initPageMesNotes();
+initImpressionAnnotee();

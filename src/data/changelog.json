@@ -27,6 +27,20 @@
   ],
   "moteur": [
     {
+      "version": "0.8.0",
+      "date": "2026-12-22",
+      "statut": "En production",
+      "resume": "Étude avancée, pérennité des surlignages entre éditions, Repères du livre, mode Zen et outils d’export complets sans serveur.",
+      "changements": [
+        "Surlignages non destructifs conservés même après réécriture d’un passage (avec signalement des passages modifiés depuis la lecture).",
+        "Nouvelle page Repères du livre (personnages, notions, schémas, simulateurs, tableaux et trois parcours thématiques partageables par lien) et tiroir d’aperçu rapide.",
+        "Concordancier interne depuis la barre de sélection (« Occurrences ») pour retrouver chaque mention d’un terme dans les quatre volumes.",
+        "Mode Zen, focus paragraphe, règle de lecture et raccourcis clavier (j/k, m, b, z, ?) avec interrupteur pour désactiver les touches simples.",
+        "Marque-pages nommés, notes libres et étiquettes personnelles dans Mes notes ; exports Obsidian, Readwise (CSV), Zotero (RIS et CSL-JSON), HTML autonome et PDF annoté.",
+        "Partage de paquets de relecture par lien compressé (aperçu avant import) et suivi des évolutions entre éditions sur la page Éditions."
+      ]
+    },
+    {
       "version": "0.7.0",
       "date": "2026-12-22",
       "statut": "En production",

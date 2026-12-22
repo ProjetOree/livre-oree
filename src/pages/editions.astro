@@ -1,11 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../config/site";
+import { chargerVersions } from "../lib/versions";
+
+const { livre, moteur } = chargerVersions();
 ---
 
 <BaseLayout
   title="Éditions et exports · Orée"
-  description="Versions du livre, version imprimable et archivage des éditions d’Orée."
+  description="Versions du livre, comparateur d’éditions, version imprimable et archivage d’Orée."
 >
   <div class="doc-wrap prose" data-pagefind-body>
     <p class="eyebrow">Éditions et pérennité</p>
@@ -15,6 +18,8 @@ import { withBase } from "../config/site";
       éditions figées, lisibles hors connexion et faciles à partager.
     </p>
 
+    <p class="nb-privacy" data-edition-changed hidden></p>
+
     <h2>Deux numérotations séparées</h2>
     <p>
       Le numéro d’édition du livre et la version du système qui l’affiche évoluent séparément,
@@ -23,20 +28,35 @@ import { withBase } from "../config/site";
     </p>
     <ul>
       <li>
-        <strong>Éditions du livre</strong> (ex. <code>v0.23</code>)&nbsp;: le contenu des quatre
-        volumes, du glossaire et des simulations.
+        <strong>Éditions du livre</strong> (actuelle&nbsp;: <code>{livre.edition}</code>)&nbsp;: le
+        contenu des quatre volumes, du glossaire et des simulations.
       </li>
       <li>
-        <strong>Versions du moteur de lecture</strong> (ex. <code>v0.6.1</code>)&nbsp;: le
-        système d’affichage, d’accessibilité, de recherche et d’impression.
+        <strong>Versions du moteur de lecture</strong> (actuelle&nbsp;: <code>v{moteur}</code>)&nbsp;:
+        le système d’affichage, d’accessibilité, de recherche et d’impression.
       </li>
     </ul>
 
-    <h2>Version imprimable et PDF</h2>
+    <h2>Ce qui a changé entre éditions</h2>
+    <div data-edition-diff>
+      <p style="color:var(--fg-muted); font-size:0.94rem;">
+        Chargement de l’historique des éditions…
+      </p>
+    </div>
+
+    <h2>Version imprimable et PDF annoté</h2>
     <p>
       La page <a href={withBase("/imprimer")}>Version imprimable</a> réunit les quatre volumes et
       le glossaire en un seul document prêt à imprimer ou à enregistrer en PDF. Un PDF A4 avec
-      signets navigables est également produit à chaque mise à jour.
+      signets navigables est également produit à chaque mise à jour, et vous pouvez cocher l’option
+      pour <a href={withBase("/imprimer?annoter=1")}>inclure vos surlignages et notes</a>.
+    </p>
+
+    <h2>Repères et parcours thématiques</h2>
+    <p>
+      Consultez les <a href={withBase("/reperes")}>Repères du livre</a> pour parcourir les
+      personnages, les notions, les schémas, les simulateurs, les tableaux et trois parcours
+      partageables par lien.
     </p>
 
     <h2>Éditions de référence et livres numériques</h2>
@@ -46,6 +66,61 @@ import { withBase } from "../config/site";
       permanente et citable.
     </p>
   </div>
+
+  <script>
+    import { BASE_PATH } from "../config/site";
+    const box = document.querySelector<HTMLElement>("[data-edition-diff]");
+    if (box) {
+      fetch(`${BASE_PATH}/diff-editions.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then(
+          (
+            data: {
+              editionsDisponibles?: string[];
+              comparaisons?: {
+                de: string;
+                vers: string;
+                chapitres: { slug: string; statut: string; ajouts: number; retraits: number }[];
+              }[];
+            } | null,
+          ) => {
+            if (!data) {
+              box.textContent = "Historique indisponible.";
+              return;
+            }
+            if (!data.comparaisons || data.comparaisons.length === 0) {
+              box.innerHTML = "";
+              const p = document.createElement("p");
+              p.textContent = `Seule l’édition ${(data.editionsDisponibles ?? []).join(", ") || "actuelle"} est publiée pour l’instant. Dès la parution de la suivante, la liste des chapitres modifiés apparaîtra ici automatiquement.`;
+              box.appendChild(p);
+              return;
+            }
+            box.innerHTML = "";
+            for (const comp of [...data.comparaisons].reverse()) {
+              const h = document.createElement("h3");
+              h.textContent = `De ${comp.de} vers ${comp.vers}`;
+              box.appendChild(h);
+              const ul = document.createElement("ul");
+              for (const c of comp.chapitres) {
+                const li = document.createElement("li");
+                const a = document.createElement("a");
+                a.href = `${BASE_PATH}/chapitres/${c.slug}/`;
+                a.textContent = c.slug;
+                const info = document.createTextNode(
+                  ` (${c.statut === "ajoute" ? "nouveau" : c.statut === "retire" ? "retiré" : "modifié"}, +${c.ajouts} / −${c.retraits})`,
+                );
+                li.append(a, info);
+                ul.appendChild(li);
+              }
+              box.appendChild(ul);
+            }
+          },
+        )
+        .catch(() => {
+          box.textContent = "Historique indisponible.";
+        });
+    }
+  </script>
 </BaseLayout>
 
 <style>
