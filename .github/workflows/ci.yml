@@ -3,6 +3,9 @@ name: CI — Livre fondateur d'Orée
 on:
   push:
     branches: [main]
+    tags:
+      - "livre-v*"
+      - "moteur-v*"
   pull_request:
 
 jobs:
@@ -10,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -22,18 +27,29 @@ jobs:
       - name: Tests unitaires des modèles Domaine (Vitest)
         run: npm test
 
-      - name: Build Astro + index Pagefind + garde-fou confidentialité
+      - name: Build Astro + Pagefind + EPUB 3.3 + pré-cache PWA + garde-fou
         run: npm run build
 
-      - name: Générer le manuscrit unifié (Pandoc / Typst / EPUB3)
+      - name: Générer le manuscrit unifié
         run: npm run export:manuscript
 
-      - name: Installer Chromium (Playwright) et générer le PDF
+      - name: Installer epubcheck et kepubify (EPUB 3.3 et KePub Kobo/Tolino)
+        run: |
+          EPUB_FILE=$(ls exports/oree-livre-*.epub | head -n 1)
+          sudo apt-get update -qq && sudo apt-get install -y -qq default-jre-headless wget unzip > /dev/null
+          wget -q https://github.com/w3c/epubcheck/releases/download/v5.2.1/epubcheck-5.2.1.zip -O /tmp/epubcheck.zip
+          unzip -q /tmp/epubcheck.zip -d /tmp
+          java -jar /tmp/epubcheck-5.2.1/epubcheck.jar "$EPUB_FILE"
+          wget -q https://github.com/pgaskin/kepubify/releases/latest/download/kepubify-linux-64bit -O /usr/local/bin/kepubify || sudo wget -q https://github.com/pgaskin/kepubify/releases/latest/download/kepubify-linux-64bit -O /usr/local/bin/kepubify
+          sudo chmod +x /usr/local/bin/kepubify
+          kepubify -o exports/ "$EPUB_FILE"
+
+      - name: Installer Chromium (Playwright) et générer les 3 PDFs (A4, 6", stylet 10")
         run: |
           npx playwright-core install chromium
           npm run pdf
 
-      - name: Publier les artefacts de relecture
+      - name: Publier les artefacts de relecture et liseuses
         uses: actions/upload-artifact@v4
         with:
           name: livre-oree-exports

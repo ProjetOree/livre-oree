@@ -27,6 +27,19 @@
   ],
   "moteur": [
     {
+      "version": "0.9.0",
+      "date": "2026-12-22",
+      "statut": "En production",
+      "resume": "Lecture hors ligne complète, livre numérique EPUB téléchargeable directement, page dédiée aux liseuses, catalogues Wi-Fi et formats PDF adaptés.",
+      "changements": [
+        "Copie hors ligne complète et atomique des quatre volumes, des polices principales et de la recherche, avec bandeau discret lorsqu’une nouvelle version est prête.",
+        "Génération directe d’un fichier EPUB avec table des matières, tableaux de synthèse des simulations et notes de bas de page affichables en bulles sur les liseuses compatibles.",
+        "Nouvelle page Lire sur liseuse et hors ligne (lisible sur les navigateurs simples des liseuses), incluant le téléchargement direct, l’envoi vers Kindle et le guide hors ligne sur iPhone et iPad.",
+        "Catalogues Wi-Fi compatibles avec KOReader, Thorium Reader, PocketBook et Moon+ Reader.",
+        "Trois formats PDF préparés à chaque mise à jour : A4 imprimable, format liseuse 6 à 7 pouces et format 10 pouces avec marge lignée pour stylet."
+      ]
+    },
+    {
       "version": "0.8.0",
       "date": "2026-12-22",
       "statut": "En production",

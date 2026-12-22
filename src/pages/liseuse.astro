@@ -1,0 +1,106 @@
+---
+/**
+ * Page dédiée aux liseuses (Kobo, Tolino, Kindle, PocketBook, Boox, reMarkable)
+ * et à la lecture hors ligne sur téléphone.
+ * Accessible intégralement sans script pour les navigateurs embarqués e-ink.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_CONFIG, withBase } from "../config/site";
+import { chargerVersions } from "../lib/versions";
+
+const { livre } = chargerVersions();
+const editionSlug = livre.edition.replace(/[^a-zA-Z0-9]/g, "");
+const epubHref = withBase(`/downloads/oree-livre-${editionSlug}.epub`);
+const opdsV1Url = `${SITE_CONFIG.siteUrl}/opds/v1.xml`;
+const opdsV2Url = `${SITE_CONFIG.siteUrl}/opds/v2.json`;
+---
+
+<BaseLayout
+  title="Lire sur liseuse et hors ligne · Orée"
+  description="Télécharger les quatre volumes d’Orée en EPUB, retrouver les catalogues OPDS et préparer la lecture hors ligne sur liseuse ou téléphone."
+  compactHeader={true}
+>
+  <div class="liseuse-wrap prose" data-pagefind-body>
+    <p class="eyebrow">Éditions liseuses · Édition {livre.edition}</p>
+    <h1>Lire sur liseuse et hors ligne</h1>
+    <p class="lead">
+      Cette page reste volontairement légère et lisible depuis le navigateur intégré d’une liseuse
+      ou d’un téléphone, afin de récupérer le livre directement sans compte ni service intermédiaire.
+    </p>
+
+    <h2>Téléchargement direct</h2>
+    <p>
+      <a class="btn" href={epubHref} download>
+        Télécharger l’EPUB ({livre.edition})
+      </a>
+    </p>
+    <p style="font-size:0.92rem; color:var(--fg-muted);">
+      Cet EPUB regroupe les quatre volumes, le glossaire, les tableaux de synthèse des simulations
+      et les notes de bas de page en bulles sur les liseuses compatibles (Apple Books, Kobo,
+      Thorium Reader, PocketBook).
+    </p>
+
+    <h2>Guide par appareil</h2>
+    <ul>
+      <li>
+        <strong>Kobo et Tolino récentes</strong> : vous pouvez télécharger l’EPUB directement
+        depuis le navigateur de la liseuse. Une version KePub optimisée (statistiques par chapitre
+        et zoom sur les tableaux) est également produite à chaque mise à jour dans les{" "}
+        <a href={`${SITE_CONFIG.repoUrl}/actions`}>artefacts du dépôt</a>.
+      </li>
+      <li>
+        <strong>Kindle</strong> : Amazon n’ouvre pas les fichiers EPUB copiés par câble USB.
+        Téléchargez l’EPUB ci-dessus puis envoyez-le via{" "}
+        <a href="https://www.amazon.com/sendtokindle" rel="noopener noreferrer">Send to Kindle</a>.
+      </li>
+      <li>
+        <strong>reMarkable, Kindle Scribe et Kobo Elipsa</strong> : les éditions PDF adaptées
+        (format liseuse 6 à 7 pouces, format 10 pouces avec marge lignée pour stylet et format A4)
+        sont générées à chaque mise à jour dans les{" "}
+        <a href={`${SITE_CONFIG.repoUrl}/actions`}>artefacts du dépôt</a>. Vous pouvez aussi imprimer
+        la <a href={withBase("/imprimer")}>version imprimable A4</a> depuis votre navigateur.
+      </li>
+      <li>
+        <strong>Onyx Boox et écrans à encre électronique</strong> : ouvrez le livre normalement et
+        activez le thème <em>Encre électronique</em> dans le panneau <strong>Aa</strong> pour un
+        contraste noir pur sans ombres ni transitions.
+      </li>
+    </ul>
+
+    <h2>Catalogues Wi-Fi (OPDS)</h2>
+    <p>
+      Dans KOReader, Thorium Reader, PocketBook ou Moon+ Reader, ajoutez l’une de ces adresses
+      pour récupérer les nouvelles éditions en Wi-Fi :
+    </p>
+    <ul>
+      <li>
+        Catalogue classique (OPDS 1.2) : <a href={withBase("/opds/v1.xml")}><code>{opdsV1Url}</code></a>
+      </li>
+      <li>
+        Catalogue moderne (OPDS 2.0) : <a href={withBase("/opds/v2.json")}><code>{opdsV2Url}</code></a>
+      </li>
+    </ul>
+
+    <h2>Lire hors ligne sur téléphone ou ordinateur</h2>
+    <p>
+      Les quatre volumes, les polices principales et la recherche s’enregistrent automatiquement
+      sur votre appareil après la première visite. Lorsqu’une nouvelle édition paraît, un discret
+      bandeau vous propose d’actualiser votre copie sans interrompre votre lecture.
+    </p>
+    <p>
+      <strong>Sur iPhone ou iPad (Safari)</strong> : pour éviter l’effacement automatique après
+      7 jours sans visite, touchez <strong>Partager</strong> puis{" "}
+      <strong>Sur l’écran d’accueil</strong>. Les notes prises avant l’installation ne se
+      transfèrent pas toutes seules : sauvegardez-les depuis <a href={withBase("/mes-notes")}>Mes notes</a>
+      puis importez-les dans l’application installée.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .liseuse-wrap {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter) var(--space-16);
+  }
+</style>

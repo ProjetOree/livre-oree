@@ -1,6 +1,5 @@
-# En-têtes HTTP de sécurité — Cloudflare Pages / Worker proxy / statichost.eu
+# En-têtes HTTP de sécurité — Cloudflare Pages / Worker proxy
 # Note : frame-ancestors doit être envoyé en en-tête HTTP (ignoré dans une balise <meta> CSP).
-# La directive script-src / default-src avec empreintes SHA-256 est injectée au build par security.csp d'Astro 7.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -23,8 +22,29 @@
 /livre/mes-notes/*
   X-Robots-Tag: noindex, nofollow
 
+/livre/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /livre/
+
+/livre/precache-manifest.json
+  Cache-Control: no-cache
+
+/livre/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json; charset=utf-8
+
 /livre/_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 /livre/pagefind/*
   Cache-Control: public, max-age=86400
+
+/livre/opds/v1.xml
+  Content-Type: application/atom+xml;profile=opds-catalog;kind=acquisition; charset=utf-8
+
+/livre/opds/v2.json
+  Content-Type: application/opds+json; charset=utf-8
+
+/livre/downloads/*.epub
+  Content-Type: application/epub+zip
+  Content-Disposition: attachment

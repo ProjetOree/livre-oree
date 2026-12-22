@@ -64,6 +64,9 @@ const { livre, moteur } = chargerVersions();
       </>
     )}
     <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase("/icon-180.png")} />
+    <link rel="manifest" href={withBase("/manifest.webmanifest")} />
+    <meta name="theme-color" content="#182b22" />
     <title>{title}</title>
     <script>
       // Applique immédiatement les préférences locales pour éviter tout décalage visuel.
@@ -132,6 +135,7 @@ const { livre, moteur } = chargerVersions();
           <a href={withBase("/glossaire")}>Glossaire</a>
           <a href={withBase("/mes-notes")}>Mes notes</a>
           <a href={withBase("/editions")}>Éditions &amp; DOI</a>
+          <a href={withBase("/liseuse")}>Liseuses &amp; hors ligne</a>
           <a href={withBase("/changelog")}>Journal des versions</a>
           <a href={withBase("/imprimer")}>Version imprimable</a>
         </div>
@@ -141,5 +145,6 @@ const { livre, moteur } = chargerVersions();
     <script>
       import "../scripts/reader";
     </script>
+    <script is:inline src="/livre/sw-register.js" defer></script>
   </body>
 </html>

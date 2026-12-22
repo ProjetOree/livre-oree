@@ -1,7 +1,7 @@
 {
   "name": "livre-oree",
   "type": "module",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": false,
   "description": "Livre fondateur interactif d'Orée — architecture Astro 7 natif, MDX, îlots Svelte 5, modèles TS purs, Pagefind et double pipeline d'export statique.",
   "engines": {
@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && npx pagefind --site dist/livre && node scripts/prepare-dist.mjs && node scripts/check-privacy-guard.mjs",
+    "build": "astro build && npx pagefind --site dist/livre && node scripts/build-epub.mjs && node scripts/prepare-dist.mjs && node scripts/generate-precache.mjs && node scripts/check-privacy-guard.mjs",
+    "epub": "node scripts/build-epub.mjs",
     "build:astro": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -30,6 +31,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "approx-string-match": "^2.0.3",
     "astro": "^7.5.2",
+    "fflate": "^0.8.4",
     "js-yaml": "^4.1.0",
     "polytypo": "^1.33.0",
     "remark-polytypo": "^1.0.0",

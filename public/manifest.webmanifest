@@ -1,0 +1,32 @@
+{
+  "name": "Orée : Vivre de ce que l’on aime faire",
+  "short_name": "Orée",
+  "description": "Les quatre volumes d’Orée, lisibles hors ligne avec recherche intégrée et notes locales.",
+  "lang": "fr",
+  "start_url": "/livre/",
+  "scope": "/livre/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#182b22",
+  "background_color": "#faf8f5",
+  "icons": [
+    {
+      "src": "/livre/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/livre/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/livre/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

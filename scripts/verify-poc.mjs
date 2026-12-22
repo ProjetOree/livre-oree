@@ -15,6 +15,10 @@ const MIME = {
   ".mjs": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".xml": "application/atom+xml; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".epub": "application/epub+zip",
   ".woff2": "font/woff2",
   ".wasm": "application/wasm",
   ".pf_meta": "application/octet-stream",
@@ -155,6 +159,7 @@ async function auditerNavigateur() {
       "/livre/reperes/",
       "/livre/mes-notes/",
       "/livre/editions/",
+      "/livre/liseuse/",
       "/livre/changelog/",
     ];
 
@@ -565,6 +570,54 @@ async function auditerNavigateur() {
     const typoQuoteLen = ((await lotPage.locator("[data-typo-quote]").textContent()) || "").trim().length;
     console.log(`  Lot 1 Coquille 375px: bar=[${barMetrics.barLeft},${barMetrics.barRight}]/${barMetrics.vw} | noClip=${barMetrics.noClip} | quoteLen=${typoQuoteLen}`);
     if (!barMetrics.noClip || typoQuoteLen < 10) process.exitCode = 1;
+
+    // --- LOT 3 (moteur v0.9.0) : PWA, precache, EPUB 3.3, OPDS 1.2/2.0, /liseuse sans JS ---
+    const manifestRes = await lotPage.request.get(`http://127.0.0.1:${port}/livre/manifest.webmanifest`);
+    const manifestJson = await manifestRes.json();
+    const precacheRes = await lotPage.request.get(`http://127.0.0.1:${port}/livre/precache-manifest.json`);
+    const precacheJson = await precacheRes.json();
+    const precacheOk =
+      precacheJson.files.some((f) => f.includes("/pagefind/")) &&
+      precacheJson.files.some((f) => f.includes("/chapitres/manifeste/01-manifeste/")) &&
+      !precacheJson.files.some((f) => f.includes("/fonts/atkinson/")) &&
+      !precacheJson.files.some((f) => f.includes("/downloads/"));
+
+    const epubRes = await lotPage.request.get(`http://127.0.0.1:${port}/livre/downloads/oree-livre-v023.epub`);
+    const epubBuf = await epubRes.body();
+    const epubHeaderStr = epubBuf.subarray(0, 80).toString("latin1");
+    const epubOk =
+      epubRes.status() === 200 &&
+      epubBuf.length > 20000 &&
+      epubBuf[0] === 0x50 &&
+      epubBuf[1] === 0x4b &&
+      epubHeaderStr.includes("mimetypeapplication/epub+zip");
+
+    const opds1Res = await lotPage.request.get(`http://127.0.0.1:${port}/livre/opds/v1.xml`);
+    const opds1Text = await opds1Res.text();
+    const opds2Res = await lotPage.request.get(`http://127.0.0.1:${port}/livre/opds/v2.json`);
+    const opds2Json = await opds2Res.json();
+    const opdsOk =
+      opds1Res.status() === 200 &&
+      opds1Text.includes("application/epub+zip") &&
+      opds2Res.status() === 200 &&
+      Array.isArray(opds2Json.publications) &&
+      opds2Json.publications.length >= 1;
+
+    // /liseuse sans JS
+    const liseuseNoJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+    const liseuseNoJsPage = await liseuseNoJsCtx.newPage();
+    await liseuseNoJsPage.goto(`http://127.0.0.1:${port}/livre/liseuse/`, { waitUntil: "domcontentloaded" });
+    const hasEpubLink = (await liseuseNoJsPage.locator('a[href$=".epub"]').count()) >= 1;
+    const hasKindleLink = (await liseuseNoJsPage.locator('a[href*="sendtokindle"]').count()) >= 1;
+    await liseuseNoJsCtx.close();
+
+    console.log(
+      `  Lot 3 PWA & liseuses: manifest=${manifestJson.start_url === "/livre/"} | precache=${precacheJson.total}f(ok=${precacheOk}) | epub=${Math.round(epubBuf.length / 1024)}Ko(ok=${epubOk}) | opds=${opdsOk} | liseuseNoJs=${hasEpubLink}/${hasKindleLink}`,
+    );
+    if (manifestJson.start_url !== "/livre/" || !precacheOk || !epubOk || !opdsOk || !hasEpubLink || !hasKindleLink) {
+      process.exitCode = 1;
+    }
+
     const lotCsp = await lotPage.evaluate(() => window.__cspLot || []);
     cspViolations.push(...lotCsp.map((v) => `lot1 -> ${v}`));
     await lotCtx.close();

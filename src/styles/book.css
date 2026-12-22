@@ -2351,3 +2351,26 @@ body.has-selection-bar .return-pill {
 .print-ann-note[data-hl-color="sauge"] { border-left-color: var(--hl-sauge-bd); }
 .print-ann-note[data-hl-color="terracotta"] { border-left-color: var(--hl-terracotta-bd); }
 .print-ann-note[data-hl-color="bordeaux"] { border-left-color: var(--hl-bordeaux-bd); }
+
+/* Bandeau sobre d'actualisation de la copie hors ligne */
+.sw-update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 180;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  max-width: min(36rem, calc(100vw - 1.5rem));
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent-signature);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--fg-heading);
+  font-size: 0.88rem;
+  box-shadow: var(--shadow-dialog);
+}
