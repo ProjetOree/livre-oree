@@ -40,8 +40,11 @@ body {
   min-height: 100vh;
   background: var(--bg-page);
   color: var(--fg-text);
+  font-family: var(--reader-font-family);
   font-size: var(--reader-font-size);
   line-height: var(--reader-line-height);
+  letter-spacing: var(--reader-letter-spacing);
+  word-spacing: var(--reader-word-spacing);
   text-rendering: optimizeLegibility;
   font-variant-ligatures: common-ligatures;
   -webkit-font-smoothing: antialiased;
@@ -569,15 +572,32 @@ pre {
   transition: color 180ms ease, border-color 180ms ease;
 }
 
-/* Prose principale : ferrée à gauche sans césure abusive sur écran */
+/* Prose principale : pilotée par les réglages de lecture (alignement, césure française, mesure) */
 .prose {
   max-width: var(--measure);
-  hyphens: none;
+  text-align: var(--reader-align);
+  hyphens: var(--reader-hyphens);
+  -webkit-hyphens: var(--reader-hyphens);
+  hyphenate-limit-chars: 6 3 3;
   overflow-wrap: break-word;
 }
 
 .prose p {
   margin-bottom: 1.28em;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose th,
+.prose td,
+.prose figcaption,
+.prose .eyebrow,
+.prose .lead {
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 .prose blockquote {
@@ -1166,32 +1186,37 @@ mark.oree-hl--new {
   font-size: 1.1rem;
 }
 
-@media (max-width: 28rem) {
+@media (max-width: 30rem) {
   .share-bar {
-    gap: 0.22rem;
-    padding: 0.35rem 0.42rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.42rem 0.5rem;
+    border-radius: var(--radius-lg);
+    width: min(21.5rem, calc(100vw - 1rem));
     font-size: 0.78rem;
+    overflow-x: visible;
   }
 
   .share-bar button {
-    padding: 0 0.52rem;
-    min-height: 34px;
+    padding: 0 0.56rem;
+    min-height: 36px;
   }
 
   .share-bar .hl-swatch-group {
-    gap: 0.22rem;
-    padding-right: 0.2rem;
+    gap: 0.24rem;
+    padding-right: 0.25rem;
   }
 
   .share-bar button.hl-swatch {
-    width: 24px;
-    height: 24px;
-    min-height: 24px;
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
   }
 
   .share-bar .share-close {
-    width: 26px;
-    min-width: 26px;
+    width: 30px;
+    min-width: 30px;
   }
 }
 
@@ -1565,6 +1590,323 @@ dialog[open] {
   background: var(--bg-card);
   hyphens: none;
   scroll-margin-top: 5.5rem;
+}
+
+/* Panneau des réglages de lecture */
+.prefs-dialog {
+  width: min(39.5rem, calc(100vw - 1.5rem));
+  max-height: min(90dvh, 52rem);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  color: var(--fg-text);
+  box-shadow: var(--shadow-dialog);
+  overflow-y: auto;
+}
+
+.prefs-dialog::backdrop {
+  background: rgba(24, 43, 34, 0.42);
+}
+
+@media (max-width: 40rem) {
+  .prefs-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 88dvh;
+    margin: auto 0 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    padding-bottom: calc(var(--space-5) + var(--safe-bottom));
+  }
+
+  .pref-chip {
+    min-height: 40px;
+  }
+}
+
+.prefs-group {
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.prefs-group:last-of-type {
+  border-bottom: 0;
+  margin-bottom: var(--space-2);
+}
+
+.prefs-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+  margin-bottom: 0.38rem;
+}
+
+.prefs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pref-chip {
+  min-height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-alt);
+  color: var(--fg-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pref-chip:hover {
+  border-color: var(--accent-action);
+  background: var(--bg-surface);
+}
+
+.pref-chip[aria-pressed="true"] {
+  background: var(--color-canopy);
+  border-color: var(--color-canopy);
+  color: var(--color-linen);
+}
+
+:root[data-theme="sombre"] .pref-chip[aria-pressed="true"] {
+  background: var(--color-linen);
+  border-color: var(--color-linen);
+  color: var(--color-canopy);
+}
+
+.prefs-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Bandeau discret « Reprendre ma lecture » */
+.resume-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent-signature);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.resume-banner-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--fg-muted);
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.resume-banner-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--fg-heading);
+  font-size: 1.05rem;
+}
+
+.global-progress {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+  margin: -0.35rem 0 var(--space-5);
+}
+
+.vol-progress::before {
+  content: " · ";
+}
+
+.read-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-moss);
+  color: var(--accent-moss);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+/* Pilule flottante « Revenir à ma lecture » (pile de retour) */
+.return-pill {
+  position: fixed;
+  left: calc(1rem + var(--safe-left));
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: 145;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  max-width: calc(100vw - 9.5rem - var(--safe-left) - var(--safe-right));
+  padding: 0 0.35rem 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--color-canopy);
+  color: var(--color-linen);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-dialog);
+}
+
+:root[data-theme="sombre"] .return-pill {
+  background: var(--color-linen);
+  color: var(--color-canopy);
+}
+
+.return-pill button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 0 0.35rem;
+  font-weight: inherit;
+}
+
+.return-pill-go {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.return-pill-close {
+  width: 32px;
+  min-width: 32px;
+  font-size: 1.05rem;
+  opacity: 0.82;
+}
+
+body.has-selection-bar .return-pill {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Halo discret à la reprise d'un paragraphe exact */
+.resume-flash {
+  animation: target-halo 1.6s ease-out;
+  border-radius: var(--radius-sm);
+}
+
+/* Signalement contextuel de coquille */
+.typo-dialog {
+  width: min(30rem, calc(100vw - 1.5rem));
+  padding: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  color: var(--fg-text);
+  box-shadow: var(--shadow-dialog);
+}
+
+.typo-dialog::backdrop {
+  background: rgba(24, 43, 34, 0.42);
+}
+
+@media (max-width: 40rem) {
+  .typo-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    padding-bottom: calc(var(--space-5) + var(--safe-bottom));
+  }
+}
+
+/* Adaptation automatique pour liseuses à encre électronique et thème e-ink manuel */
+:root[data-theme="eink"] *,
+:root[data-theme="eink"] *::before,
+:root[data-theme="eink"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-theme="eink"] .hero {
+  background: #ffffff !important;
+}
+
+:root[data-theme="eink"] a {
+  text-decoration: underline !important;
+}
+
+:root[data-theme="eink"] .tool-btn,
+:root[data-theme="eink"] .tool-select,
+:root[data-theme="eink"] .btn,
+:root[data-theme="eink"] .pref-chip,
+:root[data-theme="eink"] .chapter-card,
+:root[data-theme="eink"] .widget-card {
+  border-width: 1.5px !important;
+  border-color: #000000 !important;
+}
+
+@media (update: slow) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .hero {
+    background: var(--bg-page) !important;
+  }
+}
+
+/* Compatibilité Windows High Contrast / forced-colors */
+@media (forced-colors: active) {
+  .widget-card,
+  .chapter-card,
+  .node-detail,
+  .return-pill,
+  .notes-fab,
+  .share-bar,
+  .pref-chip[aria-pressed="true"] {
+    border: 2px solid ButtonText;
+  }
+
+  .ecosystem-svg path,
+  .ecosystem-svg rect,
+  .ecosystem-svg circle {
+    stroke: CanvasText;
+  }
+
+  .ecosystem-svg text {
+    fill: CanvasText;
+  }
+
+  mark.oree-hl {
+    forced-color-adjust: none;
+    outline: 1px solid Highlight;
+  }
 }
 
 .widget-kicker {

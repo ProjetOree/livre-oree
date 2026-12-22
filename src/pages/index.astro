@@ -69,8 +69,10 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
 
   <section class="section" id="volumes" aria-labelledby="volumes-title">
     <div class="section-inner">
+      <div class="resume-banner" data-resume-banner hidden></div>
       <p class="eyebrow">Quatre volumes complémentaires</p>
       <h2 id="volumes-title" style="margin-top:0;">Parcourir l’édition {livre.edition}</h2>
+      <p class="global-progress" data-global-progress hidden></p>
 
       <ol class="volume-grid">
         {

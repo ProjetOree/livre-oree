@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import svelte from "@astrojs/svelte";
 import { unified } from "@astrojs/markdown-remark";
 import remarkPolytypo from "remark-polytypo";
+import rehypeBlockIds from "./src/lib/rehype-block-ids.mjs";
 
 /**
  * Configuration Astro 7 natif pour le livre fondateur interactif d'Orée.
@@ -41,6 +42,7 @@ export default defineConfig({
           },
         ],
       ],
+      rehypePlugins: [rehypeBlockIds],
     }),
   },
   security: {

@@ -27,6 +27,19 @@
   ],
   "moteur": [
     {
+      "version": "0.7.0",
+      "date": "2026-12-22",
+      "statut": "En production",
+      "resume": "Confort de lecture avancé : nouveaux thèmes visuels, réglages typographiques fins, mémoire exacte de reprise, retour après renvoi et signalement contextuel des coquilles.",
+      "changements": [
+        "Cinq thèmes de lecture : Clair, Papier chaud, Sombre, Haut contraste et Encre électronique (ainsi que la prise en compte automatique du contraste renforcé et des écrans à rafraîchissement lent).",
+        "Panneau de réglages enrichi : choix de la police (incluant une police haute lisibilité chargée uniquement à la demande), taille du texte, interligne, espacement entre lettres et mots, largeur de colonne et alignement (à gauche ou justifié avec césure française).",
+        "Reprise exacte de la lecture au paragraphe, bandeau « Reprendre ma lecture » sur l’accueil, repère discret « Lu » sur les chapitres parcourus et estimation du temps restant dans le chapitre et le volume.",
+        "Bouton flottant « Revenir » (et raccourci clavier b) pour retrouver immédiatement sa place après avoir suivi un renvoi interne, une ancre ou le glossaire.",
+        "Bouton « Coquille » dans la barre de sélection pour signaler une erreur en citant automatiquement le passage, le chapitre et l’édition (par e-mail ou sur GitHub)."
+      ]
+    },
+    {
       "version": "0.6.1",
       "date": "2026-12-21",
       "statut": "En production",

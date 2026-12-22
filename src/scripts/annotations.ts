@@ -608,6 +608,94 @@ function initChapitre(): void {
     return copierTexte(url);
   };
 
+  // Dialogue natif de signalement contextuel de coquille
+  const typoDlg = (() => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "typo-dialog";
+    dialog.setAttribute("aria-labelledby", "typo-dialog-title");
+    dialog.innerHTML = `
+      <div class="search-header">
+        <h2 id="typo-dialog-title">Signaler une coquille</h2>
+        <button type="button" class="tool-btn" data-typo-close aria-label="Fermer">Fermer</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--fg-muted); margin:0 0 0.75rem;">
+        Ce message cite le passage sélectionné, le chapitre et l’édition. Rien n’est envoyé sans votre validation.
+      </p>
+      <p style="font-family:var(--font-mono); font-size:0.74rem; color:var(--fg-muted); margin:0 0 0.5rem;" data-typo-meta></p>
+      <blockquote class="ann-quote" data-typo-quote></blockquote>
+      <label for="typo-note-input" style="display:block; font-size:0.86rem; font-weight:600; margin-bottom:0.35rem;">
+        Précision facultative
+      </label>
+      <textarea id="typo-note-input" class="ann-textarea" placeholder="Mot manquant, accord, ponctuation ou chiffre à vérifier…" data-typo-note></textarea>
+      <div class="ann-actions">
+        <button type="button" class="btn btn-secondary btn-small" data-typo-email>Envoyer par e-mail</button>
+        <button type="button" class="btn btn-small" data-typo-github>Ouvrir sur GitHub</button>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    const metaEl = dialog.querySelector<HTMLElement>("[data-typo-meta]")!;
+    const quoteEl = dialog.querySelector<HTMLElement>("[data-typo-quote]")!;
+    const noteEl = dialog.querySelector<HTMLTextAreaElement>("[data-typo-note]")!;
+    let currentQuote = "";
+
+    const construireMessage = () => {
+      const meta = metaMoteur();
+      const note = noteEl.value.trim();
+      const extrait = currentQuote.length > 420 ? `${currentQuote.slice(0, 417)}…` : currentQuote;
+      const lignes = [
+        `Chapitre : ${titreChapitre}`,
+        `Édition : ${edition}`,
+        `Page : ${urlChapitre}`,
+        "",
+        `Passage :`,
+        `> ${extrait}`,
+      ];
+      if (note) {
+        lignes.push("", `Remarque : ${note}`);
+      }
+      const corpsBrut = lignes.join("\n");
+      const maxCorps = 1200;
+      const corps = corpsBrut.length > maxCorps ? `${corpsBrut.slice(0, maxCorps)}…` : corpsBrut;
+      const sujet = `[Coquille · ${edition}] ${titreChapitre}`;
+      return { meta, sujet, corps };
+    };
+
+    dialog.querySelector("[data-typo-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    dialog.querySelector("[data-typo-email]")?.addEventListener("click", () => {
+      const { meta, sujet, corps } = construireMessage();
+      let mailto = `mailto:${meta.feedbackEmail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      if (mailto.length >= 1800) {
+        const raccourci = corps.slice(0, Math.max(200, corps.length - (mailto.length - 1750)));
+        mailto = `mailto:${meta.feedbackEmail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(`${raccourci}…`)}`;
+      }
+      window.location.href = mailto;
+      dialog.close();
+    });
+
+    dialog.querySelector("[data-typo-github]")?.addEventListener("click", () => {
+      const { meta, sujet, corps } = construireMessage();
+      const issueUrl = `${meta.repoUrl}/issues/new?title=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      window.open(issueUrl, "_blank", "noopener,noreferrer");
+      dialog.close();
+    });
+
+    return {
+      ouvrir(citation: string) {
+        currentQuote = citation;
+        metaEl.textContent = `${titreChapitre} · Édition ${edition}`;
+        quoteEl.textContent = citation;
+        noteEl.value = "";
+        dialog.showModal();
+        window.setTimeout(() => noteEl.focus(), 40);
+      },
+    };
+  })();
+
   // Dialogue d'édition / création
   const dlg = creerDialogueAnnotation(
     ({ id, couleur, note }) => {
@@ -817,6 +905,15 @@ function initChapitre(): void {
         window.setTimeout(fermerBarre, 1000);
       });
 
+      const typoBtn = document.createElement("button");
+      typoBtn.type = "button";
+      typoBtn.textContent = "Coquille";
+      typoBtn.title = "Signaler une coquille sur ce passage";
+      typoBtn.addEventListener("click", () => {
+        if (!pendingSelection) return;
+        typoDlg.ouvrir(pendingSelection.citation);
+      });
+
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "share-close";
@@ -824,7 +921,7 @@ function initChapitre(): void {
       closeBtn.setAttribute("aria-label", "Fermer la barre de sélection");
       closeBtn.addEventListener("click", fermerBarre);
 
-      bar.append(swatches, annotateBtn, linkBtn, quoteBtn, closeBtn);
+      bar.append(swatches, annotateBtn, linkBtn, quoteBtn, typoBtn, closeBtn);
       document.body.appendChild(bar);
       document.body.classList.add("has-selection-bar");
     }

@@ -79,6 +79,7 @@ const libelleStatut =
                 <li>
                   <a
                     href={withBase(`/chapitres/${chap.slug}`)}
+                    data-chap-slug={chap.slug}
                     aria-current={chap.slug === slug ? "page" : undefined}
                   >
                     {chap.numero}. {chap.titre}
@@ -133,6 +134,7 @@ const libelleStatut =
               <li>
                 <a
                   href={withBase(`/chapitres/${chap.slug}`)}
+                  data-chap-slug={chap.slug}
                   aria-current={chap.slug === slug ? "page" : undefined}
                 >
                   {chap.numero}. {chap.titre}
@@ -196,6 +198,7 @@ const libelleStatut =
 
       <div class="chapter-meta">
         <span>Lecture&nbsp;: ~{tempsLectureMin}&nbsp;min</span>
+        <span data-reading-remaining hidden></span>
         <span>Mis à jour&nbsp;: {dateMiseAJour}</span>
         <span>{libelleStatut}</span>
       </div>

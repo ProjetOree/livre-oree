@@ -86,8 +86,14 @@ function auditerHtmlEtLiens() {
       seen.add(id);
     }
 
+    // Contrôle des IDs de blocs déterministes (`data-b`)
+    const blockIds = (html.match(/\bdata-b="[^"]+"/g) || []).length;
     console.log(`\n${p}`);
-    console.log(`  lang="fr": ${hasLangFr} | <astro-island>: ${islands} | IDs dupliqués: ${dupes.size}`);
+    console.log(`  lang="fr": ${hasLangFr} | <astro-island>: ${islands} | IDs dupliqués: ${dupes.size} | blocs data-b: ${blockIds}`);
+    if (blockIds < 5) {
+      console.error(`  ERREUR: trop peu de data-b sur ${p}`);
+      process.exitCode = 1;
+    }
     if (dupes.size) console.log("  DUPES:", [...dupes]);
     console.log(`  U+00A0: ${nbsp} | U+202F: ${nnbsp} | « : ${guil} | ’ : ${apos}`);
     console.log(`  CSP meta: ${Boolean(cspMatch)} | sans 'strict-dynamic': ${cspMatch ? !cspMatch[1].includes("strict-dynamic") : false}`);
@@ -306,6 +312,175 @@ async function auditerNavigateur() {
     console.log(`  Mode sans JS: ${fallbackRows} scénarios SSR Oiseau affichés`);
     if (fallbackRows !== 4) process.exitCode = 1;
     await noJsCtx.close();
+
+    // --- LOT 1 (moteur v0.7.0) : stats, polices à la demande, réglages, reprise, retour, coquille ---
+    const lotCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const lotPage = await lotCtx.newPage();
+    const atkinsonReqs = [];
+    lotPage.on("request", (req) => {
+      if (req.url().includes("/fonts/atkinson/")) atkinsonReqs.push(req.url());
+    });
+    lotPage.on("pageerror", (e) => {
+      if (e.message === "Transition was skipped") return;
+      errors.push(`lot1: ${e.message}`);
+    });
+    lotPage.on("console", (msg) => {
+      if (msg.type() === "error") {
+        const txt = msg.text();
+        // Chromium journalise "Transition was skipped" si un goto() headless interrompt @view-transition
+        if (txt === "Transition was skipped") return;
+        errors.push(`lot1: ${txt}`);
+      }
+    });
+    await lotPage.addInitScript(() => {
+      window.__cspLot = [];
+      document.addEventListener("securitypolicyviolation", (e) => {
+        window.__cspLot.push(`${e.violatedDirective}: ${e.blockedURI}`);
+      });
+    });
+
+    // 1) Endpoint stats-lecture.json
+    const statsRes = await lotPage.request.get(`http://127.0.0.1:${port}/livre/stats-lecture.json`);
+    const statsJson = await statsRes.json();
+    const allMotsOk =
+      statsJson.totalChapitres === 16 &&
+      statsJson.chapitres.every((c) => c.mots > 0 && c.minutes >= 1);
+    console.log(
+      `  Lot 1 stats-lecture.json: chapitres=${statsJson.totalChapitres} | mots=${statsJson.totalMots} | min=${statsJson.totalMinutes} | ok=${allMotsOk}`,
+    );
+    if (!allMotsOk) process.exitCode = 1;
+
+    // 2) Chargement par défaut : 0 Ko Atkinson téléchargé
+    await lotPage.goto(`http://127.0.0.1:${port}/livre/chapitres/manifeste/01-manifeste/`, { waitUntil: "networkidle" });
+    await lotPage.waitForTimeout(250);
+    const atkinsonParDefaut = atkinsonReqs.length;
+
+    // 3) Panneau de réglages : thèmes papier / eink / police lisible (lazy-load) / reset
+    await lotPage.locator("[data-open-prefs]:visible").first().click();
+    await lotPage.waitForSelector("#prefs-dialog[open]", { timeout: 3000 });
+    await lotPage.locator("#prefs-dialog [data-pref-key='theme'][data-pref-val='papier']").click();
+    const themePapier = await lotPage.evaluate(() => document.documentElement.dataset.theme);
+    await lotPage.locator("#prefs-dialog [data-pref-key='theme'][data-pref-val='eink']").click();
+    const themeEink = await lotPage.evaluate(() => document.documentElement.dataset.theme);
+    await lotPage.locator("#prefs-dialog [data-pref-key='police'][data-pref-val='lisible']").click();
+    await lotPage.waitForLoadState("networkidle");
+    await lotPage.waitForTimeout(300);
+    const atkinsonApresChoix = atkinsonReqs.length;
+    await lotPage.locator("#prefs-dialog [data-prefs-reset]").click();
+    const apresReset = await lotPage.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      police: document.documentElement.dataset.police,
+    }));
+    await lotPage.locator("#prefs-dialog [data-close-prefs]").click();
+    console.log(
+      `  Lot 1 réglages & police: atkinsonDéfaut=${atkinsonParDefaut} | aprèsChoix=${atkinsonApresChoix} | thèmes=${themePapier}/${themeEink} | reset=${apresReset.theme}/${apresReset.police}`,
+    );
+    if (
+      atkinsonParDefaut !== 0 ||
+      atkinsonApresChoix < 1 ||
+      themePapier !== "papier" ||
+      themeEink !== "eink" ||
+      apresReset.theme !== "clair" ||
+      apresReset.police !== "defaut"
+    ) {
+      process.exitCode = 1;
+    }
+
+    // 4) Reprise exacte au paragraphe + badge Lu + bandeau accueil
+    await lotPage.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/04-economie-et-temps-de-marc/`, { waitUntil: "networkidle" });
+    await lotPage.waitForTimeout(200);
+    const cibleBlockId = await lotPage.evaluate(() => {
+      const blocks = Array.from(document.querySelectorAll("[data-chapter-article] p[data-b]"));
+      const target = blocks[Math.min(6, Math.max(0, blocks.length - 1))];
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+      return target.dataset.b || "";
+    });
+    await lotPage.waitForTimeout(1100);
+    const remainingText = (await lotPage.locator("[data-reading-remaining]").textContent())?.trim() || "";
+    await lotPage.goto(`http://127.0.0.1:${port}/livre/`, { waitUntil: "networkidle" });
+    const resumeVisible = await lotPage.locator("[data-resume-banner]").isVisible();
+    const resumeHref = (await lotPage.locator("[data-resume-banner] a").getAttribute("href")) || "";
+    await lotPage.locator("[data-resume-banner] a").click();
+    await lotPage.waitForLoadState("networkidle");
+    await lotPage.waitForTimeout(250);
+    const resumedScrollY = await lotPage.evaluate(() => window.scrollY);
+    const urlCleaned = !lotPage.url().includes("reprise=1");
+    // Descendre tout en bas pour marquer le chapitre Lu
+    await lotPage.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await lotPage.waitForTimeout(1000);
+    await lotPage.goto(`http://127.0.0.1:${port}/livre/volumes/livre-fondateur/`, { waitUntil: "networkidle" });
+    const hasReadBadge = (await lotPage.locator('[data-chap-slug="livre-fondateur/04-economie-et-temps-de-marc"] .read-badge').count()) >= 1;
+    console.log(
+      `  Lot 1 reprise & temps: bloc=${cibleBlockId} | bandeau=${resumeVisible} | scroll=${Math.round(resumedScrollY)} | urlPropre=${urlCleaned} | Lu=${hasReadBadge} | restant="${remainingText}"`,
+    );
+    if (!resumeVisible || !resumeHref.includes("reprise=1") || resumedScrollY < 100 || !urlCleaned || !hasReadBadge) {
+      process.exitCode = 1;
+    }
+
+    // 5) Pile de retour (.return-pill) après clic sur un lien interne visible dans l'article (ou le sommaire mobile)
+    await lotPage.waitForTimeout(250);
+    await lotPage.goto(`http://127.0.0.1:${port}/livre/chapitres/livre-fondateur/02-ouvrir-la-porte-et-roles/`, { waitUntil: "networkidle" });
+    const articleLinkSelector =
+      '[data-chapter-article] a[href^="/livre/chapitres/"]:not(.chapter-nav a), [data-chapter-article] a[href^="/livre/glossaire"], [data-chapter-article] a[href^="#"]:not(.heading-anchor)';
+    let internalLinkCount = await lotPage.locator(articleLinkSelector).count();
+    let returnPillOk = false;
+    if (internalLinkCount > 0) {
+      await lotPage.locator(articleLinkSelector).first().click();
+    } else {
+      await lotPage.locator(".toc-mobile-details > summary").click();
+      await lotPage.waitForTimeout(150);
+      const tocLink = lotPage.locator('.toc-mobile-details a[href^="#"]').first();
+      internalLinkCount = await tocLink.count();
+      if (internalLinkCount > 0) await tocLink.click();
+    }
+    if (internalLinkCount > 0) {
+      await lotPage.waitForLoadState("networkidle");
+      await lotPage.waitForTimeout(300);
+      returnPillOk = await lotPage.locator(".return-pill").isVisible();
+      if (returnPillOk) {
+        await lotPage.locator(".return-pill-go").click();
+        await lotPage.waitForLoadState("networkidle");
+        await lotPage.waitForTimeout(300);
+      }
+    }
+    console.log(`  Lot 1 pile de retour: liensInternes=${internalLinkCount} | pilluleVisible=${returnPillOk}`);
+    if (internalLinkCount > 0 && !returnPillOk) process.exitCode = 1;
+
+    // 6) Bouton Coquille dans .share-bar sur 375px sans débordement/clipping
+    await lotPage.waitForTimeout(250);
+    await lotPage.goto(`http://127.0.0.1:${port}/livre/chapitres/manifeste/01-manifeste/`, { waitUntil: "networkidle" });
+    await lotPage.evaluate(() => {
+      const p = document.querySelector("[data-chapter-article] p:not(.eyebrow):not(.lead)");
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    await lotPage.waitForSelector(".share-bar", { timeout: 3000 });
+    await lotPage.waitForTimeout(200);
+    const barMetrics = await lotPage.evaluate(() => {
+      const bar = document.querySelector(".share-bar");
+      const close = document.querySelector(".share-close");
+      const bRect = bar.getBoundingClientRect();
+      const cRect = close.getBoundingClientRect();
+      return {
+        barRight: Math.round(bRect.right),
+        barLeft: Math.round(bRect.left),
+        closeRight: Math.round(cRect.right),
+        vw: window.innerWidth,
+        noClip: bRect.left >= 0 && bRect.right <= window.innerWidth + 1 && cRect.right <= bRect.right + 1,
+      };
+    });
+    await lotPage.locator(".share-bar button", { hasText: "Coquille" }).click();
+    await lotPage.waitForSelector(".typo-dialog[open]", { timeout: 3000 });
+    const typoQuoteLen = ((await lotPage.locator("[data-typo-quote]").textContent()) || "").trim().length;
+    console.log(`  Lot 1 Coquille 375px: bar=[${barMetrics.barLeft},${barMetrics.barRight}]/${barMetrics.vw} | noClip=${barMetrics.noClip} | quoteLen=${typoQuoteLen}`);
+    if (!barMetrics.noClip || typoQuoteLen < 10) process.exitCode = 1;
+    const lotCsp = await lotPage.evaluate(() => window.__cspLot || []);
+    cspViolations.push(...lotCsp.map((v) => `lot1 -> ${v}`));
+    await lotCtx.close();
 
     console.log(`  Erreurs console: ${errors.length} | Violations CSP: ${cspViolations.length}`);
     if (errors.length || cspViolations.length) {

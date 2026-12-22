@@ -6,7 +6,10 @@
 
 @media print {
   :root,
-  :root[data-theme="sombre"] {
+  :root[data-theme="sombre"],
+  :root[data-theme="papier"],
+  :root[data-theme="contraste"],
+  :root[data-theme="eink"] {
     color-scheme: light !important;
     --bg-page: #ffffff;
     --bg-surface: #f7f4ef;
@@ -40,6 +43,14 @@
   .notes-fab,
   .ann-dialog,
   .nb-dialog,
+  .prefs-dialog,
+  .typo-dialog,
+  .return-pill,
+  .resume-banner,
+  .read-badge,
+  .global-progress,
+  .vol-progress,
+  [data-reading-remaining],
   .search-dialog,
   .no-print,
   .sim-controls,

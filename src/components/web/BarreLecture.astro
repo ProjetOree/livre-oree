@@ -30,11 +30,11 @@ const estActif = (target: string) =>
         <button
           type="button"
           class="tool-btn tool-btn--compact"
-          data-reader-taille
-          title="Ajuster la taille du texte"
-          aria-label="Ajuster la taille du texte"
+          data-open-prefs
+          title="Réglages de lecture"
+          aria-label="Ouvrir les réglages de lecture"
         >
-          <span data-taille-label>Aa</span>
+          <span>Aa</span>
         </button>
         <button
           type="button"
@@ -131,11 +131,11 @@ const estActif = (target: string) =>
         <button
           type="button"
           class="tool-btn tool-btn--compact"
-          data-reader-taille
-          title="Ajuster la taille du texte"
-          aria-label="Ajuster la taille du texte"
+          data-open-prefs
+          title="Réglages de lecture (thème, police, espacement, largeur)"
+          aria-label="Ouvrir les réglages de lecture"
         >
-          <span data-taille-label>Aa</span>
+          <span>Aa</span>
         </button>
         <button
           type="button"
@@ -159,6 +159,90 @@ const estActif = (target: string) =>
     </nav>
   </div>
 </header>
+
+<dialog id="prefs-dialog" class="prefs-dialog" aria-labelledby="prefs-title">
+  <div class="search-header">
+    <h2 id="prefs-title">Réglages de lecture</h2>
+    <button type="button" class="tool-btn" data-close-prefs aria-label="Fermer les réglages">
+      Fermer
+    </button>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Thème</span>
+    <div class="prefs-row" role="group" aria-label="Choisir le thème">
+      <button type="button" class="pref-chip" data-pref-key="theme" data-pref-val="clair">Clair</button>
+      <button type="button" class="pref-chip" data-pref-key="theme" data-pref-val="papier">Papier chaud</button>
+      <button type="button" class="pref-chip" data-pref-key="theme" data-pref-val="sombre">Sombre</button>
+      <button type="button" class="pref-chip" data-pref-key="theme" data-pref-val="contraste">Haut contraste</button>
+      <button type="button" class="pref-chip" data-pref-key="theme" data-pref-val="eink">Encre électronique</button>
+    </div>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Police</span>
+    <div class="prefs-row" role="group" aria-label="Choisir la police">
+      <button type="button" class="pref-chip" data-pref-key="police" data-pref-val="defaut">Défaut</button>
+      <button type="button" class="pref-chip" data-pref-key="police" data-pref-val="serif">Empattements</button>
+      <button type="button" class="pref-chip" data-pref-key="police" data-pref-val="sans">Sans empattements</button>
+      <button type="button" class="pref-chip" data-pref-key="police" data-pref-val="lisible">Haute lisibilité</button>
+      <button type="button" class="pref-chip" data-pref-key="police" data-pref-val="mono">Chasse fixe</button>
+    </div>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Taille du texte</span>
+    <div class="prefs-row" role="group" aria-label="Choisir la taille du texte">
+      <button type="button" class="pref-chip" data-pref-key="taille" data-pref-val="petit">Petite</button>
+      <button type="button" class="pref-chip" data-pref-key="taille" data-pref-val="normal">Normale</button>
+      <button type="button" class="pref-chip" data-pref-key="taille" data-pref-val="grand">Grande</button>
+    </div>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Interligne</span>
+    <div class="prefs-row" role="group" aria-label="Choisir l’interligne">
+      <button type="button" class="pref-chip" data-pref-key="interligne" data-pref-val="serre">Serré</button>
+      <button type="button" class="pref-chip" data-pref-key="interligne" data-pref-val="normal">Normal</button>
+      <button type="button" class="pref-chip" data-pref-key="interligne" data-pref-val="aere">Aéré</button>
+    </div>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Espacement (lettres et mots)</span>
+    <div class="prefs-row" role="group" aria-label="Choisir l’espacement">
+      <button type="button" class="pref-chip" data-pref-key="espacement" data-pref-val="normal">Standard</button>
+      <button type="button" class="pref-chip" data-pref-key="espacement" data-pref-val="confort">Confort</button>
+      <button type="button" class="pref-chip" data-pref-key="espacement" data-pref-val="large">Large</button>
+    </div>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Largeur de colonne</span>
+    <div class="prefs-row" role="group" aria-label="Choisir la largeur de colonne">
+      <button type="button" class="pref-chip" data-pref-key="largeur" data-pref-val="etroite">Étroite</button>
+      <button type="button" class="pref-chip" data-pref-key="largeur" data-pref-val="normale">Normale</button>
+      <button type="button" class="pref-chip" data-pref-key="largeur" data-pref-val="large">Large</button>
+    </div>
+  </div>
+
+  <div class="prefs-group">
+    <span class="prefs-label">Alignement</span>
+    <div class="prefs-row" role="group" aria-label="Choisir l’alignement du texte">
+      <button type="button" class="pref-chip" data-pref-key="align" data-pref-val="gauche">À gauche</button>
+      <button type="button" class="pref-chip" data-pref-key="align" data-pref-val="justifie">Justifié avec césure</button>
+    </div>
+  </div>
+
+  <div class="prefs-footer">
+    <button type="button" class="btn btn-secondary btn-small" data-prefs-reset>
+      Réglages par défaut
+    </button>
+    <button type="button" class="btn btn-danger btn-small" data-progress-reset>
+      Effacer ma progression
+    </button>
+  </div>
+</dialog>
 
 <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
   <div class="search-header">

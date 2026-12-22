@@ -1,7 +1,44 @@
+/* Police haute lisibilité auto-hébergée, chargée uniquement lorsque l'utilisateur la sélectionne */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/livre/fonts/atkinson/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/livre/fonts/atkinson/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/livre/fonts/atkinson/atkinson-hyperlegible-next-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/livre/fonts/atkinson/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   color-scheme: light;
 
-  /* Palette officielle d'Orée (alignée sur Construire Orée) */
+  /* Palette officielle d'Orée */
   --color-canopy: #182b22;
   --color-moss: #4a6a4f;
   --color-terracotta: #9e472a;
@@ -13,7 +50,7 @@
   --color-bark: #6b4a2f;
   --color-burgundy: #6b2d3e;
 
-  /* Couche UI / neutres */
+  /* Neutres */
   --color-canvas: #faf8f5;
   --color-surface-soft: #f3ede7;
   --color-section-warm: #f0e5d6;
@@ -22,7 +59,7 @@
   --color-text-muted: #5d5148;
   --color-white: #ffffff;
 
-  /* Rôles sémantiques (mode clair papier) */
+  /* Rôles sémantiques (mode clair par défaut) */
   --bg-page: var(--color-canvas);
   --bg-surface: var(--color-linen);
   --bg-surface-alt: var(--color-surface-soft);
@@ -53,22 +90,28 @@
   --font-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
   --font-body: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+  --font-lisible: "Atkinson Hyperlegible Next Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --reader-font-family: var(--font-body);
 
-  /* Échelle de lecture (pilotée par data-taille) */
+  /* Réglages typographiques pilotés par les attributs data-* sur <html> */
   --reader-font-size: 1.125rem;
   --reader-line-height: 1.72;
+  --reader-letter-spacing: normal;
+  --reader-word-spacing: normal;
+  --reader-align: left;
+  --reader-hyphens: none;
   --measure: 64ch;
   --sidenote-width: 17rem;
   --gutter: clamp(1.1rem, 3.8vw, 3.25rem);
 
-  /* Segments de la barre de répartition (contraste clair & sombre) */
+  /* Segments graphiques */
   --seg-creator: #9e472a;
   --seg-costs: #c88a56;
   --seg-interm: #6b2d3e;
   --seg-oree: #182b22;
   --map-plate-bg: #f5efe6;
 
-  /* Surlignages d'annotations (palette officielle d'Orée, lisibles AA) */
+  /* Surlignages */
   --hl-ambre-bg: rgba(200, 138, 86, 0.28);
   --hl-ambre-bd: #b5743c;
   --hl-sauge-bg: rgba(74, 106, 79, 0.22);
@@ -78,7 +121,7 @@
   --hl-bordeaux-bg: rgba(107, 45, 62, 0.2);
   --hl-bordeaux-bd: #6b2d3e;
 
-  /* Ombres douces & safe areas multi-plateformes */
+  /* Ombres & zones sûres */
   --shadow-soft: 0 2px 10px rgba(24, 43, 34, 0.06);
   --shadow-dialog: 0 20px 56px rgba(24, 43, 34, 0.22);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -102,6 +145,32 @@
   --touch-target: 44px;
 }
 
+/* Papier chaud / sépia (13,26:1 AAA principal, 7,25:1 secondaire, 7,44:1 liens) */
+:root[data-theme="papier"] {
+  color-scheme: light;
+  --bg-page: #f5efe2;
+  --bg-surface: #ece3d0;
+  --bg-surface-alt: #e9dec8;
+  --bg-card: #fbf6eb;
+  --bg-inverse: #2e2419;
+  --fg-text: #2e2419;
+  --fg-heading: #211911;
+  --fg-muted: #5a4630;
+  --fg-inverse: #f5efe2;
+  --accent-action: #7c3119;
+  --accent-action-hover: #5e2210;
+  --accent-signature: #9b6432;
+  --accent-moss: #36543a;
+  --accent-bark: #5a3c22;
+  --accent-burgundy: #5e2232;
+  --border-subtle: #d8ccb4;
+  --border-strong: #b4a282;
+  --focus-ring: #7c3119;
+  --color-terracotta-light: #e8d9c5;
+  --map-plate-bg: #efe6d4;
+}
+
+/* Mode sombre */
 :root[data-theme="sombre"] {
   color-scheme: dark;
   --bg-page: #131c17;
@@ -139,6 +208,80 @@
   --shadow-dialog: 0 22px 60px rgba(0, 0, 0, 0.45);
 }
 
+/* Haut contraste clair (21:1 AAA) */
+:root[data-theme="contraste"] {
+  color-scheme: light;
+  --bg-page: #ffffff;
+  --bg-surface: #f2f2f2;
+  --bg-surface-alt: #ffffff;
+  --bg-card: #ffffff;
+  --bg-inverse: #000000;
+  --fg-text: #000000;
+  --fg-heading: #000000;
+  --fg-muted: #1a1a1a;
+  --fg-inverse: #ffffff;
+  --accent-action: #002b80;
+  --accent-action-hover: #001a4d;
+  --accent-signature: #000000;
+  --accent-moss: #0e4a1f;
+  --accent-bark: #3b230d;
+  --accent-burgundy: #6e0019;
+  --border-subtle: #444444;
+  --border-strong: #000000;
+  --focus-ring: #002b80;
+  --color-terracotta-light: #e6eefc;
+  --color-canopy: #000000;
+  --color-linen: #ffffff;
+  --map-plate-bg: #ffffff;
+  --shadow-soft: none;
+  --shadow-dialog: 0 0 0 2px #000000;
+}
+
+/* Mode Encre électronique dédié (noir pur sur blanc, zéro gris pâle ni animation) */
+:root[data-theme="eink"] {
+  color-scheme: light;
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #ffffff;
+  --bg-card: #ffffff;
+  --bg-inverse: #000000;
+  --fg-text: #000000;
+  --fg-heading: #000000;
+  --fg-muted: #222222;
+  --fg-inverse: #ffffff;
+  --accent-action: #000000;
+  --accent-action-hover: #000000;
+  --accent-signature: #000000;
+  --accent-moss: #222222;
+  --accent-bark: #222222;
+  --accent-burgundy: #000000;
+  --border-subtle: #222222;
+  --border-strong: #000000;
+  --focus-ring: #000000;
+  --color-terracotta-light: #f0f0f0;
+  --color-canopy: #000000;
+  --color-linen: #ffffff;
+  --seg-creator: #000000;
+  --seg-costs: #555555;
+  --seg-interm: #333333;
+  --seg-oree: #777777;
+  --map-plate-bg: #ffffff;
+  --shadow-soft: none;
+  --shadow-dialog: none;
+}
+
+/* Préférences de contraste renforcé du système */
+@media (prefers-contrast: more) {
+  :root[data-theme="clair"] {
+    --fg-text: #000000;
+    --fg-heading: #000000;
+    --fg-muted: #222222;
+    --border-subtle: #444444;
+    --border-strong: #000000;
+  }
+}
+
+/* Taille de texte */
 :root[data-taille="petit"] {
   --reader-font-size: 1rem;
 }
@@ -149,4 +292,78 @@
 
 :root[data-taille="grand"] {
   --reader-font-size: 1.28rem;
+}
+
+/* Choix de police */
+:root[data-police="defaut"] {
+  --reader-font-family: var(--font-body);
+}
+
+:root[data-police="serif"] {
+  --reader-font-family: var(--font-display);
+}
+
+:root[data-police="sans"] {
+  --reader-font-family: var(--font-body);
+}
+
+:root[data-police="lisible"] {
+  --reader-font-family: var(--font-lisible);
+}
+
+:root[data-police="mono"] {
+  --reader-font-family: var(--font-mono);
+}
+
+/* Interligne */
+:root[data-interligne="serre"] {
+  --reader-line-height: 1.5;
+}
+
+:root[data-interligne="normal"] {
+  --reader-line-height: 1.72;
+}
+
+:root[data-interligne="aere"] {
+  --reader-line-height: 1.95;
+}
+
+/* Espacement lettres + mots couplés (lisibilité renforcée) */
+:root[data-espacement="normal"] {
+  --reader-letter-spacing: normal;
+  --reader-word-spacing: normal;
+}
+
+:root[data-espacement="confort"] {
+  --reader-letter-spacing: 0.04em;
+  --reader-word-spacing: 0.12em;
+}
+
+:root[data-espacement="large"] {
+  --reader-letter-spacing: 0.08em;
+  --reader-word-spacing: 0.16em;
+}
+
+/* Largeur de colonne (mesure) */
+:root[data-largeur="etroite"] {
+  --measure: 54ch;
+}
+
+:root[data-largeur="normale"] {
+  --measure: 64ch;
+}
+
+:root[data-largeur="large"] {
+  --measure: 76ch;
+}
+
+/* Alignement et césure */
+:root[data-align="gauche"] {
+  --reader-align: left;
+  --reader-hyphens: none;
+}
+
+:root[data-align="justifie"] {
+  --reader-align: justify;
+  --reader-hyphens: auto;
 }

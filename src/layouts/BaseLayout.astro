@@ -28,7 +28,17 @@ const { livre, moteur } = chargerVersions();
 ---
 
 <!doctype html>
-<html lang="fr" data-theme="clair" data-taille="normal" data-profil="integral">
+<html
+  lang="fr"
+  data-theme="clair"
+  data-taille="normal"
+  data-police="defaut"
+  data-interligne="normal"
+  data-espacement="normal"
+  data-largeur="normale"
+  data-align="gauche"
+  data-profil="integral"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -53,27 +63,32 @@ const { livre, moteur } = chargerVersions();
     <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <title>{title}</title>
     <script>
-      // Applique immédiatement les préférences locales (thème, taille, profil) pour éviter tout décalage visuel (CLS).
+      // Applique immédiatement les préférences locales pour éviter tout décalage visuel.
       try {
         const root = document.documentElement;
-        const theme = localStorage.getItem("oree-theme");
-        const taille = localStorage.getItem("oree-taille");
-        const profil = localStorage.getItem("oree-profil");
-        if (theme === "sombre" || theme === "clair") root.dataset.theme = theme;
-        if (taille === "petit" || taille === "normal" || taille === "grand") {
-          root.dataset.taille = taille;
-        }
-        if (
-          profil === "integral" ||
-          profil === "artisan" ||
-          profil === "communaute" ||
-          profil === "scic" ||
-          profil === "technique"
-        ) {
-          root.dataset.profil = profil;
-        }
+        const valider = (cle, autorise) => {
+          const v = localStorage.getItem(cle);
+          if (v && autorise.includes(v)) return v;
+          return null;
+        };
+        const theme = valider("oree-theme", ["clair", "papier", "sombre", "contraste", "eink"]);
+        const taille = valider("oree-taille", ["petit", "normal", "grand"]);
+        const police = valider("oree-police", ["defaut", "serif", "sans", "lisible", "mono"]);
+        const interligne = valider("oree-interligne", ["serre", "normal", "aere"]);
+        const espacement = valider("oree-espacement", ["normal", "confort", "large"]);
+        const largeur = valider("oree-largeur", ["etroite", "normale", "large"]);
+        const align = valider("oree-align", ["gauche", "justifie"]);
+        const profil = valider("oree-profil", ["integral", "artisan", "communaute", "scic", "technique"]);
+        if (theme) root.dataset.theme = theme;
+        if (taille) root.dataset.taille = taille;
+        if (police) root.dataset.police = police;
+        if (interligne) root.dataset.interligne = interligne;
+        if (espacement) root.dataset.espacement = espacement;
+        if (largeur) root.dataset.largeur = largeur;
+        if (align) root.dataset.align = align;
+        if (profil) root.dataset.profil = profil;
       } catch {
-        // localStorage indisponible : valeurs par défaut conservées.
+        // valeurs par défaut conservées.
       }
     </script>
   </head>

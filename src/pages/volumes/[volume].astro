@@ -43,6 +43,7 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
       </div>
       <p class="vol-meta">
         {chapitres.length} chapitre{chapitres.length > 1 ? "s" : ""} · ~{totalMinutes}&nbsp;min de lecture
+        <span class="vol-progress" data-volume-progress={volume.id} hidden></span>
       </p>
     </div>
   </section>
@@ -51,7 +52,7 @@ const totalMinutes = chapitres.reduce((acc, c) => acc + c.data.tempsLectureMin, 
     <ol class="vol-chapter-grid">
       {
         chapitres.map((c) => (
-          <li class="vol-chapter-card">
+          <li class="vol-chapter-card" data-chap-slug={c.id}>
             <span class="widget-kicker">Chapitre {c.data.numero}</span>
             <h2>
               <a href={withBase(`/chapitres/${c.id}`)}>{c.data.titre}</a>
