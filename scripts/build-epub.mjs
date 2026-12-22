@@ -7,6 +7,7 @@
  * - Réutilise directement `src/models/simulations.ts` (zéro duplication des calculs).
  * - Écrit dans `dist/livre/downloads/` (servi en HTTP 200) et `exports/`.
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { strToU8, zipSync } from "fflate";
@@ -264,7 +265,8 @@ function main() {
 
   const glossaire = yaml.load(readFileSync(join(DATA_DIR, "glossaire.yaml"), "utf8")).termes;
   const modified = `${LIVRE_META.dateEdition}T12:00:00Z`;
-  const uid = `urn:uuid:oree-livre-${EDITION_SLUG}`;
+  const h = createHash("sha256").update(`oree-livre-${EDITION_SLUG}`).digest("hex");
+  const uid = `urn:uuid:${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 
   const files = {};
   // Entrée #1 : mimetype NON compressée (exigence EPUB 3.3 §3.3)
