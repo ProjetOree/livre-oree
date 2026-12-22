@@ -74,13 +74,14 @@ function nettoyerMdx(raw: string): string {
 }
 
 function slugifyTitre(texte: string): string {
+  // Reproduit exactement le comportement de github-slugger utilisé par Astro/Remark :
+  // conserve les accents Unicode, retire la ponctuation (y compris ’ et •) et remplace chaque espace par -.
   return texte
+    .replace(/[`*_~]/g, "")
     .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/['’]/g, "-")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, "")
+    .trim()
+    .replace(/\s/g, "-");
 }
 
 function compterMot(texte: string, mot: string): number {
@@ -94,7 +95,9 @@ function extraireTableaux(raw: string, slug: string, chapitreTitre: string): Rep
   const corps = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
   const lignes = corps.split(/\r?\n/);
   const out: RepereTableau[] = [];
+  const vus = new Map<string, number>();
   let dernierTitre = chapitreTitre;
+  let dernierAncre = slugifyTitre(chapitreTitre);
   let i = 0;
 
   while (i < lignes.length) {
@@ -102,6 +105,10 @@ function extraireTableaux(raw: string, slug: string, chapitreTitre: string): Rep
     const hMatch = /^#{2,3}\s+(.+)$/.exec(l);
     if (hMatch) {
       dernierTitre = hMatch[1].trim();
+      const base = slugifyTitre(dernierTitre);
+      const n = vus.get(base) ?? 0;
+      vus.set(base, n + 1);
+      dernierAncre = n === 0 ? base : `${base}-${n}`;
       i++;
       continue;
     }
@@ -116,7 +123,7 @@ function extraireTableaux(raw: string, slug: string, chapitreTitre: string): Rep
         slug,
         chapitreTitre,
         titre: dernierTitre,
-        ancre: slugifyTitre(dernierTitre),
+        ancre: dernierAncre,
         lignes: rows,
       });
       i = j;

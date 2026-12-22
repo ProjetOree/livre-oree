@@ -1302,6 +1302,7 @@ function initReperesDialog(): void {
           titre: titreCourtPage(),
         });
         ecrirePileRetour(stack);
+        dlg.close();
       });
       wrapper.appendChild(go);
       box.appendChild(wrapper);
@@ -1337,6 +1338,7 @@ function initReperesDialog(): void {
         go.className = "btn btn-small";
         go.href = `${BASE_PATH}/chapitres/${v.slug}/#${v.ancre}`;
         go.textContent = "Aller voir →";
+        go.addEventListener("click", () => dlg.close());
         const box = document.createElement("div");
         box.className = "rep-glimpse-box";
         box.hidden = true;
@@ -1405,6 +1407,7 @@ function initReperesDialog(): void {
         go.className = "btn btn-small";
         go.href = `${BASE_PATH}/chapitres/${t.slug}/#${t.ancre}`;
         go.textContent = "Ouvrir →";
+        go.addEventListener("click", () => dlg.close());
         const box = document.createElement("div");
         box.className = "rep-glimpse-box";
         box.hidden = true;

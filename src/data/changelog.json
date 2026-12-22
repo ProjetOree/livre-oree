@@ -27,6 +27,18 @@
   ],
   "moteur": [
     {
+      "version": "0.9.1",
+      "date": "2026-12-22",
+      "statut": "En production",
+      "resume": "Relecture et polissage d’ensemble : ancres des tableaux alignées, fermeture automatique des aperçus et accès simplifié aux nouveaux outils depuis l’accueil.",
+      "changements": [
+        "Correction des 12 ancres de tableaux dans les Repères du livre afin que chaque lien ouvre exactement la bonne section.",
+        "Fermeture automatique des fenêtres Repères et Occurrences lors d’un saut vers un passage du même chapitre.",
+        "Ajout des raccourcis Repères du livre et EPUB / liseuses sur l’accueil, et harmonisation des liens de relecture en bas de chapitre.",
+        "Contrôle automatisé des ancres internes sur l’ensemble des pages publiées et nettoyage du dernier terme technique dans l’historique."
+      ]
+    },
+    {
       "version": "0.9.0",
       "date": "2026-12-22",
       "statut": "En production",
@@ -73,7 +85,7 @@
       "resume": "Nettoyage éditorial de l’interface : retrait des tirets cadratins et des mentions techniques inutiles à la lecture.",
       "changements": [
         "Sous-titre du Manifeste, libellés des simulateurs et schémas, glossaire, accueil, Éditions, Journal des versions et Version imprimable réécrits dans un ton simple et naturel.",
-        "Retrait des références techniques visibles pendant la lecture (frameworks, chemins de code, mentions de stockage ou de mode sans script).",
+        "Retrait des références techniques visibles pendant la lecture (outils internes, chemins de fichiers ou mentions techniques).",
         "Ponctuation harmonisée avec des deux-points, virgules, parenthèses et points médians à la place des tirets cadratins."
       ]
     },

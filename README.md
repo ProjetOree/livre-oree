@@ -1,87 +1,67 @@
 # Livre fondateur interactif d’Orée (`livre-oree`)
 
-Projet autonome séparé du hub principal `Construire Orée`, implémentant l’architecture recommandée par la recherche approfondie fin 2026 :
+Projet autonome séparé du site principal `Construire Orée`, réunissant les quatre volumes d’Orée dans un moteur de lecture rapide, accessible, hors ligne et exportable vers liseuses.
 
-- **URL publique finale :** `https://construire-oree.litique.net/livre/` (routée par le Worker proxy `livre-oree-proxy` vers le projet Cloudflare Pages séparé `livre-oree.pages.dev`)
-- **Surlignages & annotations locales :** 4 couleurs, notes personnelles, carnet `/livre/mes-notes/`, export `.md` / `.json`, import sans doublon, partage par lien Text Fragment, e-mail ou Issue GitHub (100 % `localStorage`, zéro compte, zéro serveur, zéro traceur).
-- **Moteur éditorial :** Astro 7 natif (`base: "/livre"`, `outDir: "./dist/livre"`) + Content Collections typées (Zod 4) + MDX
-- **Typographie française automatique :** `remark-polytypo` exécuté via `@astrojs/markdown-remark` (`markdown.processor: unified()`) — contournant volontairement le moteur Rust Sätteri pour conserver les espaces fines insécables et guillemets français
-- **Interactivité paresseuse :** îlots **Svelte 5** (runes `$state` / `$derived`) hydratés uniquement via `client:visible` ; **0 Ko de runtime framework** sur les chapitres purement narratifs
-- **Recherche française :** **Pagefind** chargé à la demande dans un `<dialog>` natif
-- **Sécurité :** `security.csp` natif Astro 7 (empreintes SHA-256, sans `'strict-dynamic'`) + en-tête `frame-ancestors 'none'` dans `public/_headers`
-- **Double pipeline d’export :**
-  1. Agile : route `/imprimer` (`noindex`, `data-pagefind-ignore`) + Playwright Chromium (`outline: true, tagged: true`)
-  2. Édition majeure v1.0 : `scripts/export-manuscript.mjs` → Pandoc 3.15 → Typst 0.15.1 (PDF/A + PDF/UA-1) et EPUB3
+- **URL publique :** `https://construire-oree.litique.net/livre/` (projet Cloudflare Pages `livre-oree` derrière le Worker proxy `livre-oree-proxy`)
+- **Édition actuelle du livre :** `v0.23` (`4` volumes, `16` chapitres, `18 759` mots)
+- **Version actuelle du moteur de lecture :** `v0.9.1`
+
+## Fonctionnalités du moteur de lecture
+
+### Lot 1 : Confort visuel, typographie inclusive et mémoire de lecture
+- **Cinq thèmes** : `Clair`, `Papier chaud`, `Sombre`, `Haut contraste` et `Encre électronique` (plus détection automatique `prefers-contrast: more` et `update: slow`).
+- **Typographie réglable** (`Aa`) : choix de police (`Fraunces`, `Hanken Grotesk`, `JetBrains Mono` et **Atkinson Hyperlegible Next** auto-hébergée, chargée uniquement à la demande : `0` octet par défaut), taille, interligne, espacement lettres/mots couplé, largeur de colonne et alignement (à gauche ou justifié avec césure française `hyphenate-limit-chars: 6 3 3`).
+- **Mémoire exacte de lecture** : reprise au paragraphe (`data-b` + `IntersectionObserver`), bandeau « Reprendre ma lecture » sur l’accueil, repère `Lu`, progression par volume et temps restant estimé.
+- **Pile de retour** (`← Revenir`, touche `b`) et **signalement contextuel de coquille** (`Coquille` dans la barre de sélection, lien e-mail borné sous `1 800` caractères ou GitHub).
+
+### Lot 2 : Étude avancée, pérennité entre éditions et partage sans serveur
+- **Ancrage résilient & surlignages non destructifs** : normalisation ortho-typographique française + recherche approchée `approx-string-match` (algorithme de Myers) + peinture via CSS Custom Highlight API (repli `<mark>` automatique et conservation des passages orphelins).
+- **Repères du livre** (`/livre/reperes/` et tiroir d’aperçu rapide *Glimpse*) : `10` personnages, `14` notions, `10` visuels (2 simulateurs, 8 schémas), `25` tableaux et `3` parcours thématiques partageables (`#parcours=...`).
+- **Assistance cognitive** : mode Zen, focus paragraphe, règle de lecture, concordancier interne (`Occurrences` via Pagefind) et raccourcis clavier (`j`/`k`, `m`, `b`, `z`, `?`, `/`) avec interrupteur de désactivation des touches simples (`Ctrl/Cmd+K` toujours actif).
+- **Carnet `Mes notes`** (`/livre/mes-notes/`) : marque-pages nommés, notes libres, étiquettes, filtres, exports **Markdown**, **Obsidian**, **Readwise (CSV)**, **Zotero (RIS & CSL-JSON)**, **HTML autonome**, **PDF annoté** (`/livre/imprimer/?annoter=1`), sauvegarde/import `.json` et liens de relecture compressés (`CompressionStream('deflate-raw')` dans `#relecture=...`).
+- **Comparateur d’éditions** (`/livre/editions/` + `/livre/diff-editions.json`) basé sur les tags Git `livre-v*`.
+
+### Lot 3 : Hors ligne atomique et portabilité liseuses
+- **PWA hors ligne atomique** : `manifest.webmanifest`, icônes PNG `180/192/512`, Service Worker vanille (`public/sw.js`), pré-cache versionné généré au build (`precache-manifest.json`, incluant `/livre/pagefind/`, excluant Atkinson et `/downloads/`), bandeau discret d’actualisation sans `skipWaiting` brutal.
+- **EPUB 3.3 valide & KePub** : `scripts/build-epub.mjs` (`fflate`, `mimetype` non compressé en entrée #1, 1 XHTML par chapitre, notes popup `epub:type="footnote"`, UUID déterministe valide). Validé en CI par **EPUBCheck v5.2.1** (`0 fatals / 0 errors / 0 warnings`) et converti en `.kepub.epub` par **Kepubify v5.1.0**.
+- **Page `/livre/liseuse/` sans JavaScript** : téléchargement direct de l’EPUB (`70 Ko`), lien Send to Kindle, guide Kobo/Tolino/reMarkable/Boox et guide hors ligne iPhone/iPad.
+- **Catalogues OPDS 1.2 & 2.0** : `/livre/opds/v1.xml` et `/livre/opds/v2.json`.
+- **Trois formats PDF** : A4 imprimable (avec signets), liseuse 6"/7" (`105 × 140 mm`) et tablette stylet 10"/11,8" (`156 × 208 mm` à marge lignée de `58 mm`). En-têtes Typst prêts dans `scripts/templates/`.
 
 ## Convention de double versioning
 
-- **Édition du livre** (`src/data/livre.json`, tags Git `livre-v*`) : suit le contenu éditorial (ex. `v0.21` → `v0.22` → `v1.0`), archivé sur Zenodo / DOI.
-- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit le système qui affiche et exporte le livre (Astro, Svelte 5, Pagefind, scripts PDF/EPUB — ex. `v0.5.0`), sans rapport avec la future marketplace Orée.
+- **Édition du livre** (`src/data/livre.json`, tags Git `livre-v*`) : suit le contenu éditorial (ex. `v0.23`), indépendant du moteur de lecture.
+- **Version du moteur de lecture** (`package.json`, tags Git `moteur-v*`) : suit uniquement le système qui affiche et exporte le livre (ex. `v0.9.1`), sans rapport avec la future marketplace Orée.
 
-Les deux historiques sont affichés séparément dans `/livre/changelog/` (`src/data/changelog.json`).
+Les deux historiques sont affichés séparément dans `/livre/changelog/`.
 
-## Architecture en trois couches strictement cloisonnées
+## Architecture en trois couches
 
-1. **Couche Domaine** (`src/models/` et `src/data/`) — zéro dépendance Astro, Svelte ou DOM.
-   - `src/models/simulations.ts` : simulations fictives v0.23 (oiseau 300 € à 20–30 %, atelier 12 personnes, atelier accessible, avance 2 %, temps choisi), testées par Vitest.
-   - `src/models/annotations.ts` : modèle pur des surlignages, liens W3C Text Fragment, exports `.md`/`.json` et fusion sans doublon, testé par Vitest.
-   - `src/data/volumes.json` : les 4 volumes complémentaires (Manifeste, Livre fondateur, Fonctionnement, Cahier de recherche).
-   - `src/data/glossaire.yaml` : définitions canoniques (source unique des popovers, de `/glossaire` et de l’annexe PDF).
-   - `src/data/ecosysteme.json` : graphe déclaratif de la Canopée, des rôles (incl. Semeurs) et des Clairières.
-   - `src/data/parcours-roles.yaml` : arbre de décision « Plusieurs rôles, une même personne ».
-2. **Couche Éditoriale** (`src/content/livre/<volume>/*.mdx`) — 4 volumes, 16 chapitres Markdown propres.
-3. **Couche Rendu** (`src/components/web/`, `src/layouts/`, `src/styles/`).
+1. **Couche Domaine** (`src/models/` et `src/data/`) : zéro dépendance Astro, Svelte ou DOM (`simulations.ts`, `annotations.ts`, `volumes.json`, `glossaire.yaml`, `ecosysteme.json`, `parcours-roles.yaml`, `reperes.yaml`).
+2. **Couche Éditoriale** (`src/content/livre/<volume>/*.mdx`) : 4 volumes, 16 chapitres Markdown propres.
+3. **Couche Rendu** (`src/components/web/`, `src/layouts/`, `src/pages/`, `src/scripts/`, `src/styles/`).
 
 ## Commandes
 
 ```bash
 npm install
-npm test                  # Tests unitaires Vitest des modèles Domaine (simulations, annotations)
+npm test                  # Tests unitaires Vitest (simulations, text-anchor, annotations)
 npm run dev               # Serveur local de développement
-npm run build             # Build Astro + index Pagefind + garde-fou confidentialité
-npm run preview           # Tester le site compilé (incl. recherche Pagefind)
-npm run pdf               # Générer exports/oree-livre-v023.pdf via Playwright Chromium
-npm run export:manuscript # Préparer exports/manuscrit-oree-v023.md (Pandoc/Typst/EPUB3)
-npm run verify            # Audit automatisé (liens, IDs, CSP, E2E annotations, mobile/tablette/desktop)
+npm run build             # Astro + Pagefind + EPUB 3.3 + _headers + precache PWA + garde-fou
+npm run epub              # Génère uniquement exports/ et dist/livre/downloads/*.epub
+npm run pdf               # Génère les 3 PDFs (A4, 6", stylet 10") via Playwright Chromium
+npm run export:manuscript # Prépare exports/manuscrit-oree-v023.md
+npm run verify            # Audit complet (liens + ancres, CSP, mobile/tablette/desktop, Lots 1-3)
 ```
 
-## Routage sous `construire-oree.litique.net/livre/`
+## Confidentialité et sécurité
 
-Le projet Cloudflare Pages `livre-oree` reste totalement séparé du hub `Construire Orée`. Un Worker proxy minimal versionné dans [`worker/livre-oree-proxy.js`](worker/livre-oree-proxy.js) ([`worker/wrangler.jsonc`](worker/wrangler.jsonc)) intercepte uniquement :
+- La note de conservation privée (`Correspondance.md`) ne doit **jamais** entrer dans ce dépôt ni dans `dist/`. `scripts/check-privacy-guard.mjs` s’exécute à chaque build.
+- CSP stricte générée par Astro 7 (`SHA-256`, `font-src 'self'`, `worker-src 'self' blob:`, `'wasm-unsafe-eval'`, sans `'strict-dynamic'`) + en-têtes `frame-ancestors 'none'`, `no-cache` sur SW/manifeste et MIME OPDS/EPUB dans `public/_headers`.
+- Zéro compte, zéro traceur, zéro appel réseau tiers.
 
-- `construire-oree.litique.net/livre` (redirection `301` → `/livre/`)
-- `construire-oree.litique.net/livre/*` (proxy `GET`/`HEAD` vers `https://livre-oree.pages.dev/livre/*` avec conservation des en-têtes CSP, cache et `X-Robots-Tag`)
+## Déploiement
 
-> Note : le CNAME `construire-oree.litique.net` sur la zone `litique.net` doit rester en mode **Proxied** pour que les Workers Routes s’exécutent. Si la zone active *Web Analytics (auto-inject)* ou *JS Detections*, la CSP stricte du livre les bloque automatiquement afin de préserver l’engagement zéro traceur.
-
-## Isolation stricte de la note de conservation privée
-
-La note de conservation privée ne doit **jamais** entrer dans ce dépôt (ni branche, ni brouillon `draft: true`). Elle vit dans un dépôt Git privé physiquement séparé et est compilée localement. Le script `scripts/check-privacy-guard.mjs` s’exécute automatiquement après chaque build pour bloquer toute fuite éventuelle dans `dist/`.
-
-## Déploiement sur Cloudflare Pages
-
-Le dépôt est prêt pour **Cloudflare Pages** (`.node-version`, `wrangler.jsonc`, `public/_headers` et page `404.astro`).
-
-### Option A — Intégration Git recommandée (previews automatiques par PR)
-
-1. Créer le dépôt séparé sur GitHub (ex. `ProjetOree/livre-oree`) et pousser la branche `main`.
-2. Dans **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**, sélectionner ce dépôt.
-3. Renseigner les paramètres de build :
-   - **Framework preset :** `Astro`
-   - **Production branch :** `main`
-   - **Build command :** `npm run build` *(lance `astro build`, l’indexation `pagefind` et le garde-fou de confidentialité)*
-   - **Build output directory :** `dist`
-4. Désactiver Cloudflare Web Analytics (zéro traceur).
-5. Mettre à jour `siteUrl` dans `src/config/site.ts` et `site` dans `astro.config.mjs` si l’URL `*.pages.dev` ou un domaine personnalisé diffère.
-
-### Option B — Déploiement direct via Wrangler
-
-```bash
-npm run build
-npx wrangler pages deploy dist --project-name=livre-oree
-```
-
-## Stratégie d’hébergement (0 € à ~0,93 €/mois)
-
-- **Phase Point Zéro :** Cloudflare Pages (0 €, aperçus automatiques par PR).
-- **Production souveraine UE (option future) :** `statichost.eu` Hobby (0 €, zéro log IP) ou Bunny.net Edge Storage + CDN (~0,93 €/mois, Edge Rules CSP complètes).
+- **Cloudflare Pages** (`livre-oree`) : branche `main`, build `npm run build`, sortie `dist`, Web Analytics désactivé.
+- **Note `diff-editions.json`** : le clone superficiel de Cloudflare Pages ne récupère pas les tags Git `livre-v*` ; avant la publication d’une `v0.24`, figer le diff ou ajouter la récupération des tags à la commande de build Pages.
+- **Routage `/livre/`** : géré par le Worker proxy versionné dans `worker/livre-oree-proxy.js` (`worker/wrangler.jsonc`).

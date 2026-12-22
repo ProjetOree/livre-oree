@@ -875,6 +875,7 @@ function creerDialogueConcordancier() {
         const a = document.createElement("a");
         a.href = item.url;
         a.textContent = item.meta?.title || item.url;
+        a.addEventListener("click", () => dlg.close());
         const p = document.createElement("p");
         appendSafeExcerpt(p, item.excerpt || "");
         card.append(a, p);

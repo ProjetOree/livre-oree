@@ -103,22 +103,39 @@ function auditerHtmlEtLiens() {
     console.log(`  CSP meta: ${Boolean(cspMatch)} | sans 'strict-dynamic': ${cspMatch ? !cspMatch[1].includes("strict-dynamic") : false}`);
   }
 
-  // Vérification de tous les liens internes /livre/...
+  // Vérification de tous les liens internes /livre/... (chemins ET ancres #fragment)
   const htmlFiles = listerHtml(join(DIST_DIR, "livre"));
   const broken = [];
+  const brokenFragments = [];
   for (const file of htmlFiles) {
     const html = readFileSync(file, "utf8");
-    const hrefs = [...html.matchAll(/href="(\/livre[^"#?]*)/g)].map((m) => m[1]);
-    for (const h of hrefs) {
+    const hrefs = [...html.matchAll(/href="(\/livre[^"#?]*)(#[^"]*)?/g)];
+    for (const m of hrefs) {
+      const h = m[1];
+      const frag = m[2] ? m[2].slice(1) : "";
       const target = join(DIST_DIR, h);
-      const ok =
-        existsSync(target) && (statSync(target).isFile() || existsSync(join(target, "index.html")));
-      if (!ok) broken.push(`${file} -> ${h}`);
+      const fileTarget =
+        existsSync(target) && statSync(target).isFile()
+          ? target
+          : existsSync(join(target, "index.html"))
+            ? join(target, "index.html")
+            : null;
+      if (!fileTarget) {
+        broken.push(`${file} -> ${h}`);
+        continue;
+      }
+      if (frag && !frag.startsWith(":~:text=") && extname(fileTarget) === ".html") {
+        const th = readFileSync(fileTarget, "utf8");
+        if (!th.includes(`id="${frag}"`)) {
+          brokenFragments.push(`${file} -> ${h}#${frag}`);
+        }
+      }
     }
   }
-  console.log(`\n  Liens internes vérifiés (${htmlFiles.length} pages) : ${broken.length} cassé(s)`);
-  if (broken.length) {
-    console.error("  LIENS CASSÉS:", broken);
+  console.log(`\n  Liens internes vérifiés (${htmlFiles.length} pages) : ${broken.length} chemin(s) cassé(s) | ${brokenFragments.length} ancre(s) cassée(s)`);
+  if (broken.length || brokenFragments.length) {
+    if (broken.length) console.error("  LIENS CASSÉS:", broken);
+    if (brokenFragments.length) console.error("  ANCRES CASSÉES:", brokenFragments);
     process.exitCode = 1;
   }
 
